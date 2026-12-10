@@ -31,7 +31,7 @@ export declare const SUGGEST_TIMEOUT_CODE = "SUGGEST_GHOST_TIMEOUT";
  * 所以这里改的是"把天花板变成看得见的默认值"，不是"取消保护"。默认 2000 ⇒ 与今天逐字节相同。
  *
  * 单点定义：schema 的 `.default()` 与两处 `readVolatile` 兜底都引这一个常量，
- * 不抄四份数字（抄来的默认值会分叉，判据见 `scripts/completion-context-smoke.mjs` 第 1 组）。
+ * 不抄四份数字（抄来的默认值会分叉，判据见 `scripts/completion-context-smoke.ts` 第 1 组）。
  */
 export declare const DEFAULT_COMPLETION_CONTEXT_CHARS = 2000;
 /** host 插件配置（未校验版本）。 */
@@ -332,7 +332,7 @@ export type StreamOutcome = 'ok' | 'empty' | 'filtered';
 export declare function createStreamMetrics(effortRequested: string): StreamMetrics;
 /**
  * 把一个流式增量块记进画像。**纯函数**（除入参外不碰任何东西），这样
- * `scripts/stream-metrics-smoke.mjs` 能离线逐块喂假数据断言计数，
+ * `scripts/stream-metrics-smoke.ts` 能离线逐块喂假数据断言计数，
  * 不需要真 LLM——历史上这几条判据散在 async 闭包里，离线一条都测不到。
  * @param metrics - 目标画像（就地累加）。
  * @param chunk - dsh-llm 的原始流块。
@@ -383,7 +383,7 @@ export declare function buildTranscript(session: Session, maxRecentTurns: number
  *
  * 空串一律算"未配置"：schema 用 `.default('')` 表达可选（volatile 表单不接受必填项）。
  *
- * 导出给单测（`scripts/model-route-smoke.mjs`）：四条判据都是纯函数断言，
+ * 导出给单测（`scripts/model-route-smoke.ts`）：四条判据都是纯函数断言，
  * 不该为了测它而起了真宿主。
  */
 export declare function routeOf(session: Session, config: Config, deployment?: {
@@ -517,7 +517,7 @@ export declare function isMaxTokensStop(error: unknown): boolean;
  * `log2(ceiling / current)` 的整数上界 —— 从默认 512 起**恰好 3 步**
  * （512 → 1024 → 2048 → 4096）。这条上界由结构给出，不是靠次数算术碰巧对上。
  *
- * 纯函数（可离线驱动，见 `scripts/max-tokens-smoke.mjs`）。
+ * 纯函数（可离线驱动，见 `scripts/max-tokens-smoke.ts`）。
  */
 export declare function escalateMaxTokens(current: number): number | undefined;
 /**
@@ -554,7 +554,7 @@ onTextDelta?: (rawCumulative: string) => void,
  * 它还引用 `scripts/regen-smoke.mjs`，**该脚本不存在**（现存的是 `regen-policy` /
  * `regen-pending` / `regen-key` 三条）。这条静默缺陷当时没有任何断言挡着。
  *
- * 现在钉住它的是 `scripts/prompt-override-smoke.mjs` 第 10 组：它断言**今天仍然不拼接**，
+ * 现在钉住它的是 `scripts/prompt-override-smoke.ts` 第 10 组：它断言**今天仍然不拼接**，
  * 并把"接上拼接时这条必红"写进判据 —— 红的时候要求连同 Gitea #182 与设计文档 §6
  * 一起更新，而不是删断言。`systemPrompt()` 本体一字不改这条纪律继续有效
  * （README 的 42 次实测口径建立在它之上）。

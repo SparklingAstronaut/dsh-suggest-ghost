@@ -54,7 +54,7 @@ export const DEFAULT_DISMISS_KEY = 'Escape';
  *
  * 为什么是 `Alt+X` 而不是 `Shift+Delete`（fish 的做法）或 `Alt+D`：
  *  - `Shift+Delete`/`Delete` **不在** `keyspec.ts` 的 `KEY_CODES` 里，而且
- *    `scripts/keyspec-smoke.mjs` 明确钉着「Delete 不支持」（一条已钉住的约定，
+ *    `scripts/keyspec-smoke.ts` 明确钉着「Delete 不支持」（一条已钉住的约定，
  *    要动它得连冒烟一起改，属于另一件事）；
  *  - `Alt+D` 在 Chrome/Edge 里是「聚焦地址栏」——那是**浏览器原生绑定**，
  *    `yield-key.ts` 的让路判据（`defaultPrevented`）防不住它（原生动作不会设这个位）

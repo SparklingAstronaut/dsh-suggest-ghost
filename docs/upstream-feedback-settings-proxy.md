@@ -340,7 +340,7 @@ root.emit('t/e')            → 只有 B 收到 —— dispose 把 A 的 handler
    的码表是公开契约，请写进文档，我们好只认一个码而不是两个。
 
 在拿到答复之前，本仓库按「API 形状如此、调用方必须读兑现值」处理：判定与写后确认已做实
-（`src/client/settings-result.ts` + `scripts/ops-write-verify-smoke.mjs`），文档见
+（`src/client/settings-result.ts` + `scripts/ops-write-verify-smoke.ts`），文档见
 `docs/internals-cordis-settings-pitfalls.md` 陷阱 1。
 
 ## 复跑更正（2026-10-21，实跑宿主 `0.2.1-rc.2` + `cordis@4.0.5`，隔离沙箱**实测**）

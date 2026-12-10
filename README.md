@@ -202,7 +202,7 @@ dsh plugin --profile web add .
 
 ## 给插件开发者
 
-- 改 `src/`，构建出 `lib/`，两者一起提交。宿主加载的是 profile 符号链接指向的那一份工作副本，不一定是你正在编辑的那个：开工前跑 `node scripts/artifact-freshness.mjs`。
+- 改 `src/`，构建出 `lib/`，两者一起提交。宿主加载的是 profile 符号链接指向的那一份工作副本，不一定是你正在编辑的那个：开工前跑 `node scripts/artifact-freshness.ts`。
 - 想不重启就验证宿主侧改动，用 `pnpm run sandbox` 起隔离实例。
 - 分支、PR 与评论的正确形式见 [docs/gitea-workflow.md](docs/gitea-workflow.md)。
 

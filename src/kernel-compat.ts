@@ -6,7 +6,7 @@
  * 本插件要同时服务 DSH 内核的多代次（`package.json` 的 `engines.dsh` 是三段不连续
  * 区间，5 个 `@deepseek-ai/dsh-*` peer 各是 5 个 `||`）。代次差异**只能靠能力探测**，
  * 不能靠版本号：版本号判断在「组合代」上必然判错（0.1.7-rc.1 就踩过——该代已删
- * `source.kind:"plugin"`，但符号改名还没发生，见 `scripts/cross-kernel/generations.mjs`
+ * `source.kind:"plugin"`，但符号改名还没发生，见 `scripts/cross-kernel/generations.ts`
  * 里该条目的 notes）。探测本身是对的，错的是**它散在多个文件里、没有落脚点**：
  * 同一个形状在 `src/index.ts` 出现三处、`src/live-settings.ts` 又有一份同义实现，
  * 加一代次时没人知道要改哪几处。本模块把每个形状收成一个**命名函数**，函数头写明
@@ -14,17 +14,17 @@
  *
  * ## 硬约束：本模块**零运行时依赖**（只有 `import type` 也不行，干脆一行 import 都没有）
  *
- * `src/live-settings.ts` 被 `scripts/live-settings-smoke.mjs` 以 `../src/live-settings.ts`
+ * `src/live-settings.ts` 被 `scripts/live-settings-smoke.ts` 以 `../src/live-settings.ts`
  * **直载**，Node 的 strip-only 模式**不做 `.js → .ts` 回退**（实测：`import './b.js'`
  * 在只有 `b.ts` 时直接 `ERR_MODULE_NOT_FOUND`）。同一条约束**继承**到本模块：它也会被
- * `scripts/kernel-compat-shape-smoke.mjs` 以 `../src/kernel-compat.ts` 直载，所以这里
+ * `scripts/kernel-compat-shape-smoke.ts` 以 `../src/kernel-compat.ts` 直载，所以这里
  * **不许出现任何运行时 import**（`import type` 会被 strip 掉，但指向 `./x.js` 的运行时
  * import 会在直载时炸）。这就是「纯函数 + 纯数据」而不是「小工具类」的原因。
  *
- * ## 与代次清单的机械联系（唯一事实来源 = `scripts/cross-kernel/generations.mjs`）
+ * ## 与代次清单的机械联系（唯一事实来源 = `scripts/cross-kernel/generations.ts`）
  *
- * 每个探针在下面 `KERNEL_COMPAT_PROBES` 里带一张**能力格表**：键是 `generations.mjs`
- * 里的 `id`，值是该代次上的形状。`scripts/kernel-compat-shape-smoke.mjs` 会做三件事，
+ * 每个探针在下面 `KERNEL_COMPAT_PROBES` 里带一张**能力格表**：键是 `generations.ts`
+ * 里的 `id`，值是该代次上的形状。`scripts/kernel-compat-shape-smoke.ts` 会做三件事，
  * 任何一条不满足就红（退出码 1）：
  *
  *  1. **每一格都在**：`cells` 的键集必须与 `GENERATION_IDS` **逐项相等** —— 代次表加了
@@ -43,7 +43,7 @@
  * 2. 写一个命名函数 + 函数头取证（代次、行号、实测数字**原样**写，不许概括成「某版本」）；
  * 3. 在 `KERNEL_COMPAT_PROBES` 补一行，**每一代**都要有格（测不出就写 `undetermined`
  *    并把原因写上）；
- * 4. 跑 `node --experimental-strip-types scripts/kernel-compat-shape-smoke.mjs`。
+ * 4. 跑 `node --experimental-strip-types scripts/kernel-compat-shape-smoke.ts`。
  *
  * ## 哪些「看起来像探针、其实不是代次差异」——已在此登记，别再搬进来
  *
@@ -53,7 +53,7 @@
  *   都走真名**。宿主的 `LlmService.resolveModelInfo(provider, model, signal)` 在
  *   0.1.2-rc.1 … 0.2.2-rc.4 全部存在；`resolveModel` 只存在于 `LlmAdapter`（适配器自己的
  *   解析），服务对象上根本没有。代码留旧名回落是「防未来改回短名」，**不是分代**。
- *   而且这条接线被 `scripts/model-catalog-smoke.mjs` 的 3c 闸**按文本钉在调用点**
+ *   而且这条接线被 `scripts/model-catalog-smoke.ts` 的 3c 闸**按文本钉在调用点**
  *   （锚点 `efforts: (provider`，断言 `service?.resolveModelInfo?.` 在前、旧名在后）——
  *   搬走会当场把那条闸打红，属于「改行为」而不是收口。
  * - `settings.describe` 是否存在（`src/index.ts` 的 `typeof svc.describe === 'function'`）：
@@ -215,7 +215,7 @@ export type ProjectionRegisterMode = 'sync-disposer' | 'callable-thenable' | 'un
  * `await` 真正买到的是**注册失败的可见性**（不 await 时它只进内核自己那条
  * `setImmediate` 兜底日志，`lib/index.js:86-92`）与新契约要求的 fiber 就绪时序。
  *
- * 运行时反证在 `scripts/projection-register-contract-smoke.mjs`（断言 3/4 各钉一条
+ * 运行时反证在 `scripts/projection-register-contract-smoke.ts`（断言 3/4 各钉一条
  * 「顺手的误用」，断言 1/2/5 钉住「await 到底买到了什么」）。
  *
  * @param registration - `register()` 的返回值（原样传入，不解引用、不调用）。
@@ -258,7 +258,7 @@ export function projectionRegisterMode(registration: unknown): ProjectionRegiste
  * `pickNamespaceRow` / `pickNamespaceValue` 做的是同一件事（还能展开 `{ get() }` 的 volatile
  * 信封）。它不能改成 import 本模块：live-settings 被 strip-only **直载**，指向 `./kernel-compat.js`
  * 的运行时 import 会在加载期 `ERR_MODULE_NOT_FOUND`。所以两份实现**并存**，
- * 由 `scripts/kernel-compat-shape-smoke.mjs` 用**行为等价断言**（同一批 fixture 喂两边、
+ * 由 `scripts/kernel-compat-shape-smoke.ts` 用**行为等价断言**（同一批 fixture 喂两边、
  * `deepEqual` 比对）钉住它们不许漂 —— 比文本匹配强，也比「记得改两处」可靠。
  *
  * @param described - `describe()` 的返回值（或 `readDescribe()` 的回退值），形状不可信。
@@ -271,12 +271,12 @@ export function namespaceRowsOf(described: unknown): readonly unknown[] {
   return [];
 }
 
-// ── 能力格表（与 `scripts/cross-kernel/generations.mjs` 的机械联系）─────────
+// ── 能力格表（与 `scripts/cross-kernel/generations.ts` 的机械联系）─────────
 
 /**
  * 逐探针、逐代次的能力格表。
  *
- * 键 = `scripts/cross-kernel/generations.mjs` 的 `KERNEL_GENERATIONS[].id`（**唯一事实来源**），
+ * 键 = `scripts/cross-kernel/generations.ts` 的 `KERNEL_GENERATIONS[].id`（**唯一事实来源**），
  * 值 = 该代次上的形状判定。形状闸按模块头那四条检查这张表，任何一条不满足即红。
  *
  * ⚠️ 改这张表的正确顺序是：先在 `~/dsh-versions/<id>` 上量 → 再改函数 → 最后改格。
@@ -359,12 +359,12 @@ export const KERNEL_COMPAT_PROBES: readonly CompatProbe[] = [
       '0.1.2-rc.1': {
         variant: 'sync-disposer',
         basis: 'documented',
-        where: 'scripts/projection-register-contract-smoke.mjs:16（≤0.2.1-rc.5：register(def): () => void）；本机无该代树',
+        where: 'scripts/projection-register-contract-smoke.ts:16（≤0.2.1-rc.5：register(def): () => void）；本机无该代树',
       },
       '0.1.5-rc.3': {
         variant: 'sync-disposer',
         basis: 'documented',
-        where: 'scripts/projection-register-contract-smoke.mjs:16（同上）；本机无该代树',
+        where: 'scripts/projection-register-contract-smoke.ts:16（同上）；本机无该代树',
       },
       '0.1.7-rc.1': {
         variant: 'sync-disposer',

@@ -1,5 +1,5 @@
 /**
- * 幽灵「滚动不重排」探针的页内脚本（由 scripts/ghost-scroll-probe.mjs 注入）。
+ * 幽灵「滚动不重排」探针的页内脚本（由 scripts/ghost-scroll-probe.ts 注入）。
  *
  * 只搭宿主 composer 的三层 DOM + 一个会滚动的输入区，用真实 GhostOverlay 画一段多行灰字，
  * 然后把「灰字是否跟着正文一起滚」与「滚动有没有触发重排」两个量交回驱动脚本。

@@ -15,7 +15,7 @@ export const KEY_CODES: Readonly<Record<string, string>> = {
   enter: 'Enter',
   // `dismissKey` 的默认值是 `Escape`，而匹配端（`specMatches` → `keyCodeOf`）与录制端
   // （`keyNameOfCode`）都只认这张表：漏登记 ⇒ 默认值**静默不生效**（本仓踩过的同一个坑，
-  // 见 `accept-key.ts` 头部注释）。钉在 `scripts/keyspec-smoke.mjs` 的默认值断言。
+  // 见 `accept-key.ts` 头部注释）。钉在 `scripts/keyspec-smoke.ts` 的默认值断言。
   escape: 'Escape',
   slash: 'Slash',
   space: 'Space',

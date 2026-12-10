@@ -25,7 +25,7 @@
  *
  * 调用方只负责执行决策（建/清真实的 setTimeout）并把 `settleInlineTimer` 用在定时器
  * 回调里；所有「该不该重新计时」的判断都在这里，因此可以被 node 直接测（见
- * `scripts/render-storm-smoke.mjs`）。
+ * `scripts/render-storm-smoke.ts`）。
  *
  * ## 同族的另外两组判据（#38 第 2 条、#39 客户端留痕）
  *

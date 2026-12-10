@@ -15,7 +15,7 @@
  * **不看 `peerDependenciesMeta.optional`** ⇒ 一个"可选"声明被当**硬要求**执行，
  * 直接把插件从 0.1.7-rc.1 / 0.1.7-rc.2 / 0.2.0-rc.2 上抹掉（幽灵、补全、热度一起没）。
  * 运行时"拿到就用、拿不到就降级"这件事**已经是完整实现**，声明面不需要它出现；
- * `scripts/cross-kernel/gate-matrix.mjs --self-test` 现在把这条钉住
+ * `scripts/cross-kernel/gate-matrix.ts --self-test` 现在把这条钉住
  * （断言真实 manifest 内没有 `dsh-typert-protocol` 的 peer 声明）。
  *
  * ## 为什么不需要 typert manifest / codegen

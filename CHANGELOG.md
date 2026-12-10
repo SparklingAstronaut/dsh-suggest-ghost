@@ -42,9 +42,9 @@ All notable changes to this project will be documented in this file.
   10000 条 ≈ 2.3 MB。上限走**求值器**注入而不是构造时取值：热表是长驻对象，取一次值的写法
   要么让用户改完必须重启，要么读到一个过期数字（判据 ③b/④ 组）。
   登记点七处：schema、`generate.ts` 的 Config / FlatConfig / `flattenConfig` / `mergeLiveConfig`、
-  `live-settings.ts` 键表、设置卡、两份 README；由新闸 `scripts/hotness-cap-smoke.mjs`（10 组）
-  钉住，并登记进 `completion-pipeline-smoke.mjs` 的字段基线（39 → 40 项）。
-- **链覆盖闸 `scripts/chain-coverage-smoke.mjs`**（Gitea #178 / #90）：`test:smoke` 是一条手写 `&&` 链，
+  `live-settings.ts` 键表、设置卡、两份 README；由新闸 `scripts/hotness-cap-smoke.ts`（10 组）
+  钉住，并登记进 `completion-pipeline-smoke.ts` 的字段基线（39 → 40 项）。
+- **链覆盖闸 `scripts/chain-coverage-smoke.ts`**（Gitea #178 / #90）：`test:smoke` 是一条手写 `&&` 链，
   它的失败模式不是"跑不过"而是**漏掉一段还全绿**——#90 报过一次，#178 又报一次。现在每个
   `smoke/e2e/probe/replay` 脚本要么在链上，要么在**带理由**的白名单里（理由敷衍或条目空转都会红），
   链上引用不存在的脚本也算红，并且它自己配了注入自证（新造一个未接线脚本必须被抓到）。
@@ -59,7 +59,7 @@ All notable changes to this project will be documented in this file.
   「连不上模型服务，这次没续写 / 没给建议」；判据认**错误码族**而不是某句报文（换 provider 不瞎）。
   归一逻辑同时从客户端入口搬进纯模块 `src/client/failure-reason.ts`——搬之前谁都调不到它，
   只能按拼法断言"桶名存在"，而这次真正会坏的是**顺序**（`ETIMEDOUT` 含 `time`，
-  排在通用 `timeout` 之后就串桶）。新闸 `scripts/failure-reason-smoke.mjs`：12 条报文（第一条是从
+  排在通用 `timeout` 之后就串桶）。新闸 `scripts/failure-reason-smoke.ts`：12 条报文（第一条是从
   live 日志抄的真实失败）+ 顺序陷阱 + 「不许匹配 provider 名字」+ 怪输入不抛。
 - **新的幽灵画出来就解除失败摘要**（Gitea #214）。两个理由：①「为什么没建议」此刻已被解答，
   继续挂着是噪声；② 摘要与键位提示都在同一个 `top:0` 盒子里（#212 那对叠字），解除之后不可能再撞。
@@ -90,7 +90,7 @@ All notable changes to this project will be documented in this file.
 ### 修复
 
 - **「跑完了没有」从「看耗时」变成可执行判据**（Gitea #231 A）。上面那条 unref 的副作用是
-  「进程退了」不再等价于「判据跑完了」，所以配了一道守卫 `scripts/lib/smoke-guard.mjs`：
+  「进程退了」不再等价于「判据跑完了」，所以配了一道守卫 `scripts/lib/smoke-guard.ts`：
   以 0 退出时，若最后一屏里没有收尾语（汇总/判定/全绿/passed…）就判红。
   口径是标定出来的，不是拍的：回溯窗口排除产品 trace 行（`[dsh-suggest-ghost][ops-trace]`
   在汇总之后还会打），并区分**缩进的逐条断言**与**落款**（`✓ 载荷不是对象时…` 与收尾语
@@ -100,7 +100,7 @@ All notable changes to this project will be documented in this file.
   （`frame-monotonic` / `overlay-growth` / `trace-gate` 那一族以 `process.exit(failed===0?0:1)`
   收尾）。无条件上会 10+ 段假红 ⇒ 改成按「本进程建过 ≥5000ms 定时器」挂载，只对真正制造了
   空转风险的进程多这条义务。
-  自证 `scripts/smoke-guard-selftest.mjs`（5 条，读真子进程退出码，含「把守卫关掉跑同一夹具
+  自证 `scripts/smoke-guard-selftest.ts`（5 条，读真子进程退出码，含「把守卫关掉跑同一夹具
   必须是绿的」这条断点对照）。
 
 - **`document-updated` 之外的两处同义实现合一，能力探测收口**（Gitea #231 F）。新建
@@ -109,8 +109,8 @@ All notable changes to this project will be documented in this file.
   SettingsRegistry vs 0.1.7+ SettingsForms）、`namespaceRowsOf`（数组 / `{namespaces}` / Map
   三形状，原先在 `index.ts` 里有两份同义实现）、`projectionRegisterMode`（≤0.2.1-rc.5 同步
   disposer vs 0.2.2-alpha.2 可调用 thenable，**只分类不分支**）。
-  与 `scripts/cross-kernel/generations.mjs` 建立机械联系：`KERNEL_COMPAT_PROBES` 逐代次一格，
-  闸 `scripts/kernel-compat-shape-smoke.mjs` 断言「格集与代次表逐项相等 / 每个导出都登记 /
+  与 `scripts/cross-kernel/generations.ts` 建立机械联系：`KERNEL_COMPAT_PROBES` 逐代次一格，
+  闸 `scripts/kernel-compat-shape-smoke.ts` 断言「格集与代次表逐项相等 / 每个导出都登记 /
   `measured` 的格必须带 `文件:行` 坐标」，缺一格即红（8 条注入自证全部变红，含「把实测坐标
   概括成『某版本』」那条）。
   **明确没搬的**（模块头逐条登记了理由，免得下一个人重搬）：`resolveModelInfo ?? resolveModel`
@@ -123,14 +123,14 @@ All notable changes to this project will be documented in this file.
 - **链级注入真的生效变成判据**（Gitea #231 A，解冲突时踩出来的）。`test:smoke` 链头用
   `export NODE_OPTIONS="…--import=$PWD/…"` 给每个 `node` 子进程预加载守卫。第一次写成**单引号**
   ⇒ `$PWD` 是字面量 ⇒ 链上**每一个**子进程 `ERR_MODULE_NOT_FOUND` 退出 1。而守卫自证当时是绿的，
-  因为它自己拼了绝对路径，**绕过了坏注入**。新增 `scripts/chain-inject-smoke.mjs` 5 条（双引号
+  因为它自己拼了绝对路径，**绕过了坏注入**。新增 `scripts/chain-inject-smoke.ts` 5 条（双引号
   形状、真跑链头读子进程环境、`import()` 真能解析、无未展开字面量、全局标记已置位），单引号下
   5 条全红、双引号下全绿。合分支时同一个坑以另一种形态复发（解冲突用 `JSON.stringify` 整段包装，
   把 `"` 转义成 `\"`），这条闸当场抓到并指名到路径。
 
-- **批量插 import 把 `ghost-frame-e2e.mjs` 插进多行 `import {` 里**（Gitea #231 A，自证过程带出）。
+- **批量插 import 把 `ghost-frame-e2e.ts` 插进多行 `import {` 里**（Gitea #231 A，自证过程带出）。
   它属于 `test:e2e`，于是 **smoke 链全绿而它 SyntaxError 退出 1**。已修，并新增
-  `scripts/script-syntax-smoke.mjs` 用 esbuild 批量解析 `scripts/**.mjs`，同类形态不再靠人眼。
+  `scripts/script-syntax-smoke.ts` 用 esbuild 批量解析 `scripts/**.ts`，同类形态不再靠人眼。
 
 - **守卫的判红会被脚本自己的 `exit` 监听盖掉**（Gitea #231 A，自证过程带出）。守卫原版把 `exit`
   处理器注册得最早，脚本随后注册的 `exit` 会把 `exitCode` 改回 0 ⇒ 判红静默失效。改成包一层
@@ -192,7 +192,7 @@ All notable changes to this project will be documented in this file.
   → ③ 刚插入的那条自己（连 tier=1 也没有可踢的，例如固定数已超过上限，就把它退回去，
   保住「固定数 + 1 不继续长」的既有行为）。第 ② 轮**只在第 ① 轮完全没有候选时**发生
   ⇒ #152 修复的性质原样保留。
-  判据：新闸 `scripts/hotness-evict-tier-smoke.mjs`（13 组，含重启场景（真实档案规模：
+  判据：新闸 `scripts/hotness-evict-tier-smoke.ts`（13 组，含重启场景（真实档案规模：
   cap=2000 / 202 条存量 / 3000 与 10000 句浪潮）、跨 tier 边界、跨会话升层、
   固定豁免与「固定数 > 上限」、饱和不冻结 ⑪、饱和后仍能学习 ⑫、
   **反向对照安全绳 ⑬**（非饱和时 tier=1 一条都不许少 —— 证明回退只在饱和时放开））。
@@ -222,10 +222,10 @@ All notable changes to this project will be documented in this file.
   - 建议侧排在全局 `llmEnabled` **之后**（反过来会「省了 token、留下写入」）；
   - 三条路径的闸都在发起调用**之前**（放到之后等于先花钱再丢掉）。
   ⚠️ **目录边界不是裸前缀**：`/a/app` 不命中 `/a/app2`。这是本功能最容易长成的错形态，变异
-  实测变红（`scripts/audience-scope-smoke.mjs` R1）。
+  实测变红（`scripts/audience-scope-smoke.ts` R1）。
   ⚠️ **留痕不含路径正文**（日志落盘）：只报规则序号（1 起，与用户在编辑器里数的一致）。
   三条路径各留一行，`debug` 级——被排除的目录命中是用户自己配的常态，不是故障。
-  **行为面另有真接线层取证**：新 e2e `scripts/audience-scope-e2e.mjs`（真 `Context` + 真
+  **行为面另有真接线层取证**：新 e2e `scripts/audience-scope-e2e.ts`（真 `Context` + 真
   `dsh-session` + 假 llm 服务 + 真 `turn/end`），5 格逐格断言「发了没发、归因到哪一条」。
   四条变异实测各自只红对应那一格（删闸 → B/C 红；换归因顺序 → 只有 C 红；裸前缀 → 只有 B2 红；
   规则号 0 起 → B 红）⇒ 红的位置能指出坏在哪，不是整条链一起坏。
@@ -267,7 +267,7 @@ All notable changes to this project will be documented in this file.
   顺带补上 `SessionState.regen` 的漏中止：`src/index.ts` 的注释一直写着「卸载路径与
   `pending` 一起中止」，但代码历史上只 abort 了 `pending`，于是按过「换一条」之后撞上重载
   是同一个死法（第二条入口）。
-  判据 `scripts/unload-settle-smoke.mjs`（4 组，真 `lib/` 产物 + 真 cordis `Context` +
+  判据 `scripts/unload-settle-smoke.ts`（4 组，真 `lib/` 产物 + 真 cordis `Context` +
   真 `fiber.dispose()`）：**修复前它必须红**，实测报出
   `unhandledRejection: cannot get required service "sessions" in inactive context`
   （与 live 逐字同形），修复后 0 条逃逸。文件里三处「假绿」形态已各自留注释并被断言钉住：
@@ -356,7 +356,7 @@ All notable changes to this project will be documented in this file.
   regen-skipped / regen-requested），所以它们走 `console.warn`、默认级别本来就能看见——
   缺陷是通道指认，不是级别，本次**既未提级也未降级**。另订正该集合说明段里
   「降级到 `console.log`」与实现（`console.debug`）不符的一句，仅注释。
-  判据：新闸 `scripts/abandon-visibility-smoke.mjs`（25 条断言，直接执行产物里真的 `traceOnce`
+  判据：新闸 `scripts/abandon-visibility-smoke.ts`（25 条断言，直接执行产物里真的 `traceOnce`
   函数体与真的常态集合；7 支判据变异 + 2 支真文件注入实测 rc=1）。
   写闸时自查出并修掉两个没牙点：解析器漏掉裸写的 `other` 行（改为"声明数≠解析数即红"）、
   两处永真断言。
@@ -367,7 +367,7 @@ All notable changes to this project will be documented in this file.
   那句「失败也留一行」只是一件默认没人看得见的事：留痕确实打了，日志里没有。现在走
   `traceAt('warn', …)`（报文一字未动，前缀与键序照旧，`sandbox.greps` 继续命中）。
   **只提了这一条**：入口三条 skip、`superseded` / `aborted`、三条产出行仍是 debug（#98 的降噪成果），
-  新闸 `scripts/failure-trace-level-smoke.mjs` 的 ② 与静态场景把这八条钉在"不许变吵"那一侧。
+  新闸 `scripts/failure-trace-level-smoke.ts` 的 ② 与静态场景把这八条钉在"不许变吵"那一侧。
 - **续写出口表里写的 `level` 现在真的传到底**（Gitea #214 A）。`src/completion-gate.ts` 的
   settle 段 `traceExit()` 只传 `(kind, message, every)`，而宿主注入的 `traceFault` 默认
   `level = 'warn'` ⇒ 表里 `'superseded' / 'aborted': level "debug"` 是空头支票：沙箱实测一次
@@ -391,7 +391,7 @@ All notable changes to this project will be documented in this file.
   问题，熔掉只会让它更难查（判据 ⑥ 专门钉这条）。墙钟超时同样不计入：`reason==='timeout'` 没有
   出口报文可判，判据不许猜。
   被挡下与人工豁免各留一行 debug 级留痕（带剩余秒数与失败计数），默认门槛不出声。
-  判据：新闸 `scripts/completion-backoff-smoke.mjs`（21 组，时钟全注入、无 sleep；含正控
+  判据：新闸 `scripts/completion-backoff-smoke.ts`（21 组，时钟全注入、无 sleep；含正控
   "不冷却时同一草稿真的发出过"、两侧边界 `+29_999ms 仍挡 / +30_000ms 放行`、跨会话不串、
   4 个变异体）。传输层判据在宿主侧是一份**显式声明的临时副本**（`src/network-failure.ts`），
   与客户端那份的一致性由 ⑧ 组用 17 串真实报文做**行为**比对（不只比字符串）——单一真源收口待做。
@@ -413,7 +413,7 @@ All notable changes to this project will be documented in this file.
   但恒豁免。被拦时打一行 `inline-fire-blocked: reason=…`（`console.debug`，Verbose 可见），
   不静默 return（#17 教训）。被拦那一次**不自动补发**：装 `visibilitychange` 监听等于新增一个
   render 触发源，正是 #21 要治的东西，故切回来后靠下一次 render 重新计时。
-  判据：新闸 `scripts/inline-fire-gate-smoke.mjs`（33 条）。**决定链全部从入库产物
+  判据：新闸 `scripts/inline-fire-gate-smoke.ts`（33 条）。**决定链全部从入库产物
   `lib/client.js` 的字节里抠出来执行**，不从源码 import——上一版这里留过一个洞：周边函数从
   lib 切、而真正做决定的 `decideInlineSend` 从 src 注，于是「产物里的判据被改坏」30 条断言
   一条都不红（lead 独立变异实测复现）。现在抠不到就当场 error，无 fallback；另有 src↔lib
@@ -430,7 +430,7 @@ All notable changes to this project will be documented in this file.
   （≈1600×，另一次测量口径下 767×）；miss 路径 0.1504 ms/次（`Object.freeze` 的对价，
   每次真实变更只付一次）。返回值冻结数组与元素 —— 复用引用之后一次 `.push()` 就会污染
   所有人的快照，`readonly` 只在类型层管不住。
-  判据 `scripts/hotness-snapshot-memo-smoke.mjs`（第 ④ 组逐入口表驱动、第 ⑤ 组源码级接线
+  判据 `scripts/hotness-snapshot-memo-smoke.ts`（第 ④ 组逐入口表驱动、第 ⑤ 组源码级接线
   扫描：逐处抽掉 `touch()` 必须报红，一次抽光只能证明总数会少）。
 
 - **传输载体读面按刷新代合并为一次 `describe()`**（Gitea #231 B）。`readChannel()` 为取一个字
@@ -443,7 +443,7 @@ All notable changes to this project will be documented in this file.
   `settings.update` 成功之后）开新一代，下一次读先现 `describe` 再取行；`describeOnce()` 返回
   `undefined` 时 `readChannel` **自己兜底再 describe 一次** —— 这条路径宁可多花一次遍历，也不
   返回可能陈旧的行（历史故障形态：陈旧 `_ops` ⇒ complete 永远到不了宿主）。
-  判据 `scripts/describe-once-smoke.mjs`。
+  判据 `scripts/describe-once-smoke.ts`。
 
 - **冒烟链的长定时器不再占住事件循环**（Gitea #231 A）。`lib/client.js` 里生成中指示排了一个
   `setTimeout(..., PENDING_DEADLINE_MS + 50)`（60s+50ms）——它本身是**产品语义**（指示的硬上限，
@@ -474,7 +474,7 @@ All notable changes to this project will be documented in this file.
   实测（同形 2000 条：60 高频 + 144 条 count=2 + 1796 条 count=1）：介质 **2000 条 /
   153,220 B → 204 条 / 9,820 B**；一回合 16 条脏的写次数 **16 → 8**。真档案存量上
   写次数减半、flush 耗时约降 40%（存量 count=1 不自动清理，理由见下条）。
-  判据：新闸 `scripts/hotness-persist-slim-smoke.mjs`（真 storage 栈 + 写次数计数桩，7 组），
+  判据：新闸 `scripts/hotness-persist-slim-smoke.ts`（真 storage 栈 + 写次数计数桩，7 组），
   三条变异实测变红（`PERSIST_MIN_COUNT=1` / 去掉 delete 守卫 / 守卫只比存在）。
   ⚠️ **用户可见的语义变化只有一条**：只说过一次的短语仍在**本进程**的热度管理里，重启后
   不再恢复。它排不进任何 top-K（面板推的是前 50 条），正文也仍在会话历史里、历史前缀补全
@@ -495,7 +495,7 @@ All notable changes to this project will be documented in this file.
   实测每按键耗时（稳态、同序全扫）：**4100 条 4.002 → 0.095 ms（42x）**、10000 条（现实最坏，
   = 历史环 300 + 热表上限 10000）**8.773 → 6.311 ms（1.39x）**。3900 条那格 0.075 → 0.122 ms
   是**代价**（那格旧实现本来就 100% 命中，新策略只多付顺序表的维护费），已在注释里如实写出。
-  判据：新闸 `scripts/normalize-cache-smoke.mjs`（13 组），命中率下界写成**可推导的** `C/W × 0.9`
+  判据：新闸 `scripts/normalize-cache-smoke.ts`（13 组），命中率下界写成**可推导的** `C/W × 0.9`
   （不是魔数），并断言「现实最坏工作集 ≤ 10300」这条由 `HISTORY_PUSH_CAP=300` 与
   `HOT_TABLE_MAX_ENTRIES_LIMIT=10000` 推导的上界。两种变异实测变红（改回 `clear()` ⇒ 命中率
   断言红；去掉淘汰 ⇒ 上界断言红）。
@@ -661,12 +661,12 @@ All notable changes to this project will be documented in this file.
   的回推又判成「内容变了」而多写一格（实测 add → delete → complete 三次操作写出 5 格、
   其中两格内容逐字相同）。启动期的遗留补消费传 `hotRefresh: false`：那一刻热表可能还没恢复，
   推出去的是不完整快照，修正留给既有的 `whenReady` 补推。
-  判据钉在 `scripts/hot-yield-smoke.mjs` 的 5 / 5b / 5c / 5d 四组：`add` 立刻回推且那一笔
+  判据钉在 `scripts/hot-yield-smoke.ts` 的 5 / 5b / 5c / 5d 四组：`add` 立刻回推且那一笔
   **只带 `_hot`**（建议格一字未动就不该写）、`delete` 回推的载荷里**不再有**被删的那条、
   **重复删除不写**、热表没再变时紧跟的 `complete` **不重写任何一格**。同组的断言 6 也换了口径：
   上界不能再拿「不同快照数」判（面板 add → delete 会把热表带回先前状态，A→B→A 是两次真实变化
   但只有两份不同快照），改成「每一次带 `_hot` 的写都与上一次的内容不同」，仍挡住「每键一次写」。
-  `scripts/hot-throttle-smoke.mjs`、`scripts/hot-yield-ratio.mjs` 与
+  `scripts/hot-throttle-smoke.ts`、`scripts/hot-yield-ratio.ts` 与
   `docs/real-session-harness.md` 里「面板 op 不产生推送」那句已按本条更正（它们当时是对的）。
 
 - **长建议在输入框右侧折成窄栏：折行后的续行不再跟着「行尾那一列」走**
@@ -682,13 +682,13 @@ All notable changes to this project will be documented in this file.
   自检改量**第一个字**而不是盒子左缘，并接受「贴边整体折到下一行」这一合法落点；
   overlay 加 `::before{content:"\200b"}`，补上 CSS「一行至少放一个字符」缺的那个断点
   （用 generated content 而非往 `textContent` 塞字符：采纳闸读的「屏幕上那句话」不能多一个看不见的字符）。
-  验证：新增 `scripts/overlay-geometry-smoke.mjs`（纯函数 7 条，含反向守卫「行尾越靠右，盒子不得越窄」）
-  进 `test:smoke`；新增 `scripts/ghost-wrap-probe.mjs`（真产物 + 真 Chromium，与「同一段文字真的插进
+  验证：新增 `scripts/overlay-geometry-smoke.ts`（纯函数 7 条，含反向守卫「行尾越靠右，盒子不得越窄」）
+  进 `test:smoke`；新增 `scripts/ghost-wrap-probe.ts`（真产物 + 真 Chromium，与「同一段文字真的插进
   编辑器之后」逐行比对行首）进 `test:e2e`，找不到 Chrome 时报 NOT-COVERED 而不是 PASS。
   **先红后绿两次读数**：同一份探针 `--bundle` 指向修复前的 `lib/client.js` ⇒
   `2 通过, 3 失败`（A 场景第 2 行灰字 `left=601.64` / 采纳后 `left=14`；贴边场景 32 行、盒子宽 2）；
   指向修复后 ⇒ `5 通过, 0 失败`（盒子宽 898 = 内容宽 898，`text-indent` 541.56）。
-  顺带修掉 `scripts/regen-pending-smoke.mjs` 的一条假红：杀 Chrome 后立刻 `rmSync` 会撞 ENOTEMPTY，
+  顺带修掉 `scripts/regen-pending-smoke.ts` 的一条假红：杀 Chrome 后立刻 `rmSync` 会撞 ENOTEMPTY，
   而它抛在 `finally` 里被记成「行为对照未能运行」——改成带重试的删除，判据一行没动。
 
 ## [0.11.1] - 2026-11-19
@@ -697,14 +697,14 @@ All notable changes to this project will be documented in this file.
 
 - **生成中的两个独立指示**（Gitea #147）：框呼吸光（V4）与光标呼吸（C1）。生成期间过去完全静默，
   「未触发 / 在途未回 / 答了被丢弃 / 上界判死」四种情形在界面上**同形**。两个开关互不影响、
-  可同时开启，四种组合 × 在途/不在途由 `scripts/pending-indicator-smoke.mjs` 逐格断言。
+  可同时开启，四种组合 × 在途/不在途由 `scripts/pending-indicator-smoke.ts` 逐格断言。
   **默认值见下一条**（#151 之后两项都改为默认关）。
 - **两个指示改为默认关，并标「实验性」**（照 dsh-later「高级语法」的同一口径：默认关 + 标题挂胶囊徽章，
   想用的人自己在设置里开）。理由不是「没做完」，而是观感与干扰程度要拿真实使用去观察——在途时长
   **随路由与网络条件大幅波动**（历史上测到 19~28 秒，2026-11-10 的干净样本约 4 秒；两组数字的条件见
   `docs/pending-indicator-measurement.md`）。设置卡文案明说是实验性功能、默认关闭；两个键
   （`boxGlowEnabled` / `caretGlowEnabled`）各自独立成条，四种组合 × 在途/不在途仍由
-  `scripts/pending-indicator-smoke.mjs` 逐格断言。上一条记的「V4 默认开 / C1 默认关」已被本条取代。
+  `scripts/pending-indicator-smoke.ts` 逐格断言。上一条记的「V4 默认开 / C1 默认关」已被本条取代。
 - **A 方案：客户端在途状态机（`src/client/pending-clock.ts`）**。起因是宿主推来的在途位**时序不可靠**：
   `_push` 走的「指纹判重 + 合并窗口 + settings 写盘」会跳过中间态，一次写入可能根本没落盘、
   或被紧随其后的状态覆盖。真实 GUI 采样 40 秒看到的形态是
@@ -719,7 +719,7 @@ All notable changes to this project will be documented in this file.
   （`PENDING_DEADLINE_MS`，防宿主挂住时灯跟着挂住）。收口优先级是「过期 > 换会话 > 草稿不相干 >
   最短时长 > 继续亮」：最短时长只推迟**本来就会收口**的情形，**绝不拦截真正的收口理由**
   （否则换会话后还留一盏属于旧会话的灯）。「草稿只是变长」不算收口——那是 #33 的「边打边等」，
-  两边判据必须一致。判据由纯函数 `scripts/pending-clock-smoke.mjs` 钉住（17 项，含「点亮必须挂在
+  两边判据必须一致。判据由纯函数 `scripts/pending-clock-smoke.ts` 钉住（17 项，含「点亮必须挂在
   写出 `complete` 的同一处，熄灭挂在载荷应用处」这两条接线守卫）。
 
 - **在途指示把 #36 拆两格的收益还了回去**（本 Unreleased 第一版的回归，合并后才发现）：
@@ -757,7 +757,7 @@ All notable changes to this project will be documented in this file.
   实现选型：**独立节点**挂在 overlay 同一个父（`.grow`），不塞进 overlay——overlay 写死 `pointer-events:none`、
   `align()` 又把宽度收窄成「行尾到行末」，且 `llm` 形态没有行尾锚点，三条任一条都让「挂在 overlay 里」不可行。
   自愈复用 #156 那套判据（`isConnected` 而非引用比对）。新增开关 `showKeyHint`（默认**开**，关掉回到只看设置页）。
-  覆盖面如实记：**节点行为只在纯 Node 侧测了文案拼装**（`scripts/key-hint-smoke.mjs`，12 条，含两条变异自证：
+  覆盖面如实记：**节点行为只在纯 Node 侧测了文案拼装**（`scripts/key-hint-smoke.ts`，12 条，含两条变异自证：
   去掉「llm 形态不出 →」判据 ⇒ 2 条红；把 `acceptKey` 硬编码成 `Tab` ⇒ 3 条红）；真宿主里的几何位置
   （「输入框下方」这一条）**尚未做 GUI 取证**，记为遗留项。
 
@@ -799,7 +799,7 @@ All notable changes to this project will be documented in this file.
   原先这条判断散在三处（设置卡片 `useGhostT` / 设置页导航条目名 `sectionLabel` / 幽灵键位提示 `activeLang`），
   三处各抄一遍 ⇒ 修一处漏两处，现在三处同源。
   **没有补 6 门翻译**（那是 `dsh-later` 的解法：8 门字典齐备）；在只有两套文案时，落英文是唯一正确选项。
-  新增 `scripts/ghost-lang-smoke.mjs`（6 条）：四档回退各一条，外加两条结构闸——
+  新增 `scripts/ghost-lang-smoke.ts`（6 条）：四档回退各一条，外加两条结构闸——
   判据不许被抄回任何 `src/client/**` 文件（**已做变异自证**：在 `key-hint-bar.tsx` 注入
   `active === 'en' ? 'en' : 'zh'` ⇒ 该条当场红，还原即绿），以及调用次数 ≥3 的反向守卫
   （防「为消灭重复而把三处合并成写死不读语言」这种前一条照样绿的改法）。
@@ -815,7 +815,7 @@ All notable changes to this project will be documented in this file.
   `uiLocaleWeight` 界面先验加成**之前**（先验加成多少都不该把真人假名证据压回中文），也不带英文覆盖支
   ——那一支的语义是「真人证据推翻界面先验」，而日文结论本身就不是先验推出来的，无先验可推翻。
   `kanaScore >= cjkScore * 0.25` 这个下限是防反向误伤的：长中文提示词里粘一句日文报错摘录（真实形态占比通常 <10%）
-  仍然判中文。新增 5 组用例（`scripts/suggestion-language-smoke.mjs` 第 24-28 组，共 28 组全绿）：
+  仍然判中文。新增 5 组用例（`scripts/suggestion-language-smoke.ts` 第 24-28 组，共 28 组全绿）：
   汉字混排日文、纯片假名句、中文主导 + 日文摘录、zh 先验提到 500 也不翻盘，
   以及第 28 组**如实记录上界**——全汉字零假名的日文句（`会議資料確認作業本日中`）仍落简体中文，
   这不是待修 bug 而是判据的已知边界：假名是唯一的中日排他证据，要精确日文请显式设 `languageMode: 'ja'`。
@@ -881,7 +881,7 @@ All notable changes to this project will be documented in this file.
   **这不是回退修正造出来的**：英文界面下它们本来就漏，只是宿主注册了 `ja` 等六门、回退方向一改，
   破洞从「英文卡片里 7 个中文词」变成「日文宿主 + 英文卡片 + 中文选项」才在实拍里被撞见。
   修法：8 个键进 `zhStrings`/`enStrings`（en 侧由映射类型锁键集 ⇒ 漏译直接编译不过）。
-  新增 `scripts/copy-source-check.mjs` + `settings-copy-smoke.mjs` 两条 check 防回归，扫的是
+  新增 `scripts/copy-source-check.ts` + `settings-copy-smoke.ts` 两条 check 防回归，扫的是
   **整个 `src/client/**`** 而不只设置卡片。判据不是「grep 一下有没有中文」——那样第一版报 11 处假阳性
   （行尾/块/JSX 注释、双语值的 `+ '…'` 续行），第二版又把 `history.ts` 正则字符类里的 `^\d+月` 当文案。
   三步收窄：① 剥注释并掩掉源字典与 `{ zh, en }` 双语字面量（花括号配平，掩码保留换行 ⇒ 行号不漂）；
@@ -907,7 +907,7 @@ All notable changes to this project will be documented in this file.
   现在守卫加在**该支自己头上**（`decideLlmForm`，不看 `historyEnabled`），「空 / 非空」收敛成
   `hasUserDraft` 一份拼写、三支共用；命令前缀草稿（`/later +3m `）判为**非空**，依据是历史支今天的
   实际行为就是「命令前缀段不算可匹配文本、`stripCommandPrefix` 剥完为空即整支终止」，而不是新语义。
-  判据与行为由新冒烟 `scripts/llm-form-guard-smoke.mjs` 钉住（14 条判据 + 4 档行为，跑真 `lib/client.js`
+  判据与行为由新冒烟 `scripts/llm-form-guard-smoke.ts` 钉住（14 条判据 + 4 档行为，跑真 `lib/client.js`
   配最小 DOM/宿主替身）；三条变异各自打红，其中「把守卫搬到历史支之前」会让**对照场景当场坏掉**
   （历史补全再也不出东西）⇒ 「守卫必须在这支头上」是行为约束，不是风格。
   副作用如实记：关掉历史补全 + 草稿非空的用户从此看不到任何建议，这是正确行为（那条建议本来会
@@ -922,12 +922,12 @@ All notable changes to this project will be documented in this file.
   表达的是「**有**证据时先验值多少」，零证据没有可比较的对象，**把它调成 0 拉不回 English**。
   代价如实记：界面语言与输入语言不一致的用户（中文界面、习惯写英文提示词）在新会话首轮会收到中文
   续写，第二轮起有真人证据即可被推翻；显式出路是设 `languageMode`。
-  `scripts/suggestion-language-smoke.mjs` 17 → 23 组，「改前那条必须红」由把早退突变回
+  `scripts/suggestion-language-smoke.ts` 17 → 23 组，「改前那条必须红」由把早退突变回
   `return 'English'` 复现（`'English' !== '简体中文'` 当场报原因）。
 
 ### 新增
 
-- **`scripts/commit-msg-gate.mjs`（Gitea #128）**：拦 `closes/fixes/resolves/fix/closed` + `#N` 这类
+- **`scripts/commit-msg-gate.ts`（Gitea #128）**：拦 `closes/fixes/resolves/fix/closed` + `#N` 这类
   **关键字引用**，接进 `check:loop` 第三项。起因是跨仓编号撞车的实测事故：`e1fd49e` 的
   `(closes #3)` 指的是 Gitea #3（长会话上下文摘要），而该 commit 经镜像进入 `github/main` 后，
   GitHub 按自己的编号序列把同号的一条**用户功能建议**关成了 completed。闸支持 `--message` /
@@ -935,11 +935,11 @@ All notable changes to this project will be documented in this file.
   四条注入断言 + 三个突变（判据永不命中、命中也 `return 0`、只查末条）各自可证伪。
   历史条目**一条未改写**：全量扫 `425c2ce..HEAD`（392 条）命中 6 条 commit，其中一条是
   merge commit ⇒ 关键字还有一个「PR 标题」入口，本仓此前没人知道。
-- **`scripts/scaffold-opener-hitrate.mjs`（Gitea #124 的 P0 离线量度）**：判「拿别的会话的第一句
+- **`scripts/scaffold-opener-hitrate.ts`（Gitea #124 的 P0 离线量度）**：判「拿别的会话的第一句
   当空草稿起稿候选」这条零 token 路 **FAIL**，本机全量 2403 会话 / 8752 条真人消息：
   top-1 前缀命中 **4.0%**、top-10 11.3%、**opener 新颖率上界 14.6%**（数据上限，与候选排序/宽度无关）、
   跨项目污染 52.0%、环截断偏差 0%。**故意不接 `test:smoke`**（读真实用户日志、非确定性、分钟级耗时；
-  与 `hot-window-staleness.mjs` 同族处置）。全程只读、只打聚合数与长度分位数，不含任何会话正文。
+  与 `hot-window-staleness.ts` 同族处置）。全程只读、只打聚合数与长度分位数，不含任何会话正文。
   阈值（top-1 ≥ 20%、top-10 ≥ 50%）先写进头注释再看数，防事后挑数；并如实声明本仓**没有采纳率遥测**，
   20% 是提案线不是实证。
 - **三份核实文档**：`docs/rewrite-p0-findings.md`（#126 的 P0 三条核实：无幽灵按键通道的真实改造面、
@@ -991,11 +991,11 @@ All notable changes to this project will be documented in this file.
   （**读 engines.dsh 2 个 / 仅 peer 3 个 / 根本没有闸 2 个**，逐代与 `gate-matrix` 一致）。
   顺手修一处我自己造成的**排版破损**：§1 的更正块引原来插在句子中间，把"在 0.1.1/0.1.2/0.1.5 上
   连 evaluator 都没有"截断了 —— 现在段落完整、更正另起块引。
-- **`generations.mjs`**：`bootModel` 文档里 `- app-boot：` 那条**重复了两遍**（逐字相同），删一条；
+- **`generations.ts`**：`bootModel` 文档里 `- app-boot：` 那条**重复了两遍**（逐字相同），删一条；
   `app-boot-mismatched` 加注"表里当前没有条目用它"（rc.1 那棵混版树已被重装成自洽 rc.3），
   免得后来人照着找一个不存在的形状。
 - **注释里不再写死代次条数**：`src/index.ts` 的"回归：verify:kernels（七个代次…）"与
-  `verify-across-kernels.mjs` 用法行的"全部 7 代"都改成指向代次表本身（条目数会变，注释不该跟着漂）。
+  `verify-across-kernels.ts` 用法行的"全部 7 代"都改成指向代次表本身（条目数会变，注释不该跟着漂）。
 - 仓库卫生：删掉已合并的 `fix/issue-121-projection-register-await`（origin + 本地）；
   清 `scripts/cross-kernel/.work/`（type-surface 的逐代 overlay，**334 MB**，忽略目录但占盘）；
   删空的 `wt/`。**`github` 镜像上 `fix/issue-25-reportwrite-crash` 与 `perf/p1b-cache-key` 两条
@@ -1015,8 +1015,8 @@ All notable changes to this project will be documented in this file.
     `ctx.inject(['sessionProjections'], async (c) => { await registry.register({…}) })`，
     结构强转的返回类型改成 `(() => void) | Promise<unknown>`。**不按代次分叉**：
     `await` 一个函数会原样拿到它、不产生调用（新断言 4 实测 `typeof(awaited)=function`、disposer 调用次数 0）
-  - 新增 `npm run verify:register-shape`（`scripts/cross-kernel/projection-register-shape.mjs`）：直接实例化**被测树里那份真 `SessionProjectionRegistry`**，量"返回值是不是可调用 thenable / `await` **之前** `registrations.has(key)` 是不是已经为真 / `await` 给回的是不是 handle / 注册生命周期是不是内核自己挂 `ctx.effect`"。四代实测（alpha.2 退出 0，0.2.1-rc.2 / 0.2.0-rc.2 / 0.1.7-rc.2 各退出 2=不拿 alpha 预期量它）：**四代都是同步可见** ⇒ issue 那句"会短暂读到 undefined"在任何一代都不是既有行为
-  - 两条"顺手会写错"的路现在有反证（新增 `scripts/projection-register-contract-smoke.mjs`，
+  - 新增 `npm run verify:register-shape`（`scripts/cross-kernel/projection-register-shape.ts`）：直接实例化**被测树里那份真 `SessionProjectionRegistry`**，量"返回值是不是可调用 thenable / `await` **之前** `registrations.has(key)` 是不是已经为真 / `await` 给回的是不是 handle / 注册生命周期是不是内核自己挂 `ctx.effect`"。四代实测（alpha.2 退出 0，0.2.1-rc.2 / 0.2.0-rc.2 / 0.1.7-rc.2 各退出 2=不拿 alpha 预期量它）：**四代都是同步可见** ⇒ issue 那句"会短暂读到 undefined"在任何一代都不是既有行为
+  - 两条"顺手会写错"的路现在有反证（新增 `scripts/projection-register-contract-smoke.ts`，
     跑的是**本仓那份 cordis 的真 fiber 生命周期**，不是 mock；`test:smoke` 链 **50 → 51**）：
     ① 把 `await` 的结果 `return` 出去 ⇒ cordis `safeCollect` 对"非函数且非 nullish 的对象"抛
     `Invalid effect`、fiber 转 error 态（**插件直接掉线**，断言 3）⇒ 统一 return 空；
@@ -1033,9 +1033,9 @@ All notable changes to this project will be documented in this file.
     `evaluatePluginCompatibility` 跑本仓 manifest，0.2.1-rc.5 / 0.2.2-alpha.1 / 0.2.2-alpha.2 **全判 MET**；
     不匹配的只是 **npm 安装面**（`includePrerelease: false`），而 `0.2.2` **正式版**在安装面也匹配。
     为一根 alpha 线永久放宽 peer，等于把"未验证的代次"写进支持声明
-  - **修掉回归脚本一条会误标的判据**：`verify-across-kernels.mjs` 原来用
+  - **修掉回归脚本一条会误标的判据**：`verify-across-kernels.ts` 原来用
     `runtime.startsWith('0.2.1')` 标准入语义 ⇒ 0.2.2-alpha.2 会被标成 `peer-only`，而它实际读
-    `engines.dsh`。改成与 `gate-matrix.mjs` **同一个源码信号**（`function unmetRequirements(` 是否存在），
+    `engines.dsh`。改成与 `gate-matrix.ts` **同一个源码信号**（`function unmetRequirements(` 是否存在），
     读不到就标 `unknown` 并落进 note —— 不再按字符串前缀猜语义
   - 跨代次回归 `npm run verify:kernels`（`--no-install --kernel-root ~/dsh-versions`）：
     **7 代全 GREEN**（0.1.2-rc.1 / 0.1.5-rc.3 / 0.1.7-rc.1 / 0.1.7-rc.2 / 0.2.0-rc.2 / 0.2.1-rc.2 /
@@ -1058,16 +1058,16 @@ All notable changes to this project will be documented in this file.
     `docs/cross-kernel-shots/0.2.2-alpha.2-UNDET-*.png`（来源与判定都标了，没有 PASS 图就别声称有），
     复跑配方与**新发现的那一步**（`prune-bundles` 会丢掉第三方 provider，但保留条目仍钉着它 ⇒ 必然 NO_ADAPTER）
     在同目录 README；`test:e2e` 全链本轮未跑
-  - 类型面 `node scripts/cross-kernel/type-surface.mjs`（FACE A host+client tsc / FACE B 客户端导入可用性，
+  - 类型面 `node scripts/cross-kernel/type-surface.ts`（FACE A host+client tsc / FACE B 客户端导入可用性，
     复核物 `out/type.json`）：**7 代全 GREEN**（`red=[] undetermined=[]`）。
     `0.2.2-alpha.2` host 面 0 错、`novelVsBaseline=[]`；client 面 6 条**逐条都是 baseline（0.2.0-rc.2）就有的种类**
     （判红条件"出现 baseline 没有的错误种类"，不是"错误数为 0"——别把这两列看反）；另用"整目录换代"口径独立复现一次（`node_modules/@deepseek-ai` 整条软链到
     0.2.2-alpha.2 那份树：cordis 4.0.6-alpha.1 / cosmokit 1.8.7-alpha.1 / schemastery 3.18.6-alpha.1）
-    ⇒ `tsc -p tsconfig.json --noEmit` 0 错 + `build.mjs` + 两条 client 面 smoke 全过
+    ⇒ `tsc -p tsconfig.json --noEmit` 0 错 + `build.ts` + 两条 client 面 smoke 全过
     ⇒ issue 第 1/2 条那句"编译当前不 break"是**正面确认**的。
     ⚠️ 读数纪律（本次真错过一次）：`tsconfig.json` **exclude 了 `src/client`**，手工单跑
     `tsconfig.client.json` 会报 `TS5097 / --jsx is not set` 一类，**连本仓 baseline 也一样**
-    ——那是调用方式错，不是类型漂移；类型面只认 `type-surface.mjs` 那份 overlay
+    ——那是调用方式错，不是类型漂移；类型面只认 `type-surface.ts` 那份 overlay
   - 记一条**探针自己的坑**（同一个脚本的第一版给出的错答案）：stub 里只 `fn()` 一次就记账，而那三代
     `register()` 走 `ctx.effect(function* () {…})` —— **生成器调用只得到迭代器、函数体一行没跑**，
     于是三代全被量成"await 前查不到 key"，恰好"证实"了 issue 那句猜测。照 cordis `_execute()` 的
@@ -1089,7 +1089,7 @@ All notable changes to this project will be documented in this file.
     ⇒ §18 那张 GIF 的中间格只能算"产品渲染能力 + 实测 chars 的**重建**"，不是当时的屏幕（`final-prefix` 兜底没被证伪，但也从未被观测到）
   - 首绘落后终帧 **177–375ms**、而帧间隔只有 **31–333ms** ⇒ 首绘必然晚于最后一帧
   - `absent`（不在文档里）与 `''`（在文档里但没字）**分开记** ⇒ 这条结论成立的前提；装置同批更新
-    `scripts/cross-kernel/stream-replay-{measure.py,record.mjs,gif.py}`
+    `scripts/cross-kernel/stream-replay-{measure.py,record.ts,gif.py}`
 - **设置卡的 Provider / Model 改成下拉框**（#116 / PR #119），数据来自宿主 llm 服务的
   `listProviders()` / `listModels(provider)`；模型列表**按 provider 懒加载**（选谁才拉谁）。
   - 宿主侧路由 `GET /api/suggest-ghost/options` → `{version,providers}`；`?models=<p>` → `{version,models}`；
@@ -1107,7 +1107,7 @@ All notable changes to this project will be documented in this file.
   - 真宿主 curl 取证（**先证明 canary 真在进程里**再测外泄，不拿"日志没出现"当证据）：
     providers 541B / `?models=` 794B / 坏参数 541B（退化不 500）/ POST 405，**三个 canary 命中 0**；
     变异副本（源侧投毒 + handler 多吐一个字段）⇒ **三个 canary 全部命中 1**，重建后回到 0 ⇒ 那个 0 不是空跑
-  - 回归 `scripts/model-catalog-smoke.mjs` 14 条进 `test:smoke`（链 **48 → 49**）
+  - 回归 `scripts/model-catalog-smoke.ts` 14 条进 `test:smoke`（链 **48 → 49**）
   - **未覆盖（别当绿）**：下拉框在**真浏览器里的交互**（懒加载/当前值保留/退化文本框）只有代码路径与构建验证，
     没有断言；0.1.x 上 `webServer` 是否存在未实测，"拿不到就降级"是设计推断
 
@@ -1122,7 +1122,7 @@ All notable changes to this project will be documented in this file.
     （DOM 走 `evaluate`、留痕走 `consoleAPICalled`，两条独立通道互不依赖 ⇒ 这本身就是回归）；
     回合结束、DOM 空闲后仍可读（`1→4字, 2→11字(终)`，间隔 215ms）；开启时**不新增写盘**
     （`(?<!hot )push landed` = 0）；默认关时该属性不存在 ⇒ 由常驻链上的新断言守住（`ghost-frame-cell-e2e` PASS 11 / FAIL 0）
-  - 驱动 `scripts/stream-frames-dom-e2e.mjs`（要真模型真回合 ⇒ **不进测试链**，`--streaming on|off`）
+  - 驱动 `scripts/stream-frames-dom-e2e.ts`（要真模型真回合 ⇒ **不进测试链**，`--streaming on|off`）
 
 - **流式投递（幽灵文字逐帧增长）**（#108 / PR #109）：新增设置项 `streamingDelivery`（**默认 `false`**，volatile）。
   开启后建议正文经**插件自带的 typert 流**逐帧推给浏览器，**增量帧不落盘、不走 `configEditor.edit`**
@@ -1145,9 +1145,9 @@ All notable changes to this project will be documented in this file.
   - ⚠️ **启用前置（决定用户看不看得见）**：**开发态软链安装下通道必然注册失败** —— 动态
     `import('@deepseek-ai/dsh-typert-protocol')` 按 **realpath** 解析，而宿主树里插件是软链 ⇒ `ERR_MODULE_NOT_FOUND`；
     **只有打包安装（实体目录在树内）可用**。⇒ 不满足时**不静默**：warn 一行 + 生成行尾 `streaming=1 ready=0 on=1 subs=0`
-  - 护栏进工具：`scripts/stream-leadtime-measure.mjs` 开头断言 `/proc/<pid>/environ` 的 `DSH_HOME` 等于 `--home`
+  - 护栏进工具：`scripts/stream-leadtime-measure.ts` 开头断言 `/proc/<pid>/environ` 的 `DSH_HOME` 等于 `--home`
     否则**拒绝测量**（防误连 live），测量结束再断言真实 `~/.dsh` 内本次痕迹为 0 ⇒ 越界在同一支脚本里当场暴露
-  - 回归：`scripts/stream-hub-smoke.mjs`（13 条断言，含那条竞态）⇒ `test:smoke` 链长 **46 → 47**；
+  - 回归：`scripts/stream-hub-smoke.ts`（13 条断言，含那条竞态）⇒ `test:smoke` 链长 **46 → 47**；
     `test:e2e` 11 条不退步；client tsc 7 = 基线（**未加 `jsx`、未扩 `include`**，`settings-card.tsx` 的 30 条盲区仍归 #87）
 
 ### 修复
@@ -1163,7 +1163,7 @@ All notable changes to this project will be documented in this file.
     （`agentDefaultModel.get()`），照字面抄会做出一个传 `undefined` 的调用
   - 设置卡修了两条**在骗人**的 hint：provider/model 原文写"留空继承主请求路由"，那正是被移除的故障语义，
     现改为"留空 = 跟随部署默认（不跟随主会话当前路由）"；并新增 `inheritSessionRoute` 开关
-  - 回归 `scripts/model-route-smoke.mjs` **10 条断言进 `test:smoke`（链 47 → 48）**；关键一条不比结果、
+  - 回归 `scripts/model-route-smoke.ts` **10 条断言进 `test:smoke`（链 47 → 48）**；关键一条不比结果、
     比**读取次数**：未配置时 `session.requestHeader()` **必须一次都不读**（读了但结果碰巧相同也照样红）。
     变异自证：换回旧优先级 ⇒ 5 条转红，还原 ⇒ 全绿
   - **未判定**：「主会话在会 401 的路由 + 插件显式配好 ⇒ 真回合补全仍成功」的现场版**没跑**（纯函数侧已覆盖
@@ -1241,7 +1241,7 @@ All notable changes to this project will be documented in this file.
   / `overlay-growth` 13 / `trace-gate` 10，共 77 项断言），只加在 `test:smoke` 链尾；`ghost-geom` /
   `accept-cas` / `render-storm` / `completion-align` 四条既有回归预言**一字未改**
 
-- **端到端验收脚本 `scripts/ghost-frame-e2e.mjs`**（进程内 harness + 假 llm 服务）：把「宿主出终帧 →
+- **端到端验收脚本 `scripts/ghost-frame-e2e.ts`**（进程内 harness + 假 llm 服务）：把「宿主出终帧 →
   载荷 → 客户端判据」三条线的接缝跑成一条命令。harness 用真 Context + 真 dsh-session + 本仓
   `lib/generate.js`，假 llm 只实现 `ctx.llm.stream` 的异步迭代（即 `src/generate.ts` 真正读的那一个
   成员），流形状写死 3×`reasoning-delta` + 5×`text-delta` + `finish stop`，因此留痕数值可精确断言。
@@ -1279,7 +1279,7 @@ All notable changes to this project will be documented in this file.
   「500ms ≈ 生成耗时 1/4~1/3」不成立）。**泵间隔本轮未动**：间隔变小会加剧本仓锁竞争，等互斥修完、
   有新失败率数据再定
 
-- **新冒烟 `scripts/push-failure-triage-smoke.mjs`（25 组）**，`test:smoke` 链现 35 项
+- **新冒烟 `scripts/push-failure-triage-smoke.ts`（25 组）**，`test:smoke` 链现 35 项
 
 - **`test:e2e` 两条既有脚本迁到 0.2.x 的宿主面**（#49）。此前整条链在本机**跑不起来**：`coldstart-e2e` 崩在
   `root.settings.register`（0.2.x 里 `SettingsForms` 本身就是注册名 settings 的 Service，旧脚本
@@ -1293,7 +1293,7 @@ All notable changes to this project will be documented in this file.
     `{ops, rejected?}`，理由见 `src/hotness-store.ts:243-254`），不是持久化逻辑坏（同脚本其余三段全绿）；
     断言取信封对应的一格并**就地加严**（畸形 JSON 必须 `rejected.kind='json'` 且 `bytes>0`、空载荷必须
     不留痕、未知 op 必须 `kind='schema'`），口径与 `ops-schema-coverage-smoke` 第 5/6/7 段一致
-  - 链首 `pnpm build` 换成 `./node_modules/.bin/tsc -p tsconfig.json && node build.mjs`（worktree 里
+  - 链首 `pnpm build` 换成 `./node_modules/.bin/tsc -p tsconfig.json && node build.ts`（worktree 里
     node_modules 是软链，pnpm 的依赖一致性检查会让整条 e2e 起不来），同一口径写进两条脚本文件头
   - **这条链当时是红的，红得有意义**：`coldstart-e2e` 小节 2「重启对账：盘上残留的上一条建议应被恢复」
     失败，根因是 `parsePersistedPush`（`src/coldstart.ts:109`）**全仓零生产调用点**（`e853d1e` 加、
@@ -1419,7 +1419,7 @@ All notable changes to this project will be documented in this file.
   - `_hot` 进 `src/live-settings.ts` 的 `TRANSPORT_KEYS` 白名单（它是传输载体不是配置值，漏登记会被当配置值读进
     `effective()`）；`src/projection.ts` **刻意不动**（热度的投影来源是会话事件 `hot-index`，不是这个载体）
 
-- **可量（同一份 `scripts/payload-split-smoke.mjs`，换的是产物不是代码；旧产物自动降级为「只打印不判定」）**：
+- **可量（同一份 `scripts/payload-split-smoke.ts`，换的是产物不是代码；旧产物自动降级为「只打印不判定」）**：
   写次数 **4 / 4 持平**（每回合 1 次写，piggyback 让拆分**没有**让写变多）、**建议格被重写 4 → 2**、建议格字节
   **235–313 → 153–159 B**。真实量级核对（live 日志 124 个样本）：`bytes=` p50 = 3,121 / max 8,585 B ⇒
   夹具**低估**了拆分效果，真机上建议格只占整包约 5–6%
@@ -1494,7 +1494,7 @@ All notable changes to this project will be documented in this file.
   - 一格一指纹（`residualSigOf` + `residualFingerprintOfPersisted`）；**`_push` 的三处 sig 一字未动** ⇒
     「字节变了但指纹没变 ⇒ 该写不写」那个坑**从路径上消失**；`_residual` 与 `_push` 同批写 ⇒ 被拒时两格都
     不落地 ⇒ 不会留半更新状态 ⇒ **不需要第三个补写槽**
-  - 回归：`scripts/residual-carry-smoke.mjs` 10 场，**同一个文件、同一套期望**，改前 4 红 → 改后全绿；那条
+  - 回归：`scripts/residual-carry-smoke.ts` 10 场，**同一个文件、同一套期望**，改前 4 红 → 改后全绿；那条
     不变式由**行为钉**（三处写点各覆盖：即时写 / 补写泵 / 只需清空那笔），并用变异自证（删掉
     `attachResidualCell(drainedPatch)` ⇒ 补写泵那条当场红）
   - 客户端只加两个**只读**计数（`ownerHidden` / `llmGhostOffered`）与一条归属守卫场景（B 在场隐藏 A 的残留、
@@ -1507,7 +1507,7 @@ All notable changes to this project will be documented in this file.
   空数组，用它复核会得出**反向**的错误结论）。② **`lib/` 是入库产物**（多分支各自重建必然冲突 ⇒ 由 lead 在
   main 上统一重建）⇒ **冒烟导入的是 `lib/` 不是 `src/`**，「变异没让断言变红」多半是忘了重建，而不是断言无效
   （本仓这两天真实踩过两次）。另含：origin-only / 禁 `git add -A` / 主仓是 live 那份 / worktree 里 pnpm 不可用
-  的替代命令 / `dev-sandbox.mjs` 无参即启动实例 / 回收 worktree 时 cherry-pick 分支要用**空 diff** 判等价 /
+  的替代命令 / `dev-sandbox.ts` 无参即启动实例 / 回收 worktree 时 cherry-pick 分支要用**空 diff** 判等价 /
   断言三态口径（NOT-COVERED 不许写成通过）与两条变异口径
 
 - **热度格的让路触发面从 `pull` 扩到 `complete`**（#63）。`complete` 是客户端合成时发的那条信号
@@ -1538,7 +1538,7 @@ All notable changes to this project will be documented in this file.
   opacity=1`、插件相关 console error 0 ⇒ 担心的「幽灵没画、占位文案被藏」的空白输入框**没有出现**
   - **端口以日志里那行 `dsh web:` 为准**：`--rewrite` 改的是 profile 里那条，不是实例实际服务的端口
 
-- **`scripts/hot-yield-ratio.mjs`**：零依赖的真会话驱动（自己起沙箱、自己读 `logs/sbx.log` 取 URL+token、
+- **`scripts/hot-yield-ratio.ts`**：零依赖的真会话驱动（自己起沙箱、自己读 `logs/sbx.log` 取 URL+token、
   **同进程内用 CDP**（Node 内置 WebSocket）操作 headless chromium）⇒ **token 明文彻底不进 transcript**
   （输出全过 `redact()`，并自打「明文进 stdout 次数 = 0」）。**不接测试链**（它要花真回合）。
   实测结论见 #63：**让路在单人流量下没有分母** —— 真实读数 `pull 19 / complete 3 / push landed 18 /
@@ -1585,10 +1585,10 @@ All notable changes to this project will be documented in this file.
 - **沙箱不再往 `--home` 外面漏目录**（#72）：`dev-sandbox` 原先把插件工作区副本默认建在
   `~/dsh-sbx-<entry>-ws`（家目录直下）⇒ `rm -rf <沙箱>` 带不走它 ⇒ **每次用完都留一个含凭据副本的目录**，
   这就是「残留清掉了还会再长出来」的根因。现在**默认收进沙箱目录内部**（`<home>/ws`）⇒ 删沙箱目录就一并带走；
-  显式 `--ws <dir>` 的用法不变（`hot-yield-ratio.mjs` 就是显式传参的那个）
+  显式 `--ws <dir>` 的用法不变（`hot-yield-ratio.ts` 就是显式传参的那个）
   - 依据：全仓核过 `WS` **只有三处引用**（定义 / `mkdirSync` / `git init` 建空仓），**没有任何地方读它**，
     且 `--deploy` 全程只在 `--home` 内活动 ⇒ 收进沙箱目录不会把「用户指定的部署源」与沙箱副本混在一棵树里
-  - **新增一条命令的收尾**：`node scripts/dev-sandbox.mjs --cleanup`（停实例 → 体检并删工作区 → 删沙箱目录 →
+  - **新增一条命令的收尾**：`node scripts/dev-sandbox.ts --cleanup`（停实例 → 体检并删工作区 → 删沙箱目录 →
     两处残留自检），输出**逐处**说明动了哪里；另有只读的 `--residual`
   - **删除闸门是 fail-closed 的，两道闸**：① 确实是本沙箱建的（标记文件，或**空 git 仓签名**）② 干净
     （`git status --porcelain` 为空，标记文件本身按 basename 精确排除）。过不了 ⇒ 不动、明确报出、**退出码 1**
@@ -1620,7 +1620,7 @@ All notable changes to this project will be documented in this file.
   与 `hotness domain unavailable`（`:317`）改走 `warn`（`traceAt` 对 `warn` 不读阈值 ⇒ 配置弄不丢），默认阈值下即可到达用户侧；
   四条状态迁移（`domain opened` / `restored` / `ready` / `busy, retrying`）**保持 `info`** ⇒ #98 建立的「健康进程 0 行」不受影响
   - 做法是加**可选级别参数、默认值仍是 `info`** ⇒ 其余 8 个调用点一字未动，`src/trace.ts` 未改，`lib/client.js` 未变（客户端面零影响）
-  - 回归 `scripts/hotness-trace-level-smoke.mjs`（5 场景，`test:smoke` 链长 **45 → 46**）：**三向都测**——失败必须在 warn、正常 boot 不得出现状态行（不许变吵）、`=debug` 四条状态行必须齐全（不许删信息）；脚本自己 `delete process.env.DSH_SUGGEST_GHOST_TRACE`（否则从设过 debug 的 shell 跑会假绿），并**分通道**捕获 warn/info/debug
+  - 回归 `scripts/hotness-trace-level-smoke.ts`（5 场景，`test:smoke` 链长 **45 → 46**）：**三向都测**——失败必须在 warn、正常 boot 不得出现状态行（不许变吵）、`=debug` 四条状态行必须齐全（不许删信息）；脚本自己 `delete process.env.DSH_SUGGEST_GHOST_TRACE`（否则从设过 debug 的 shell 跑会假绿），并**分通道**捕获 warn/info/debug
   - 一条测试方法论（变异实测逼出来的）：**静态闸要钉默认值**——只数"显式传 `warn` 的调用点"的静态断言，对"把整组默认档翻成 `warn`"这种最省事、最糟的改法**完全失明**；补上"两个默认值必须仍是 `info`"才闭合
   - **未闭合的那半**（归 #88）：`domain unavailable` 运行时**不可达**（在无 `storageDomain` 的栈上回调根本不跑、`restoreStatus` 停在初始值、5s 兜底也被 `pending` 判断挡掉）⇒ "这组宿主根本没有持久层"在默认阈值下**仍然看不见**；同族的 `dirty cap cleared`（未就绪期间静默丢累积）也未提级
 
@@ -1646,7 +1646,7 @@ All notable changes to this project will be documented in this file.
     20 条带计数）；泵内失败按 `deferred-hot-*` 分 kind，到上限留 `hot-drain-exhausted`。
   - **顺带修 `after=` 失去信息量**：#57 重构把 `pushStartedAt` 的赋值弄丢了，被拒留痕里出现过
     `after=1792631248119ms`（从 epoch 起算）。现在 `pushToClient` 进入合并缓冲时赋值。
-  - **回归**：新增 `scripts/hmr-write-loop-smoke.mjs`（11 组，A1–A6 / B1–B5，已进 `test:e2e`
+  - **回归**：新增 `scripts/hmr-write-loop-smoke.ts`（11 组，A1–A6 / B1–B5，已进 `test:e2e`
     构建之后）。A 组复刻事故原路径（事务内 pull）并断言：留痕 ≤ 40 行、**夹具侧确有 `_hot`/`_ops`
     写落在事务内被 nested 拒**（下界，防止「这一拍不脏/写成功」式假绿）、`hot write refused` 1–2 次、
     `after=` < 10s、`_ops` 被事务外泵清成 `null`、`_hot` 落盘且历史环含本会话那句话、事务外写 ≤ 8 次。
@@ -1654,7 +1654,7 @@ All notable changes to this project will be documented in this file.
     `1 + HOT_DRAIN_MAX_ATTEMPTS`、再等 1.6s 不得有新增、`hot-drain-exhausted` 的 `attempts=` 必须等于
     上限、总留痕 ≤ 120 行、2.2s 等待按时结束（timer 没被饿死）。脚本自带 2000 行保险丝（越过即
     `exit 99`），修复前构建下它 **339ms 触发**；修复后整场峰值 17 行。
-    `scripts/deferred-writes-smoke.mjs` 补三条静态守卫：`.finally` 里不得出现「因热度槽再 flush」、
+    `scripts/deferred-writes-smoke.ts` 补三条静态守卫：`.finally` 里不得出现「因热度槽再 flush」、
     热度补写必须走 `drainHotFromPump` 且引用 `HOT_DRAIN_MAX_ATTEMPTS`、`pushStartedAt` 必须在
     `pushToClient` 入口（no-dirty 早退之前）赋值
 
@@ -1714,8 +1714,8 @@ All notable changes to this project will be documented in this file.
   确认覆盖判据没被改成死代码（三条长英文提示仍判 English）。同源缺口**未**在本次处理：停顿续写的草稿
   本身仍不参与语言判定（中文会话里打英文草稿会被判成中文续写），`src/generate.ts` 的注释已改为如实说明。
 
-  回归：`scripts/suggestion-language-smoke.mjs` 用例 11–17（11/12 钉 ②、14/15 钉 ③，四例在对应修复前
-  实测均返回 English；16 摘自语料 A，17 是英文探针），新增 `scripts/language-evidence-smoke.mjs` 端到端
+  回归：`scripts/suggestion-language-smoke.ts` 用例 11–17（11/12 钉 ②、14/15 钉 ③，四例在对应修复前
+  实测均返回 English；16 摘自语料 A，17 是英文探针），新增 `scripts/language-evidence-smoke.ts` 端到端
   钉 ①（修复前实测 TypeError），两者均已入 `test:smoke` 链（现 27 项）
 
 ### 日志
@@ -1832,7 +1832,7 @@ All notable changes to this project will be documented in this file.
     `hotness ready dirty=N restored=bool`，以及 `domain busy, retrying` / `restore FAILED` / `domain unavailable`
     ⇒ 上线 4 分钟就在生产环境抓到了真因（`busy, retrying` ×40 → `restore FAILED`），此前它是静默的
   - 脏上限那条护栏不再静默：清空保留，但留痕带 `n=` 与累计 `clears=` / `droppedTotal=`
-  - 回归：`scripts/hotness-reload-restore-smoke.mjs`（同文件**改前 4 红 → 改后 4 绿**，已接进 `test:smoke`，
+  - 回归：`scripts/hotness-reload-restore-smoke.ts`（同文件**改前 4 红 → 改后 4 绿**，已接进 `test:smoke`，
     44 → 45 项）；夹具只假在"open 被拒"这一层，重试/状态/留痕/上限计数全是被测真代码
 
 ### 修复
@@ -1876,7 +1876,7 @@ All notable changes to this project will be documented in this file.
     没降**：同一窗口里 `hot push landed via deferred pump` 57 + `push write refused` 52 +
     `deferred push landed` 52 = 161 行，全在「即时写被事务拒 → 泵补写」那条链上。本轮只把
     日志形状改对，没把噪声源关掉——这话说在前面，免得下一轮又按「降噪」去找新闸。
-  - 上游三条已由 `scripts/pull-ack-smoke.mjs`（六场景 22 组 + 变异对照）与
+  - 上游三条已由 `scripts/pull-ack-smoke.ts`（六场景 22 组 + 变异对照）与
     `docs/pull-ack-investigation.md` 钉死，**都成立、互不蕴含**：
     **B** `ctx.sessions.get` 只认 `enter()` 过的活会话（侧栏/懒恢复的查不到）⇒ 应答里
     `history` 与 `historySessionId` 两键一起缺席 ⇒ 按现判据永不收敛；
@@ -1899,7 +1899,7 @@ All notable changes to this project will be documented in this file.
     「带了但没历史」——`trace-gate-smoke` 新增一条专门的**变异断言**把这件事钉住
     （14 → 20 → **23 组**）。另两条断言钉「正文里出现 `"history":[` 不算带凭证」（靠 JSON
     转义把键位与正文分开）与「正文伪造 `ackSession` 命不中」，否则统计可被内容污染。
-  - `scripts/pull-ack-split.mjs`：把每个会话的 pull 与「有没有一笔写带走 `ackSession=<本会话>`」
+  - `scripts/pull-ack-split.ts`：把每个会话的 pull 与「有没有一笔写带走 `ackSession=<本会话>`」
     join 成占比表。**它的第一版是我自己错的**：按整份日志统计 ⇒ 22/24 个会话被判成
     「D/E 整笔被吞」，而真实原因是那 593 条落地行来自补键**之前**、它们的 ack 根本没法看见
     ——**缺席被当成了证据**。现在统计窗口从第一条带键的落地行起算，并把窗口外的量单独报成
@@ -2010,8 +2010,8 @@ All notable changes to this project will be documented in this file.
     **可证明在事务外**的回调（`session/event`、任何即时写成功、`persistence.whenReady`）重建定时器，
     留痕 `deferred pump re-armed outside the HMR transaction`。**不在失败回调里重建**——那只会捕获
     同一个 `store=true`，再造一个同样失败的泵。
-  - 回归：`scripts/pump-hmr-escape-smoke.mjs`（5 组：有 `executing.exit` 时「事务内 boot 后第一次
-    pull 就补写成功」，无需任何恢复事件）；`scripts/pump-rearm-smoke.mjs`（7 组：无手腕时先毒化、
+  - 回归：`scripts/pump-hmr-escape-smoke.ts`（5 组：有 `executing.exit` 时「事务内 boot 后第一次
+    pull 就补写成功」，无需任何恢复事件）；`scripts/pump-rearm-smoke.ts`（7 组：无手腕时先毒化、
     会话事件重建、之后 push/`_hot`/`_ops` 清空全部真实落盘）。两条都进 `test:e2e`（构建之后）。
 
 - **客户端 `_ops` 写在同页内自抢 revision，冲突预算被烧光、`complete` 丢失**。`writeOps` 是
@@ -2030,7 +2030,7 @@ All notable changes to this project will be documented in this file.
     「丢一条写」升级成「整条通道卡死」（唯一在途槽被永久占住）。超时项判 `false`、放行后续；
     迟到兑现被丢弃、不翻转结果。代价是超时瞬间可能与迟到 run 短暂并发——迟到的是旧载荷，
     宿主按全等去重 + `seq` 单调 + pull 幂等，不产生错误状态。
-  - 回归：`scripts/ops-write-queue-smoke.mjs`（8 组：串行/FIFO、complete last-wins、在途不可取代、
+  - 回归：`scripts/ops-write-queue-smoke.ts`（8 组：串行/FIFO、complete last-wins、在途不可取代、
     pull 不合并、异常续跑、退避序列与上限、重试边界、看门狗放行），接进 `test:smoke`。
 
 - **`_hot` 被 clearOps 槽饿死的宿主侧活锁**（2026-10-22 live 现场，客户端「控制台一直刷」的
@@ -2046,9 +2046,9 @@ All notable changes to this project will be documented in this file.
     条件本身）。**`drainHotFromPump` 自己的 finally 不加**——「失败重排 + finally 再写」就是
     上一次 23 GB 微任务紧循环的原始形状；`flushPush` 的 finally 也不加（它可能在事务内，
     搭上去等于烧热度预算并误标毒化）。
-  - 回归：`scripts/hot-starvation-smoke.mjs`（4 组；3 条 150ms 间隔的 pull 造出「连续两拍队列
+  - 回归：`scripts/hot-starvation-smoke.ts`（4 组；3 条 150ms 间隔的 pull 造出「连续两拍队列
     非空」窗口，断言 `_hot` 落地**前至多一笔**非热写——修复后 1 笔、旧规则 2 笔；变异自证：
-    删掉两处 finally 搭便车 ⇒ S2 报红且其余全绿）。`scripts/deferred-writes-smoke.mjs` 加静态
+    删掉两处 finally 搭便车 ⇒ S2 报红且其余全绿）。`scripts/deferred-writes-smoke.ts` 加静态
     守卫（调用恰好 3 处、`drainHotFromPump` 体内禁止出现）。两条都进链（前者 `test:e2e`）。
 
 - **客户端留痕的「交替刷屏」**（2026-10-22，用户刷新后仍报"控制台在刷"的剩余来源之一）。#39 的
@@ -2167,7 +2167,7 @@ All notable changes to this project will be documented in this file.
   （`@deepseek-ai/dsh-client-ui-conversation@0.2.0-rc.2`，实测仅在草稿投影内容变化时 +1，
   **纯光标移动不推进**，故不会因挪动光标而误放弃）不等或文本不等，就一个字符都不写、幽灵照旧
   收掉。判据与 `accepted` 构造抽在 `src/client/accept-guard.ts`，两条路径共用；历史补全的斜杠
-  命令整行还原逐字搬入，并由 `scripts/accept-cas-smoke.mjs` 用旧实现作回归预言逐字符比对
+  命令整行还原逐字搬入，并由 `scripts/accept-cas-smoke.ts` 用旧实现作回归预言逐字符比对
 - **一次输入刷出上千次 armed，停顿计时器永远被推倒重来**（#21，`580e76f`）：旧
   `scheduleInlineTrigger()` 首行就 `clearInlineTimer()`，而每个 `render()` 都调它 —— debounce
   度量的其实是「距上次 render」。判据改为纯函数状态机 `decideInlineArm`（观察值 = 草稿/会话/
@@ -2176,7 +2176,7 @@ All notable changes to this project will be documented in this file.
   调用并就地换掉 `bound`（会话晚就绪），旧会话的三条 store 订阅此前一直挂到下次真切换才清，
   现在退订/订阅收敛到 `subscribeBound` 单一出口。虚拟时钟对照：armed 行数 1999 → 37、
   `setTimeout` 调用 1999 → 37、complete op 触发时刻 24780ms → 4700ms
-  （`scripts/render-storm-smoke.mjs`）。**浏览器内归因已实测完成**：`renders{session=146,
+  （`scripts/render-storm-smoke.ts`）。**浏览器内归因已实测完成**：`renders{session=146,
   input=7,face=0,other=80}` —— 洪水来自 `sessions.list` 订阅（`onList`，未切会话时也无条件
   render）与错峰补渲染定时器，**不是**原推测的 `input.state.subscribe`；一次上百次 render 只产生
   一次 armed，修复在真实环境成立
@@ -2196,7 +2196,7 @@ All notable changes to this project will be documented in this file.
   `{rev:0, ops:[{op:'complete', sessionId, draft}]}` 逐字节由草稿决定，于是
   「输入 A → 停顿 → 改成 B → 删回 A → 再停顿」这条合法重发被当成回声静默丢弃。现在每次写入自带
   进程内单调 `seq`（新增 `src/client/ops-envelope.ts`，纯函数，locale 捎带一并收进来），
-  去重回到它本来的职责。`scripts/ops-envelope-smoke.mjs` 断言不变量，并断言新增顶层键不会被宿主
+  去重回到它本来的职责。`scripts/ops-envelope-smoke.ts` 断言不变量，并断言新增顶层键不会被宿主
   拒（`opsPayloadSchema` 非 strict；反向验过未知 op 仍被拒，判据不是永真）
 
 - **故障留痕的节流按 kind 计数会吞掉新故障**：`traceFault` 原先用 `kind` 做计数键，于是
@@ -2204,7 +2204,7 @@ All notable changes to this project will be documented in this file.
   模型 4xx、投影服务缺失）都被同一个计数器一起丢弃——等于主动重犯 #17 批评的静默丢弃。现在计数键
   改成 `kind + 归一化签名`（新增 `src/fault-signature.ts`）：同类只报计数，新类必定独立报出
   第一条。归一化只抹「每条都不同但显然同类」的部分（会话 id、`after Nms`、任意数字），
-  原因文本保留，所以签名不会退化成常量。`scripts/fault-signature-smoke.mjs` 六组断言里
+  原因文本保留，所以签名不会退化成常量。`scripts/fault-signature-smoke.ts` 六组断言里
   最关键的一组就是「四类不同故障必须落在四个桶」
 - **停顿续写的投递被内核事务拒绝，幽灵永远不出现**（#22，同时也是 #18 未修的那一半）：宿主消费
   `complete` → 生成续写成功 → 在 `await` 之后的续体里写 `_push` → 内核拒 `HMR transactions cannot be
@@ -2244,7 +2244,7 @@ All notable changes to this project will be documented in this file.
     读成「轮到我回应了」，于是去回答草稿里的问题。现在把三条生命周期事实**显式命名**：
     草稿是用户**尚未发出**的文字、上下文**只用于对齐术语与语气**、**绝不回答**其中的问题
     （新增 C6/C7/C8 条款；C1-C5 为既有五条约束，语义逐条保留）。条款改为 `C1.`-`C8.`
-    编号锚点，`scripts/inline-prompt-smoke.mjs` 用集合精确比较把「一条都没被删」变成可断言。
+    编号锚点，`scripts/inline-prompt-smoke.ts` 用集合精确比较把「一条都没被删」变成可断言。
   - *成因二（兜底）*：`shouldFilterCompletion` **刻意放行**问句与助手口吻（其注释与
     `inline-smoke` 的断言都钉着这个决定），所以回答在链路上无拦截。新增
     `shouldFilterCompletionFor(text, draft)`：原语义过滤 + 形态兜底
@@ -2280,13 +2280,13 @@ All notable changes to this project will be documented in this file.
 
 ### 开发工具
 
-- 新增 `scripts/artifact-freshness.mjs`：报告 `lib/` 是否比 `src/` 旧（2s 容差，避开 checkout 的
+- 新增 `scripts/artifact-freshness.ts`：报告 `lib/` 是否比 `src/` 旧（2s 容差，避开 checkout 的
   毫秒级假阳性），以及 `<profile>/node_modules/dsh-suggest-ghost` 这条部署符号链接解析到哪个工作副本。
   多 worktree 并行时，只有链接指向的那一份会被宿主加载
-- 新增 `scripts/gitignore-check.mjs`：查出「已被跟踪、但被 ignore 规则覆盖」的目录。这类目录里的新文件
+- 新增 `scripts/gitignore-check.ts`：查出「已被跟踪、但被 ignore 规则覆盖」的目录。这类目录里的新文件
   从此不进索引：文件在盘上、构建照常、`git status` 干净，而 `git checkout` 恢复不出来。判据用
   `git check-ignore --no-index`，缺 `--no-index` 时 git 会跳过已跟踪路径、恰好查不到这种状态
-- 新增 `pnpm run check:loop`（两条体检一起跑）；`scripts/dev-loop-smoke.mjs` 用一次性 git 仓库断言
+- 新增 `pnpm run check:loop`（两条体检一起跑）；`scripts/dev-loop-smoke.ts` 用一次性 git 仓库断言
   上述判据，含「新文件 add 不进去」这条事故机制本身
 - README.md / README.en.md 的「开发」章节各加一节，写清宿主加载哪份副本、以及改动到重启之间的落盘顺序
 
@@ -2298,7 +2298,7 @@ All notable changes to this project will be documented in this file.
   `_ops`/`_push` 实际写在 profile 文档里，且一个复制该 profile 的新实例在没有任何客户端连接时就
   重放了遗留 `complete` 载荷。连带说明「消费后清空」为何长期失败、代价是什么
 
-- 新增 `scripts/dev-sandbox.mjs`：一条命令拉起**隔离的第二个 DSH 实例**用于验证宿主层改动
+- 新增 `scripts/dev-sandbox.ts`：一条命令拉起**隔离的第二个 DSH 实例**用于验证宿主层改动
   （`pnpm run sandbox` / `sandbox:check`）。隔离做在两层：`DSH_HOME` 独立（`sessions`/`storages`/
   `logs` 全部落沙箱），以及**插件产物独立**（私有 `lib/` 副本，其余依赖逐条软链，不跑 install）。
   后者是必须的：否则往沙箱里放未验证构建，会污染 live 宿主下次重启真正加载的那份 `lib/`。
@@ -2306,13 +2306,13 @@ All notable changes to this project will be documented in this file.
 - 过程中钉住三件事：① profile 里 `dsh-host-webserver` 的 `port: 3081` 必须换掉，`--port 0`
   只管主 GUI 端口（不换会 `EADDRINUSE` → `webServer` 缺失 → 实例跑第一个 agent 回合时自行退出，
   我一度误判成"热重载杀进程"）；② `_push` 是跨 16 行的单引号标量，按行删会把它改坏（
-  `stripKeyBlock` 按缩进整块删，`scripts/dev-sandbox-smoke.mjs` 反向验过：退化成按行删即报红）；
+  `stripKeyBlock` 按缩进整块删，`scripts/dev-sandbox-smoke.ts` 反向验过：退化成按行删即报红）；
   ③ group 成员无法用 `--patch` 叠加层禁用（`webhook-webserver` 嵌在 `webhook-listener` 的
   `config:` 列表里，overlay 指 group 或叶子都不生效），所以走换端口而不是禁用
 - 另两处自记的坑也写进了脚本注释：日志 fd 必须归子进程（父进程接管道则它退出后子进程写日志
   吃 EPIPE 而死）；`pkill -f` 的模式串会匹配到调用方自己的命令行
 
-- 新增 `scripts/completion-align-smoke.mjs`（11 组）。写它的时候**连续抓到自己三处错**：
+- 新增 `scripts/completion-align-smoke.ts`（11 组）。写它的时候**连续抓到自己三处错**：
   ① `overlap` 计算里 `Math.min` 套 `Math.max` 无意义；② 多乘了一维"cur 与 cur+text 的公共
   前缀"，在"你打的字与续写无关"和"载荷草稿为空"两种情况下会误裁（冒烟当场抓到）；
   ③ 两条断言构造错误 —— 把"用户多打了一个与续写不重合的字"写成了"应当裁掉续写首字"，
@@ -2325,7 +2325,7 @@ All notable changes to this project will be documented in this file.
 
 ### 变更
 
-- `scripts/dev-sandbox.mjs` **通用化**：脚本本体不再含任何插件/本机专有字面量（代码区命中 0 处）。
+- `scripts/dev-sandbox.ts` **通用化**：脚本本体不再含任何插件/本机专有字面量（代码区命中 0 处）。
   插件身份从 `package.json` 的 `name` 推导、profile 条目 id 用 `name: <包名>` 反查；原先硬编码的
   三样东西分别变成 `sandbox.rewrites`（整行替换 + 0 命中即拒启动 + 端口占用扫描）、
   `sandbox.disable`（顶层条目；group 成员无效这点写进 help）、`sandbox.greps`（验收读法）。
@@ -2340,7 +2340,7 @@ All notable changes to this project will be documented in this file.
   （重启前实测：46 次停顿只产出 26 次生成）。**该值未经 A/B 对照实测**，是按要求改的产品决定；
   若后续发现 `completion preempted` 暴增而 `generated` 未涨，应回调。
 - 该默认值**散在 5 处**（宿主 schema、宿主两处 `readVolatile`、客户端字面量与解析兜底）外加中英
-  两处文档，各自写死、单独看都合法。新增 `scripts/inline-default-smoke.mjs`（3 组）把它们的一致性
+  两处文档，各自写死、单独看都合法。新增 `scripts/inline-default-smoke.ts`（3 组）把它们的一致性
   变成可断言的事：任一处单独改动即红（两个方向都做了变异验证）。它**不测"默认值应该是几"**
   （那是产品决定），只测几处彼此一致。
 - 顺带修正 README 里两处**我此前写错的数字**：原文说生成"要 19~28 秒（隔离实例量到
@@ -2450,7 +2450,7 @@ All notable changes to this project will be documented in this file.
 - 新增「在设置中显示」开关（仅详情页），控制设置对话框中是否出现本插件设置页
 - 新增帮助按钮（字段级说明，aria-expanded 切换）
 - 新增 `icon.svg` 插件图标
-- 新增 `ghost-geom-smoke.mjs` 冒烟测试（overlay 定位几何验证）
+- 新增 `ghost-geom-smoke.ts` 冒烟测试（overlay 定位几何验证）
 - 新增 `settings-scope.ts`（client 侧 scope 最小面类型，适配 0.1.7 移除的旧 scope）
 - 新增 `styles.ts`（样式从卡片组件抽取，`sgc-` 前缀防冲突）
 - 每会话建议表（`suggestionBySession`）替代单槽，多开会话互不干扰

@@ -21,7 +21,7 @@ peer 依赖写成 `^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^
 ⇒ **"补枚举项"是安装面的事，不是准入要求**。本仓因此没有为一根 alpha 放宽 peer
 （那等于把未验证的代次写进支持声明）。这条推论已经在同一 `[major.minor.patch]` 元组的两根 rc 上证过：
 `0.2.2-rc.1` 与 `0.2.2-rc.5` 都**没有**新增 peer 枚举项（两代的 `peerRange` 仍是 `^0.2.2-alpha.2`，
-见 `scripts/cross-kernel/generations.mjs`），只做「登记代次 + 重跑」，九代全绿
+见 `scripts/cross-kernel/generations.ts`），只做「登记代次 + 重跑」，九代全绿
 （2026-11-20 / 2026-11-26，FINDINGS §22 / §23）。`0.2.2` 正式版出来时同理。
 
 **`0.2.0` 起这条从「安装期提示」升级为「加载期硬拒绝」**：内核在组装 profile 时逐条用
@@ -38,7 +38,7 @@ with dsh 0.2.0-rc.2: peerDependencies {…}
 - 门禁带 **`includePrerelease: true`**，但它**不是万能放行**：`^0.2.0`（不带 rc）对 `0.2.0-rc.2` 仍然判假
   （实测两种口径都是 false），要放行这一代就得把下界写成带 rc 的 `^0.2.0-rc.2`；
 - 需要临时放行时可以用 `dsh plugin allow-version` 给**精确版本**豁免，但那是绕过检查，不是修复 ——
-  准入面的正解是**代次表登记 + 重跑**（`scripts/cross-kernel/generations.mjs`），
+  准入面的正解是**代次表登记 + 重跑**（`scripts/cross-kernel/generations.ts`），
   安装面的正解才是**补枚举项**。两者别混，见上面那两套口径。
 
 ## 0.1.7 的 settings 体系变更（源码里唯一的大改）
@@ -70,8 +70,8 @@ with dsh 0.2.0-rc.2: peerDependencies {…}
 > 「这次没补出来」的无条件比例 ≈ **0.033%**（3 例）；而「落后一整个回合」的代价是 12.6% ——
 > **窗口的可见代价取决于「用户输入节奏 ÷ 陈旧上界」这个比值**（本机实测相邻输入间隔
 > p50 = 341 秒、≤1.5s 的仅 0.29%），**不是窗口本身多大**。复算：
-> `node --experimental-strip-types scripts/hot-window-staleness.mjs` 与
-> `scripts/hot-window-timeline.mjs`（**不接 `test:smoke` 链**，一次性量度）。
+> `node --experimental-strip-types scripts/hot-window-staleness.ts` 与
+> `scripts/hot-window-timeline.ts`（**不接 `test:smoke` 链**，一次性量度）。
 > 程序化连发（相邻输入 ≤1.5s）下这 12.6% 会变成真实代价 ⇒ 见 issue #63。
 
 > **宿主升级后请刷新页面**（不需要重启宿主）。客户端 bundle 由同一个宿主提供（`lib/client.js`），

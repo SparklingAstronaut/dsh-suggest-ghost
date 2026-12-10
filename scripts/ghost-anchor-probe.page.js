@@ -1,5 +1,5 @@
 /**
- * 幽灵锚点探针的页内脚本（由 scripts/ghost-anchor-probe.mjs 注入）。
+ * 幽灵锚点探针的页内脚本（由 scripts/ghost-anchor-probe.ts 注入）。
  *
  * 只做三件事：按「节点描述」搭出宿主 composer 的真实 DOM（引用 chip / quote 用宿主的
  * 真实结构与 CSS），用真实 GhostOverlay 画一段历史补全，然后把**构造时就知道的收尾节点**

@@ -66,7 +66,7 @@ export declare class ForgetTable {
      * 条目变更回调（`entry === null` = 删除 / 淘汰），供持久层同步。
      *
      * ⚠️ 写成**显式字段赋值**而不是构造函数参数属性（`constructor(private readonly onChange?: …)`）：
-     * 本文件被 `scripts/forget-smoke.mjs` 用 `--experimental-strip-types` 直接加载，而
+     * 本文件被 `scripts/forget-smoke.ts` 用 `--experimental-strip-types` 直接加载，而
      * Node 的 strip-only 模式**不支持参数属性**，会以 `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`
      * 当场拒绝加载（本文件第一版就是这么写的，实测过）。这是本仓「独立模块必须能被
      * 冒烟直载」的既有约束，见 `src/client/keyspec.ts` 头部那条。

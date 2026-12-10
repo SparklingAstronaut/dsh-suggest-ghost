@@ -401,7 +401,7 @@ export type PayloadFrames = {
  *
  * 抽成一个函数的理由：`applySettings` 里剩下的只有接线（读文档、比深、换状态、render），
  * 而「这一帧要不要整条丢掉、两个对象各自的终态是什么」是纯判定，必须能在 node 里直接
- * 驱动（见 `scripts/frame-monotonic-smoke.mjs` 与 `scripts/legacy-payload-smoke.mjs`）——
+ * 驱动（见 `scripts/frame-monotonic-smoke.ts` 与 `scripts/legacy-payload-smoke.ts`）——
  * #34 的现状是客户端连类型检查都没有，判据留在 DOM 文件里就等于没有测试。
  *
  * @param input.ledger 当前台账

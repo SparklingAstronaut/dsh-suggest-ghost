@@ -126,7 +126,7 @@ lib/index.js:428
 - 远程 `mutate` 成功时兑现的是整个 `SettingsNamespaceView`，其中带 `revision`
   （`@deepseek-ai/dsh-api-settings-controller@0.2.0-rc.2/lib/typert.remote-client.js:69,81`）。
   写完直接用它做写后确认，比再发一次 `describe()` 省一个往返。**本插件现在就是这么做的**
-  （判定在 `src/client/settings-result.ts`，断言在 `scripts/ops-write-verify-smoke.mjs`）；
+  （判定在 `src/client/settings-result.ts`，断言在 `scripts/ops-write-verify-smoke.ts`）；
   修复前它被 `.then(() => true)` 整个忽略，这正是「假 OK」的来源。
 - `SettingsConflictError` 带稳定机器码 `code = "SETTINGS_CONFLICT"`
   （`@deepseek-ai/dsh-settings/lib/index.js:165`）。现在代码靠
@@ -163,7 +163,7 @@ reject（远程代理、typert 传输还是 `.then` 写法），因此下面三�
 > 结论：`mutate` 的 Promise 兑现状态**不含任何写入信息**，判落盘只能读兑现值里的
 > `ok`；旧写法 `.then(() => true)` 因此把拒绝读成成功，`/conflict|revision/i` 那条
 > 重试分支从来没有触发过。判定抽成纯函数在 `src/client/settings-result.ts`，
-> 断言在 `scripts/ops-write-verify-smoke.mjs`。下面第 1 条（写后读回）已按此实现，
+> 断言在 `scripts/ops-write-verify-smoke.ts`。下面第 1 条（写后读回）已按此实现，
 > 凭证取 `mutate` 成功时带回的写后 `SettingsNamespaceView`（`revision` + 整份 `value`），
 > 所以是**零额外往返**；第 2 条（冲突显式分支）即上段的按码分诊。
 
@@ -201,7 +201,7 @@ issue #20 只记到了第 1 条的一半）：
 （第一次完整打，之后每 50 次一条带计数）——历史上 `_ops` 清空的 nested 拒绝一个进程
 刷了 372 行同样的报文，那本身就是噪声；但一次都不打就又回到静默失败。
 
-### 级别怎么分（#214 A 钉下来的口径，判据 `scripts/failure-trace-level-smoke.mjs`）
+### 级别怎么分（#214 A 钉下来的口径，判据 `scripts/failure-trace-level-smoke.ts`）
 
 `src/trace.ts` 文件头那三级只有一条判据：**这条留痕说的是「故障」还是「一切正常」**。
 
@@ -326,7 +326,7 @@ issue #20 只记到了第 1 条的一半）：
 3. **`after=` 曾经是废数据，且只有断言能拦住它再退化。** #57 重写 `pushToClient` 时漏了
    `pushStartedAt = Date.now()`，而 #47 的两条 refused 留痕都在读它 ⇒ 打出来的是
    **epoch 毫秒**（`after=1792631812510ms`），排障时会读成「等了 20 天」。
-   `scripts/hmr-write-loop-smoke.mjs` 的 A3/A3b/A3c 钉的就是这个键的**存在性、非负、
+   `scripts/hmr-write-loop-smoke.ts` 的 A3/A3b/A3c 钉的就是这个键的**存在性、非负、
    上界**；三条都用变异自证过能红（并且注意上面那条「变异要数值可分辨」的坑）。
 
 不变量（改这段代码前先读）：
@@ -355,8 +355,8 @@ apply 可能**本身就在配置写入事务里**。此时新建的 `setInterval
 2. **兜底重建**：泵写拿到结构性拒绝 ⇒ 标记毒化；下一次**可证明在事务外**的回调（`session/event`、
    任何即时写成功、`persistence.whenReady`）重建定时器。**绝不在失败回调里重建**——那里建出来的
    定时器捕获的是同一个 `store=true`，只会再造一个同样失败的泵。
-   回归：`scripts/pump-hmr-escape-smoke.mjs`（有 `exit` 时第一次 pull 就补写成功）与
-   `scripts/pump-rearm-smoke.mjs`（无 `exit` 时先毒化、再由会话事件恢复并真实落盘）。
+   回归：`scripts/pump-hmr-escape-smoke.ts`（有 `exit` 时第一次 pull 就补写成功）与
+   `scripts/pump-rearm-smoke.ts`（无 `exit` 时先毒化、再由会话事件恢复并真实落盘）。
 
 **客户端 `_ops` 的 CAS 写入必须串行**。`describe 取 revision → mutate(expected)` 在同一页有两条写入源
 （输入停顿的 `complete`、会话对账的 `pull`）时会自己抢自己；宿主消费后写回空值还会再 +1 revision。
@@ -364,7 +364,7 @@ apply 可能**本身就在配置写入事务里**。此时新建的 `setInterval
 （被取代 = 未发送，不是写失败），冲突用 25/50/100/200ms 退避（共 5 次）。串行化的新风险由
 **单项 8s 看门狗**兜住：一条永不兑现的 RPC 会占死唯一的在途槽，超时后该项判 `false`、放行后续
 （代价是可能与迟到 run 短暂并发，迟到的是旧载荷，宿主去重 + `seq` 单调兜住）。回归见
-`scripts/ops-write-queue-smoke.mjs`。**别绕过队列直接 `mutate(..., ['_ops'])`**，也别把 last-wins 的
+`scripts/ops-write-queue-smoke.ts`。**别绕过队列直接 `mutate(..., ['_ops'])`**，也别把 last-wins 的
 `false` 当写失败去重发。
 
 **槽队列 + 「有空才轮到」两个局部有界的规则能拼出全局活锁**（2026-10-22 live，同上第二条的
@@ -374,11 +374,11 @@ clearOps 槽永远有下一条 ⇒ `_hot` 永不落地 ⇒ 客户端对账判不
 落点与红线见 `src/index.ts` 的 `tryDrainHotPayload`：搭便车只挂在**可证明事务外**的回调上
 （pump 写成功的 finally；写成功本身证明 `store` 不是 true），绝不挂在 `drainHotFromPump` 自己
 的 finally（「失败重排 + finally 再写」= 23 GB 紧循环的原始形状），也不挂 `flushPush` 的
-（那可能在事务内，烧预算还误标毒化）。回归 `scripts/hot-starvation-smoke.mjs` + 静态守卫在
-`scripts/deferred-writes-smoke.mjs`。
+（那可能在事务内，烧预算还误标毒化）。回归 `scripts/hot-starvation-smoke.ts` + 静态守卫在
+`scripts/deferred-writes-smoke.ts`。
 
-回归：`scripts/hmr-write-loop-smoke.mjs`（A 组复刻事务内 pull、B 组泵也写不进）自带 2000 行
-保险丝；`scripts/deferred-writes-smoke.mjs` 有两条静态守卫（`.finally` 不得因热度槽再 flush、
+回归：`scripts/hmr-write-loop-smoke.ts`（A 组复刻事务内 pull、B 组泵也写不进）自带 2000 行
+保险丝；`scripts/deferred-writes-smoke.ts` 有两条静态守卫（`.finally` 不得因热度槽再 flush、
 热度补写必须走 `drainHotFromPump` 且有上限）。
 
 **同一条链上的连带怀疑（未验证，已单独报 lead）**：`handleComplete` 由该回调同步调起，它的
@@ -434,8 +434,8 @@ LLM 续写 `await` 之后仍在同一个上下文里 → 那次 `pushToClient` �
   `completion` 字段，但宿主实际推的载荷带它（`src/index.ts:636-640`），客户端也确实读它
   （`src/client/index.ts:1239-1240`）。它之所以从不报错，只是因为没有任何代码把这个
   interface 用作类型约束（全仓检索仅出现在注释里）。改推送载荷时别指望它帮你检查。
-- 测试覆盖：`scripts/inline-smoke.mjs` 只测续写的纯函数净化链，**不**覆盖这里。
-  漂移断言在 `scripts/ops-schema-coverage-smoke.mjs`：变体清单**从 `src/domain.ts` 的
+- 测试覆盖：`scripts/inline-smoke.ts` 只测续写的纯函数净化链，**不**覆盖这里。
+  漂移断言在 `scripts/ops-schema-coverage-smoke.ts`：变体清单**从 `src/domain.ts` 的
   `HotnessOp` 现解析**（不手抄名单——手抄的名单自己就是第三份会漂移的真相），逐个造
   合法载荷过真 `parseHotnessOps` 断言放行，再与 `hotnessSchemaVariants()`（从真 schema
   推导）做集合相等，还要每个变体都能找到消费方。反向验证做过：给 `HotnessOp` 加一个
@@ -558,7 +558,7 @@ eventCtx.on('settings/document-updated', (ns, revision) => { /* ... */ });
 
 1. 写入有没有被拒：客户端读的是 `mutate` 的**兑现值信封**（`ok` / `error.code`），
    不是 Promise 状态（陷阱 1）；`expectedRevision` 必须刚从 `describe()` 取。
-   离线可测：`scripts/ops-write-verify-smoke.mjs`。
+   离线可测：`scripts/ops-write-verify-smoke.ts`。
 2. 值有没有落盘：看 `[ops-trace]` 里有没有 `_ops write unsettled` / `refused-*` 那几行；
    写后凭证就是 `mutate` 带回的视图（`revision` 动过 或 `_ops` 等于本次载荷），
    不需要再发一次 `describe()`。
@@ -723,7 +723,7 @@ const done = ctx.inject(['remote.probeRs'], (child) => useIt(child.remote.probeR
 - [ ] 新字段是「一次性」还是「常驻」？一次性的不放 `_push`（陷阱 3）
 - [ ] 每次 `mutate` 的 `expectedRevision` 都来自最近一次 `describe()`？（陷阱 1）
 - [ ] 每条返回空值/提前 return 的兜底路径都有输出？异常留痕、正常态**不**留痕？（陷阱 2）
-- [ ] 新增 op 变体后 `node scripts/ops-schema-coverage-smoke.mjs` 仍然绿？
+- [ ] 新增 op 变体后 `node scripts/ops-schema-coverage-smoke.ts` 仍然绿？
 - [ ] 新增的日志走的是 `[ops-trace]` seam 而不是散落的 `ctx.logger.info`？
       （后者在这个宿主里运行期一个字都不落盘）
 - [ ] 有没有在 `settings/document-updated` 的回调（或它的 await 续体）里写 settings？

@@ -6,7 +6,7 @@
  * 两条生成路径（下一条建议 / 停顿续写）都要做同一件事：拿用户填的模板展开成
  * system 提示词。这件事的**判据必须只有一份**——「留空算不算自定义」「哪个占位符展开成
  * 什么」「超长上限是多少」。写两遍就是两份真相，而这个仓里两份真相的代价已经付过
- * 好几次（`ops-schema-coverage-smoke.mjs` 与 `reasoning-effort-smoke.mjs` 防的都是它）。
+ * 好几次（`ops-schema-coverage-smoke.ts` 与 `reasoning-effort-smoke.ts` 防的都是它）。
  *
  * 本模块**不 import 任何东西**（连类型都不引），所以：
  *  - 宿主侧 `generate.ts` 直接用它（`using` 声明不影响这里）；

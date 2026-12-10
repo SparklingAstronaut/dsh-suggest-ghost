@@ -31,10 +31,10 @@ cordis 对 `inject` 是**静态 park**——声明了拿不到就整条 fiber �
 
 ## 重新生成
 
-见 `scripts/cross-kernel/`：`generations.mjs`（代次表，唯一来源）+
-`mount-run.mjs`（装配/投影）与 `verify-across-kernels.mjs`（回归入口）。
+见 `scripts/cross-kernel/`：`generations.ts`（代次表，唯一来源）+
+`mount-run.ts`（装配/投影）与 `verify-across-kernels.ts`（回归入口）。
 GUI 截图需要真实例 + 真模型，不是自动化回归的一部分。
-本轮（0.7.0 重拍）用的驱动是 `scripts/cross-kernel/gui-round.mjs`，
+本轮（0.7.0 重拍）用的驱动是 `scripts/cross-kernel/gui-round.ts`，
 逐条判据与四条方法学坑（默认阈值静音 info、picker 列表异步且入口按代次不同、
 模型空返回不是插件缺陷、`push landed` 子串会算进 `hot push landed`）记在
 `scripts/cross-kernel/FINDINGS.md` §8。
@@ -52,13 +52,13 @@ GUI 截图需要真实例 + 真模型，不是自动化回归的一部分。
 
 ```bash
 # 录制（DSH_HOME 一律由 dev-sandbox 设；插件要以**实体目录**在 profile 树内，流式的动态 import 才解析得到）
-node scripts/dev-sandbox.mjs --home ~/xk-gif-0212 --rewrite 'port: 3983=port: 4190' \
+node scripts/dev-sandbox.ts --home ~/xk-gif-0212 --rewrite 'port: 3983=port: 4190' \
   --bin ~/dsh-versions/0.2.1-rc.2/node_modules/.bin/dsh --live-nm ~/dsh-versions/0.2.1-rc.2/node_modules
-node scripts/cross-kernel/prune-bundles.mjs --home ~/xk-gif-0212 --tree ~/dsh-versions/0.2.1-rc.2
-node scripts/cross-kernel/stream-gif-record.mjs --home ~/xk-gif-0212 --label on-C --rounds 3 \
+node scripts/cross-kernel/prune-bundles.ts --home ~/xk-gif-0212 --tree ~/dsh-versions/0.2.1-rc.2
+node scripts/cross-kernel/stream-gif-record.ts --home ~/xk-gif-0212 --label on-C --rounds 3 \
   --ws ~/xk-gif-ws --burstMs 16000
 # 装配（时刻一律取页内；慢放倍数由"真实提前量 / 播放轴"算出并烧进画面）
-node scripts/cross-kernel/stream-gif-stack.mjs --gen 0.2.1-rc.2 \
+node scripts/cross-kernel/stream-gif-stack.ts --gen 0.2.1-rc.2 \
   --on scripts/cross-kernel/out/gif-on-C --off scripts/cross-kernel/out/gif-off-B \
   --log ~/xk-gif-0212/logs/sbx.log --out docs/cross-kernel-shots/streaming-0.2.1-rc.2.gif
 # 最终编码就是装配里打印的那条：ffmpeg -f concat + fps=10 + palettegen/paletteuse
@@ -83,11 +83,11 @@ node scripts/cross-kernel/stream-gif-stack.mjs --gen 0.2.1-rc.2 \
 
 ```bash
 export DSH_SUGGEST_GHOST_TRACE=debug            # 不设则逐帧留痕被默认阈值静音（脚本会直接拒绝开工）
-node scripts/dev-sandbox.mjs --home ~/xk-gif3-0212 --rewrite 'port: 3983=port: 4231' \
+node scripts/dev-sandbox.ts --home ~/xk-gif3-0212 --rewrite 'port: 3983=port: 4231' \
   --bin ~/dsh-versions/0.2.1-rc.2/node_modules/.bin/dsh --live-nm ~/dsh-versions/0.2.1-rc.2/node_modules
-node scripts/cross-kernel/prune-bundles.mjs --home ~/xk-gif3-0212 --tree ~/dsh-versions/0.2.1-rc.2
+node scripts/cross-kernel/prune-bundles.ts --home ~/xk-gif3-0212 --tree ~/dsh-versions/0.2.1-rc.2
 # 录制 + 置空 + 逐帧重建（每帧一次真实截图）
-node scripts/cross-kernel/stream-gif3-rebuild.mjs --home ~/xk-gif3-0212 --ws ~/xk-gif3-ws \
+node scripts/cross-kernel/stream-gif3-rebuild.ts --home ~/xk-gif3-0212 --ws ~/xk-gif3-ws \
   --rounds 3 --out scripts/cross-kernel/out/gif3-rebuild
 python3 scripts/cross-kernel/stream-gif3-measure.py scripts/cross-kernel/out/gif3-rebuild   # 四道断言
 python3 scripts/cross-kernel/stream-gif3-compose.py scripts/cross-kernel/out/gif3-rebuild   # 拼版 + GIF 帧
@@ -129,14 +129,14 @@ GIF 默认 disposal=0/"keep" ⇒ 每格画在上一格残留位图上，"置空�
 
 ```bash
 export DSH_SUGGEST_GHOST_TRACE=debug
-node scripts/dev-sandbox.mjs --home ~/xk-replay-0212 --rewrite 'port: 3983=port: 4241' \
+node scripts/dev-sandbox.ts --home ~/xk-replay-0212 --rewrite 'port: 3983=port: 4241' \
   --bin ~/dsh-versions/0.2.1-rc.2/node_modules/.bin/dsh --live-nm ~/dsh-versions/0.2.1-rc.2/node_modules
-node scripts/cross-kernel/prune-bundles.mjs --home ~/xk-replay-0212 --tree ~/dsh-versions/0.2.1-rc.2
-node scripts/dev-sandbox.mjs --home ~/xk-replay-0212 --deploy . --bin … --live-nm …
+node scripts/cross-kernel/prune-bundles.ts --home ~/xk-replay-0212 --tree ~/dsh-versions/0.2.1-rc.2
+node scripts/dev-sandbox.ts --home ~/xk-replay-0212 --deploy . --bin … --live-nm …
 # ⚠️ 插件必须是**实体目录**，且目录内要有 node_modules 才解析得到 typert protocol（§18.4）
 ln -sfn ~/dsh-versions/0.2.1-rc.2/node_modules ~/xk-replay-0212/plugin/node_modules
 # 之后重启宿主用 dev-sandbox（注意 boot 会 rmSync plugin，内链要**重启后**再补）
-node scripts/cross-kernel/stream-replay-record.mjs --home ~/xk-replay-0212 --ws ~/xk-replay-ws --rounds 4
+node scripts/cross-kernel/stream-replay-record.ts --home ~/xk-replay-0212 --ws ~/xk-replay-ws --rounds 4
 # 同会话复用对照（隔离"每轮新建会话"的影响）：加 --reuse 1
 python3 scripts/cross-kernel/stream-replay-measure.py scripts/cross-kernel/out/replay   # A–D（F/F2/G 在 record.json 里）
 python3 scripts/cross-kernel/stream-replay-gif.py scripts/cross-kernel/out/replay \
@@ -185,7 +185,7 @@ python3 scripts/cross-kernel/stream-replay-verify-gif.py scripts/cross-kernel/ou
 | 判据 | 结果 | 复核物 |
 |---|---|---|
 | ③ 宿主装配健康 | ✅ | `apply called; artifact mtime=2026-10-30T09:15:39.248Z`（三次启动各一次）；`Invalid effect` **0 命中**；`plugin/lib/index.js` 里 `await registry.register` 在场（跑的是 0.8.0 那份构建） |
-| ⑤ 热表跨重启不回零 | ✅ | 第三次启动 `hotness restored n=3 tableSize=3`；`_hot` `total=3 rev=17`（`volatile-evidence.mjs`，source=`profiles/web/cordis.patch.yml`） |
+| ⑤ 热表跨重启不回零 | ✅ | 第三次启动 `hotness restored n=3 tableSize=3`；`_hot` `total=3 rev=17`（`volatile-evidence.ts`，source=`profiles/web/cordis.patch.yml`） |
 | ② 同次 `_push` | ⚪ 未达成（无建议可推） | `_push` `rev=1 final=null frame=null textChars=0 hasSessionId=false` |
 | ④ 设置卡 | ⚪ 只到"插件页出现插件名+描述" | gui-round `settingsCard: {found:true, via:plugins-nav, cardShown:true}`；**未**证到插件自己的表单渲染（§13.4 同一口径） |
 | 流式通道（#109） | ⚪ **仍未判定**（帧没内容可推），但**协议包在 0.2.2 上运行时 import 得动** | 见下面「typert 那条 A/B」 |
@@ -204,7 +204,7 @@ python3 scripts/cross-kernel/stream-replay-verify-gif.py scripts/cross-kernel/ou
 client 侧另有 `stream namespace bound` 与 `stream open/closed session=session-255c` 留痕。
 
 ⇒ 观测结论：**「软链指向树外 ⇒ 必然 ERR_MODULE_NOT_FOUND」这条约束在本形状上不成立**
-（`src/stream-service.ts:6` 那句话与 `prune-bundles.mjs` 头注释的"逐包软链"警告，
+（`src/stream-service.ts:6` 那句话与 `prune-bundles.ts` 头注释的"逐包软链"警告，
 至少对 `<home>/node_modules` 这一条是过强的）。**未做**的反而是另一件事：
 `streamingDelivery: true` 下的**逐帧提前量**——额度 402 让建议本身没产出，
 所以 #109 的流式效果在 0.2.2-alpha.2 上仍是**未判定**，别把上面这行读成"已验证"。
@@ -213,21 +213,21 @@ client 侧另有 `stream namespace bound` 与 `stream open/closed session=sessio
 
 ```bash
 # 1) 建沙箱：依赖必须来自被测树（§13.2 第 1 步）
-DSH_SUGGEST_GHOST_TRACE=debug node scripts/dev-sandbox.mjs --home ~/dsh-sbx-xk-0222 \
+DSH_SUGGEST_GHOST_TRACE=debug node scripts/dev-sandbox.ts --home ~/dsh-sbx-xk-0222 \
   --bin ~/dsh-versions/0.2.2-alpha.2/node_modules/.bin/dsh \
   --live-nm ~/dsh-versions/0.2.2-alpha.2/node_modules
 # 2) 裁 bundles + 补 <home>/node_modules → 被测树
-node scripts/cross-kernel/prune-bundles.mjs --home ~/dsh-sbx-xk-0222 --tree ~/dsh-versions/0.2.2-alpha.2
+node scripts/cross-kernel/prune-bundles.ts --home ~/dsh-sbx-xk-0222 --tree ~/dsh-versions/0.2.2-alpha.2
 # 3) ⚠️ 本轮新发现的一步：prune 会把 commandcode 这类**第三方 provider** 丢掉，
 #    但保留下来的 agent-default-model / suggest-ghost 条目还钉着它 ⇒ 必然 NO_ADAPTER。
 #    把这两条的 provider/model 改成**被测树自带**的（deepseek-official/deepseek-flash，
 #    或同机 qoder-route/*；见本文件末尾那条"沙箱形状"注记与 FINDINGS §19.7）。
 # 4) 冷启动 + 跑轮（至少 cold1/cold2 两次）
-DSH_SUGGEST_GHOST_TRACE=debug node scripts/dev-sandbox.mjs --home ~/dsh-sbx-xk-0222 --deploy . \
+DSH_SUGGEST_GHOST_TRACE=debug node scripts/dev-sandbox.ts --home ~/dsh-sbx-xk-0222 --deploy . \
   --bin ~/dsh-versions/0.2.2-alpha.2/node_modules/.bin/dsh --live-nm ~/dsh-versions/0.2.2-alpha.2/node_modules
-node scripts/cross-kernel/gui-round.mjs --home ~/dsh-sbx-xk-0222 --gen 0.2.2-alpha.2 \
+node scripts/cross-kernel/gui-round.ts --home ~/dsh-sbx-xk-0222 --gen 0.2.2-alpha.2 \
   --ws ~/xk-probe-ws --label cold1 --shot docs/cross-kernel-shots/0.2.2-alpha.2-PASS-0.8.0-cold1.png
-node scripts/cross-kernel/volatile-evidence.mjs --home ~/dsh-sbx-xk-0222 --gen 0.2.2-alpha.2
+node scripts/cross-kernel/volatile-evidence.ts --home ~/dsh-sbx-xk-0222 --gen 0.2.2-alpha.2
 ```
 
 判据口径不变：`#dsh-suggest-ghost-overlay` 要 `data-shown=1` **且** `display!=none` **且**文本非空；

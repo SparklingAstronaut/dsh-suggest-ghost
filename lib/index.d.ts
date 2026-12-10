@@ -228,7 +228,7 @@ declare const ConfigSchema: z<Schemastery.ObjectS<NoInfer<{
      * 硬编码不会说谎；而这道上限绑住的正是设置页公开暴露的那一项，文案已经对用户在说谎。
      *
      * 默认值引 `generate.ts` 的单点常量，不在此抄数字 —— 抄来的默认值会与两处
-     * `readVolatile` 的兜底分叉（判据钉在 `scripts/completion-context-smoke.mjs` 第 1 组）。
+     * `readVolatile` 的兜底分叉（判据钉在 `scripts/completion-context-smoke.ts` 第 1 组）。
      */
     completionContextChars: z<number, number, "volatile-defined">;
     /**
@@ -291,7 +291,7 @@ declare const ConfigSchema: z<Schemastery.ObjectS<NoInfer<{
      *
      * `min(1)` 与 `acceptKey` 同套：空串在 `SettingsForms` 上写不进去，而空白值在
      * 两侧都会退化成「这一支永不命中」。默认值必须被 `keyCodeOf` 认得——这一条钉在
-     * `scripts/keyspec-smoke.mjs`，历史上「spec 写了表里没有的主键 ⇒ 静默不生效」
+     * `scripts/keyspec-smoke.ts`，历史上「spec 写了表里没有的主键 ⇒ 静默不生效」
      * 是本仓真实踩过的坑（`src/client/index.ts` 的 `parseAcceptKey` 注释）。
      */
     regenKey: z<string, string, "volatile-defined">;
@@ -335,7 +335,7 @@ declare const ConfigSchema: z<Schemastery.ObjectS<NoInfer<{
      * 用户能明确表达的意愿（「我不要这个动作」），不能当成「缺失回落默认」。
      *
      * 为什么默认是 `Alt+X` 而不是 fish 的 `Shift+Delete`：`Delete` 不在
-     * `src/client/keyspec.ts` 的 `KEY_CODES` 里，而且 `scripts/keyspec-smoke.mjs` 明确
+     * `src/client/keyspec.ts` 的 `KEY_CODES` 里，而且 `scripts/keyspec-smoke.ts` 明确
      * 钉着「Delete 不支持」（要动那条约定得连冒烟一起改，属另一件事）；`Alt+D` 则是
      * Chrome/Edge 的「聚焦地址栏」——**浏览器原生绑定**，`yield-key.ts` 的让路判据
      * （读 `defaultPrevented`）防不住它（原生动作不会设这个位）。
@@ -531,7 +531,7 @@ declare const ConfigSchema: z<Schemastery.ObjectS<NoInfer<{
      * 硬编码不会说谎；而这道上限绑住的正是设置页公开暴露的那一项，文案已经对用户在说谎。
      *
      * 默认值引 `generate.ts` 的单点常量，不在此抄数字 —— 抄来的默认值会与两处
-     * `readVolatile` 的兜底分叉（判据钉在 `scripts/completion-context-smoke.mjs` 第 1 组）。
+     * `readVolatile` 的兜底分叉（判据钉在 `scripts/completion-context-smoke.ts` 第 1 组）。
      */
     completionContextChars: z<number, number, "volatile-defined">;
     /**
@@ -594,7 +594,7 @@ declare const ConfigSchema: z<Schemastery.ObjectS<NoInfer<{
      *
      * `min(1)` 与 `acceptKey` 同套：空串在 `SettingsForms` 上写不进去，而空白值在
      * 两侧都会退化成「这一支永不命中」。默认值必须被 `keyCodeOf` 认得——这一条钉在
-     * `scripts/keyspec-smoke.mjs`，历史上「spec 写了表里没有的主键 ⇒ 静默不生效」
+     * `scripts/keyspec-smoke.ts`，历史上「spec 写了表里没有的主键 ⇒ 静默不生效」
      * 是本仓真实踩过的坑（`src/client/index.ts` 的 `parseAcceptKey` 注释）。
      */
     regenKey: z<string, string, "volatile-defined">;
@@ -638,7 +638,7 @@ declare const ConfigSchema: z<Schemastery.ObjectS<NoInfer<{
      * 用户能明确表达的意愿（「我不要这个动作」），不能当成「缺失回落默认」。
      *
      * 为什么默认是 `Alt+X` 而不是 fish 的 `Shift+Delete`：`Delete` 不在
-     * `src/client/keyspec.ts` 的 `KEY_CODES` 里，而且 `scripts/keyspec-smoke.mjs` 明确
+     * `src/client/keyspec.ts` 的 `KEY_CODES` 里，而且 `scripts/keyspec-smoke.ts` 明确
      * 钉着「Delete 不支持」（要动那条约定得连冒烟一起改，属另一件事）；`Alt+D` 则是
      * Chrome/Edge 的「聚焦地址栏」——**浏览器原生绑定**，`yield-key.ts` 的让路判据
      * （读 `defaultPrevented`）防不住它（原生动作不会设这个位）。

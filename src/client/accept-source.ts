@@ -28,7 +28,7 @@
  *
  * **本模块刻意不接受任何 DOM 参数**：它只比较插件自己持有的两份值，因此天然满足
  * 「不得引入宿主 DOM 遍历」这条评审约束（`querySelector` 在本模块里零命中，
- * 见 `scripts/tab-ownership-smoke.mjs` 的同源闸）。
+ * 见 `scripts/tab-ownership-smoke.ts` 的同源闸）。
  *
  * ## `isPainted` 与「同源」的关系（容易读错，写清楚）
  *
@@ -50,7 +50,7 @@ export type PaintedContent =
  * 浮层**实际绘制**的建议文本。
  *
  * 与 `index.ts` 的 `overlayShapeOf` 是同一份口径（那边折成 `suffixText` 交给
- * `buildText`，这边直接取原文），两处一致性由 `scripts/tab-ownership-smoke.mjs`
+ * `buildText`，这边直接取原文），两处一致性由 `scripts/tab-ownership-smoke.ts`
  * 的同源闸钉住：浮层的 `buildText` 若改成画别的东西而这里没跟上，冒烟当场红。
  */
 export function paintedSuggestionText(content: PaintedContent): string {

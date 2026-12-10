@@ -279,7 +279,7 @@ export function decideInlineForm(input: InlineFrameInput): InlineFormVerdict {
  *
  * 三条形态支（续写、历史补全、LLM 建议）共用的那一份空/非空判据。写成函数而不是
  * 三处 `draft.trim() !== ''`：同一份草稿在两支里得到相反结论（#129 的成因）正是靠
- * 「判据各写各的」活下来的，冒烟 `llm-form-guard-smoke.mjs` 现在钉住源文本里只许有
+ * 「判据各写各的」活下来的，冒烟 `llm-form-guard-smoke.ts` 现在钉住源文本里只许有
  * 这一份拼写。
  */
 export function hasUserDraft(draft: string): boolean {

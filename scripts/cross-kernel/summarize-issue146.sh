@@ -37,7 +37,7 @@ for path in sorted(glob.glob('scripts/cross-kernel/out/issue146-probe-*.json')):
         })
 
 if not rows:
-    print('没有证据文件（先跑 issue146-probe.mjs）')
+    print('没有证据文件（先跑 issue146-probe.ts）')
     raise SystemExit
 
 print(f"{'代次':<16}{'用例':<16}{'形态':<30}{'dx':>6}{'shown':>7}{'reject':>8}{'warmup':>8}")

@@ -1,7 +1,7 @@
 # 跨内核代次验证 · 已验证事实台账
 
 本文件只登记**已被复现**的事实，每条都带可复核的现场。未判定的单列在末尾，
-不许写成结论。跑法见同目录 `generations.mjs` 与各 runner；本文件是结论的索引。
+不许写成结论。跑法见同目录 `generations.ts` 与各 runner；本文件是结论的索引。
 
 被测插件：`dsh-suggest-ghost@0.8.0`（§8–§19 那几段是在 `0.7.0` 上跑的，都逐段标了构建号 —— **别拿旧段的结论套新构建**，尤其是 §9 那条"当前不可复跑"）。
 
@@ -105,7 +105,7 @@ RED 路径可达（`--self-test` 用双向不满足的 manifest 触发 exit 1）
 ## 3. 功能面：投影单元在 0.1.1-rc.2 上不落地（**已复现 → 已修 → 复验转绿**）
 
 > **状态：已修复（2026-10-26）。** 本节保留缺陷的完整成因作为记录；修法见 §3.1。
-> 修复后 `npm run verify:kernels` 与 `mount-run.mjs` 两套独立实现均 **7/7 GREEN、exit 0**。
+> 修复后 `npm run verify:kernels` 与 `mount-run.ts` 两套独立实现均 **7/7 GREEN、exit 0**。
 
 插件按 `typeof registry.cachedSnapshot === 'function'` 二选一代际形状
 （原 `src/index.ts:2817`、legacy 分支 `:2834-2838`，**已删除**）。
@@ -196,10 +196,10 @@ RED 路径可达（`--self-test` 用双向不满足的 manifest 触发 exit 1）
 | 闸 | 修复前 | 修复后 |
 |---|---|---|
 | `npm run verify:kernels` | 6G/1R，exit 1 | **7G/0R，exit 0** |
-| `scripts/cross-kernel/mount-run.mjs`（独立实现） | 6G/1R，exit 1 | **7G/0R，exit 0** |
-| `scripts/cross-kernel/type-surface.mjs` | 7G（red=[]） | **7G（red=[]）** |
+| `scripts/cross-kernel/mount-run.ts`（独立实现） | 6G/1R，exit 1 | **7G/0R，exit 0** |
+| `scripts/cross-kernel/type-surface.ts` | 7G（red=[]） | **7G（red=[]）** |
 | `npm run test:smoke` | 全绿 | **全绿，exit 0** |
-| e2e `ghost-frame-real-e2e.mjs` | 全 PASS | **全 PASS** |
+| e2e `ghost-frame-real-e2e.ts` | 全 PASS | **全 PASS** |
 
 0.1.1-rc.2 现在的行是
 `契约=peer-only · apply落痕=Y · 投影=Y（modern:stateSchema+wire.view）`。
@@ -210,7 +210,7 @@ RED 路径可达（`--self-test` 用双向不满足的 manifest 触发 exit 1）
 ## 3b. client 侧未声明的 `dsh-client-ui-primitives`：**可用**，不是硬下界
 
 `src/client/settings-card.tsx:35` import 了 `@deepseek-ai/dsh-client-ui-primitives`，
-`build.mjs` 用 `packages: 'external'`，所以产物 `lib/client.js:908` 留一条
+`build.ts` 用 `packages: 'external'`，所以产物 `lib/client.js:908` 留一条
 `require("@deepseek-ai/dsh-client-ui-primitives")`，由宿主 `__ModuleLoader__` 解析。
 但 `package.json` **只在 devDependencies（:87）**声明它，peerDependencies 与
 `dsh.client.inject` 都没有它。
@@ -274,7 +274,7 @@ suggestGhost registered: true | has stateSchema: true | has wire: true
 `package.json` / `cordis.patch.yml` / `pnpm-workspace.yaml`，**不写** `cordis.yml`；
 而 `boot.boot()` 的第一个参数就是那个 `cordis.yml` 路径。不补写它 → 整棵 profile 树
 `config file not found` → 插件根本没进 loader → 判据报「apply 无落痕」。
-这是**判据假红**，不是插件缺陷：曾在 `scripts/verify-across-kernels.mjs` 上 7 代全红，
+这是**判据假红**，不是插件缺陷：曾在 `scripts/verify-across-kernels.ts` 上 7 代全红，
 补上这一行后 0.2.1-rc.2 转绿。
 
 ## 6. 未定 / 未验
@@ -285,7 +285,7 @@ suggestGhost registered: true | has stateSchema: true | has wire: true
 - 门禁是否在**安装/装配路径上真的被调用**，未执行验证（只读了调用点）。
 - 未验证：0.1.7-rc.1 与 0.1.7-rc.2 对本插件是否有行为差异。
 
-## 7. 类型面 + 客户端导入可用性（T-TYPE，`type-surface.mjs` → `out/type.json`）
+## 7. 类型面 + 客户端导入可用性（T-TYPE，`type-surface.ts` → `out/type.json`）
 
 结论：**七代全绿**（exit 0）。类型面**没有任何跨代次漂移**；客户端未声明导入
 **不构成功能红**，但确是一处**声明卫生**缺口。
@@ -328,7 +328,7 @@ checkout 基线是 **7** 条，多出的 `src/client/index.ts(30,21)` TS2307
 ### 7.3 客户端未声明导入：`dsh-client-ui-primitives`
 
 `src/client/settings-card.tsx:35` 运行时 import
-`@deepseek-ai/dsh-client-ui-primitives`；`build.mjs` 用 `packages:'external'`，
+`@deepseek-ai/dsh-client-ui-primitives`；`build.ts` 用 `packages:'external'`，
 故它在 `lib/client.js:908` 以 `require(...)` 形式留下、**由宿主运行时解析**，
 但 `package.json` **只在 devDependencies**（第 87 行）声明它——
 既不在 `peerDependencies`，也不在 `dsh.client.inject`（后两者只有
@@ -394,7 +394,7 @@ checkout 基线是 **7** 条，多出的 `src/client/index.ts(30,21)` TS2307
 
 ## 8. UI 面 + 功能面：三代次真 GUI 重验（2026-10-27，构建 `938048b` = 0.7.0）
 
-矩阵脚本（`verify-across-kernels.mjs`）只覆盖装配/门禁/类型/投影，注释里自己承认
+矩阵脚本（`verify-across-kernels.ts`）只覆盖装配/门禁/类型/投影，注释里自己承认
 **没有覆盖 client 侧、不截图**。本节补的就是那两面：**用户到底看不看见浅灰幽灵文字**。
 判据是"真正被用户感知的入口"（真 GUI 发真问题 → 真模型回合 → 建议 → `_push` →
 composer 里的 overlay），**没有调任何内部 handler**。
@@ -446,17 +446,17 @@ composer 里的 overlay），**没有调任何内部 handler**。
 
 ```bash
 # 每一代次：建沙箱（实体副本 + 该代次自己的 bin + 冷启动）→ 跑一轮 → 重启核热表
-DSH_SUGGEST_GHOST_TRACE=debug node scripts/dev-sandbox.mjs \
+DSH_SUGGEST_GHOST_TRACE=debug node scripts/dev-sandbox.ts \
   --home ~/dsh-sbx-xk-<简写> --rewrite 'port: 3983=port: <各自端口>' \
   --bin ~/dsh-versions/<代次>/node_modules/.bin/dsh
-node scripts/cross-kernel/gui-round.mjs --home ~/dsh-sbx-xk-<简写> --gen <代次> \
+node scripts/cross-kernel/gui-round.ts --home ~/dsh-sbx-xk-<简写> --gen <代次> \
   --ws ~/xk-probe-ws --shot docs/cross-kernel-shots/<代次>-PASS-0.7.0.png
-node scripts/dev-sandbox.mjs --home ~/dsh-sbx-xk-<简写> --deploy . --bin …（同上）
+node scripts/dev-sandbox.ts --home ~/dsh-sbx-xk-<简写> --deploy . --bin …（同上）
 grep -a 'hotness restored' ~/dsh-sbx-xk-<简写>/logs/sbx.log | tail -1
 ```
 
-驱动 `scripts/cross-kernel/gui-round.mjs` 的页内选择器与操作顺序抄自
-`scripts/hot-yield-ratio.mjs`（同机多代次实测跑通的那条路）。token 全程只从
+驱动 `scripts/cross-kernel/gui-round.ts` 的页内选择器与操作顺序抄自
+`scripts/hot-yield-ratio.ts`（同机多代次实测跑通的那条路）。token 全程只从
 `<home>/logs/sbx.log` 取、所有输出过 `redact()`，每轮自证明文进 stdout 次数 = 0。
 
 ### 8.5 未判定（本轮**没有**覆盖的，别当成绿）
@@ -590,14 +590,14 @@ grep -a 'hotness restored' ~/dsh-sbx-xk-<简写>/logs/sbx.log | tail -1
 
 ```bash
 # 对照（pristine 构建）
-node scripts/dev-sandbox.mjs --home ~/dsh-sbx-cf-0212 --rewrite 'port: 3983=port: 4141' \
+node scripts/dev-sandbox.ts --home ~/dsh-sbx-cf-0212 --rewrite 'port: 3983=port: 4141' \
   --bin ~/dsh-versions/0.2.1-rc.2/node_modules/.bin/dsh
-node scripts/cross-kernel/gui-round.mjs --home ~/dsh-sbx-cf-0212 --gen 0.2.1-rc.2 \
+node scripts/cross-kernel/gui-round.ts --home ~/dsh-sbx-cf-0212 --gen 0.2.1-rc.2 \
   --label with-decl --fresh-log --ws ~/xk-cf-ws --shot docs/cross-kernel-shots/0.2.1-rc.2-PASS-with-decl.png
 # 反证：删掉 src/client/index.ts:403 里的 'remote.settings' → npm run build → 冷重启
 printf '\n=== dev-sandbox 新启动 ===\n' >> ~/dsh-sbx-cf-0212/logs/sbx.log   # 计数窗口分界
-node scripts/dev-sandbox.mjs --home ~/dsh-sbx-cf-0212 --deploy . --bin …（同上）
-node scripts/cross-kernel/gui-round.mjs --home … --label without-decl --fresh-log --shot …FAIL-no-remote-settings-decl.png
+node scripts/dev-sandbox.ts --home ~/dsh-sbx-cf-0212 --deploy . --bin …（同上）
+node scripts/cross-kernel/gui-round.ts --home … --label without-decl --fresh-log --shot …FAIL-no-remote-settings-decl.png
 # 收尾：git checkout -- src/client/index.ts && npm run build && git status --porcelain src lib  （必须为空）
 ```
 
@@ -644,7 +644,7 @@ node scripts/cross-kernel/gui-round.mjs --home … --label without-decl --fresh-
 - ⇒ **④ 从「0.2.1 硬约束成立」扩到「0.1.7-rc.2 同样成立」，且形态一致**（整页起不来，
   不是"功能静默不可用"）⇒ 这条仍然支持 §10.5 递去 #40 的那句：一次写错的 `inject` 不该废掉整个 GUI。
 
-### 驱动因此补的两条（都在 `gui-round.mjs`）
+### 驱动因此补的两条（都在 `gui-round.ts`）
 - `dismiss()` 加中文确认文案，并**限定作用域**：绝不点 picker 里的「继续」（那会选中列表当前目录而不是我们的 ws）。
 - `noBox` 时改截整页并记页面文案：反证组的界面根本没渲染，只留 `noBox:true` 等于没有物证。
 
@@ -656,7 +656,7 @@ node scripts/cross-kernel/gui-round.mjs --home … --label without-decl --fresh-
 
 ## 12. §10 那组（0.2.1-rc.2 对照 + 反证）用修好的驱动重跑（2026-10-27，task-38）
 
-**为什么要重跑**：§10 那组是在 `gui-round.mjs` 带一条致命缺陷时拿到的 —— 我在 `2b48d24`
+**为什么要重跑**：§10 那组是在 `gui-round.ts` 带一条致命缺陷时拿到的 —— 我在 `2b48d24`
 里把 Node 侧常量 `PREFER_EXISTING` 原样写进页内脚本 ⇒ 页内 `ReferenceError` ⇒
 **「点新会话/已有会话」这一步从来没执行过**。client-ghost 在 #105 修掉（`origin/main` 起
 `:354` 现在插的是 Node 侧的值，已核）。所以 §10 的结论当时是「有证据，但可复跑性未证」。
@@ -707,7 +707,7 @@ harness 页上那行状态词：§10 记的是 **`dsh-suggest-ghost: loading`**�
 - `docs/cross-kernel-shots/0.2.1-rc.2-FAIL-no-remote-settings-decl-rerun-FULLPAGE.png` —— 反证组**整页**
   （该代次没有 composer 可截，整页 + 页面文案就是物证本体；口径见 §11 的驱动兜底条）
 - 复现：`--home ~/xk-021-a --rewrite 'port: 3983=port: 4151' --bin ~/dsh-versions/0.2.1-rc.2/node_modules/.bin/dsh`
-  → `gui-round.mjs --label ctrl1|ctrl2|ctrl3 --fresh-log` → 删声明 + `npm run build` + `--deploy .` 冷重启
+  → `gui-round.ts --label ctrl1|ctrl2|ctrl3 --fresh-log` → 删声明 + `npm run build` + `--deploy .` 冷重启
   → `--label probe` → **还原** `git checkout -- src/client/index.ts && npm run build`
 - 收尾核对：`--cleanup` 后等 8 秒显式复查 —— 我的沙箱目录 / `-ws` / `~/xk-021-ws` / `/tmp/xk-gui-*`+`/tmp/pp-*`
   / 端口 4151 / 残留实例 **全部为 0**。⚠️ **`TMPDIR` 未设时 chrome 的 `user-data-dir` 落在 `/tmp`，
@@ -745,7 +745,7 @@ live profile（0.2.1 那份），0.1.7-rc.1 那两行绿因此**作废重跑**�
 物证：`docs/cross-kernel-shots/<代次>-PASS-0.7.0-coldN.png`（**截 composer 区域**，
 判据是 `#dsh-suggest-ghost-overlay` 且 `data-shown=1`、`display!=none`、文本非空；
 本轮每张都人眼复核过浅灰文字确实在图里）。机器侧证据：
-`node scripts/cross-kernel/volatile-evidence.mjs --home <沙箱> --gen <代次>`。
+`node scripts/cross-kernel/volatile-evidence.ts --home <沙箱> --gen <代次>`。
 
 **supersedes**：`<代次>-PASS.png` / `-PASS-fixed.png`（产出于 `4b72fae`，#95）。
 `src/client/**` 与 `lib/client.js` 自那以后一字未动 ⇒ 旧图本身不算错，但截图之后
@@ -755,7 +755,7 @@ live profile（0.2.1 那份），0.1.7-rc.1 那两行绿因此**作废重跑**�
 ### 13.2 老代次装配配方（四步，每步都对应一次实测失败——少一步就"不监听"）
 
 `dsh web` 不监听时**不报错、零输出**，所以这四步只能逐个排。全部由
-`scripts/cross-kernel/prune-bundles.mjs` 一次做完（幂等，会打印每步动了什么）：
+`scripts/cross-kernel/prune-bundles.ts` 一次做完（幂等，会打印每步动了什么）：
 
 1. **依赖必须来自被测树**：`dev-sandbox --live-nm ~/dsh-versions/<gen>/node_modules`。
    默认它把依赖逐条软链到**真实 profile** 的 node_modules（= live 那份 0.2.1）⇒
@@ -791,7 +791,7 @@ HMR 那条前置（技能 §1b）**有效**：0.1.2 / 0.1.5 两棵树里的
 | 0.1.5-rc.3 / 0.1.2-rc.1 | **`<home>/settings.yaml`**（老内核的 settings 存储），profile patch 里没有 |
 
 ⇒ 只读 profile patch 会把后两者判成"没有证据"——那是**读错了地方**，不是插件没写。
-`scripts/cross-kernel/volatile-evidence.mjs` 两处都读并在输出里标 `source`。
+`scripts/cross-kernel/volatile-evidence.ts` 两处都读并在输出里标 `source`。
 值是跨多行的单引号标量（内含建议正文），解析必须走到行尾闭合引号。
 
 ### 13.4 ④ 在 0.1.2 / 0.1.5-rc.3 **未判定**（不写成通过，也不写成缺陷）
@@ -812,7 +812,7 @@ HMR 那条前置（技能 §1b）**有效**：0.1.2 / 0.1.5 两棵树里的
 
 ### 13.5 本轮给驱动补的两条（都是"英文 UI"这一类）
 
-- 工作区入口：`gui-round.mjs` 原来只按中文 `aria-label="添加工作区"/"选择工作区"` 找入口。
+- 工作区入口：`gui-round.ts` 原来只按中文 `aria-label="添加工作区"/"选择工作区"` 找入口。
   0.1.5-rc.3 / 0.1.2-rc.1 整页是英文（`Add workspace` / `Choose workspace`）⇒ 得到
   「没有可用入口」⇒ 工作区设不上 ⇒ composer 永远 `phase=inert` ⇒ 必然不出幽灵，
   长得像"该代次不支持"。与 §11 修的 `dismiss()` 标签表是**同一类工具缺口**。
@@ -849,7 +849,7 @@ Gitea #108 / #41 / PR #109。测的是**已进 main 的那份产物**（`ad3ccd2
 
 ### 14.2 提前量怎么量的（以及为什么不能靠页外轮询）
 
-`scripts/stream-leadtime-measure.mjs`：CDP 驱动真 GUI，逐轮"新会话→真问题→回车"，
+`scripts/stream-leadtime-measure.ts`：CDP 驱动真 GUI，逐轮"新会话→真问题→回车"，
 提前量 = **同一轮内首帧与终帧的页内 `performance.now()` 差**，由客户端逐帧打的 `t=` 算出。
 
 - ⚠️ **页外 15ms 轮询量不到它**：实测两帧常挤在同一个采样间隔里，0.2.1 上一度把
@@ -880,7 +880,7 @@ Gitea #108 / #41 / PR #109。测的是**已进 main 的那份产物**（`ad3ccd2
 
 ### 14.4 老代次 volatile 的落点差异会直接决定开关读不读得到
 
-`scripts/cross-kernel/volatile-evidence.mjs` 实测 `source`：
+`scripts/cross-kernel/volatile-evidence.ts` 实测 `source`：
 
 | 代次 | volatile 落在 | `streamingDelivery` 怎么设才生效 |
 |---|---|---|
@@ -893,7 +893,7 @@ Gitea #108 / #41 / PR #109。测的是**已进 main 的那份产物**（`ad3ccd2
 
 ### 14.5 立案：**#109 把插件从三个代次上抹掉了**（peer 语义被内核门禁当真执行）
 
-`scripts/cross-kernel/gate-matrix.mjs`（用**各代自己的** `evaluatePluginCompatibility`）实测：
+`scripts/cross-kernel/gate-matrix.ts`（用**各代自己的** `evaluatePluginCompatibility`）实测：
 
 ```
 [RED]  0.1.7-rc.1 / 0.1.7-rc.2 / 0.2.0-rc.2
@@ -945,14 +945,14 @@ Exact-version exemption: not active.
 
 ```bash
 # 0.2.1-rc.2（门禁自然通过）
-node scripts/dev-sandbox.mjs --home ~/xk-str-0212 --rewrite 'port: 3983=port: 4181' \
+node scripts/dev-sandbox.ts --home ~/xk-str-0212 --rewrite 'port: 3983=port: 4181' \
   --bin ~/dsh-versions/0.2.1-rc.2/node_modules/.bin/dsh --live-nm ~/dsh-versions/0.2.1-rc.2/node_modules
-node scripts/cross-kernel/prune-bundles.mjs --home ~/xk-str-0212 --tree ~/dsh-versions/0.2.1-rc.2
-node scripts/dev-sandbox.mjs --home ~/xk-str-0212 --deploy . --bin … --live-nm …    # deploy 不碰 profile 条目
+node scripts/cross-kernel/prune-bundles.ts --home ~/xk-str-0212 --tree ~/dsh-versions/0.2.1-rc.2
+node scripts/dev-sandbox.ts --home ~/xk-str-0212 --deploy . --bin … --live-nm …    # deploy 不碰 profile 条目
 rm -f ~/xk-str-0212/profiles/web/node_modules/dsh-suggest-ghost                     # 把软链换成实体副本
 cp -r ~/xk-str-0212/plugin ~/xk-str-0212/profiles/web/node_modules/dsh-suggest-ghost
 # 本插件条目 config: 下加 streamingDelivery: true，再起一次，然后：
-node scripts/stream-leadtime-measure.mjs --home ~/xk-str-0212 --rounds 8 --label xk-0212 --ws ~/xk-str-ws
+node scripts/stream-leadtime-measure.ts --home ~/xk-str-0212 --rounds 8 --label xk-0212 --ws ~/xk-str-ws
 
 # 0.1.7-rc.2：上面全部换成 0.1.7-rc.2 路径，并**额外**加豁免（否则插件不装载，见 §14.5）
 DSH_HOME=~/xk-str-0172 node ~/dsh-versions/0.1.7-rc.2/node_modules/@deepseek-ai/dsh/lib/bin.js \
@@ -1043,7 +1043,7 @@ task-40 立的 **#110**（#109 的 optional peer 声明被 ≤0.2.0 的 peers-on
 ## 15. 流式投递的 GIF 录制（task-42）：录制方法本身就是判据，三条实测坑（2026-10-28，构建 `5b13d76`）
 
 Gitea #108 / #41。产物：`docs/cross-kernel-shots/streaming-0.2.1-rc.2.gif`、
-`streaming-0.1.2-rc.1.gif`；脚本 `scripts/cross-kernel/stream-gif-record.mjs` + `stream-gif-stack.mjs`；
+`streaming-0.1.2-rc.1.gif`；脚本 `scripts/cross-kernel/stream-gif-record.ts` + `stream-gif-stack.ts`；
 复跑口径写在 `docs/cross-kernel-shots/README.md`。
 
 ### 15.1 结论：**看不出**，而且"看不出"有定量理由
@@ -1140,7 +1140,7 @@ B（Range 文字矩形 w/h>0）     chars=6 rect w=58 / chars=13 rect w=95 / 12�
 与"我据此算出的裁切框"**不在同一个坐标系里**，于是"量到了文字"与"截到了文字"是两件事。
 
 ⇒ 补的第三条断言必须是**像素侧**的：**裁切框内该文字盒位置上确有浅灰墨迹**。
-本轮做成了工具（`stream-gif2-rerender.mjs` 里每格算墨迹采样数），实测：
+本轮做成了工具（`stream-gif2-rerender.ts` 里每格算墨迹采样数），实测：
 
 ```
 轮1  before 1345 → 12字 43658 → 26字 125550 → 终帧 125550
@@ -1165,7 +1165,7 @@ B（Range 文字矩形 w/h>0）     chars=6 rect w=58 / chars=13 rect w=95 / 12�
 | (4) `contenteditable=false / phase=inert` | **命中** —— 全新沙箱工作区没设上，属工具面 |
 
 **复现证据**：同一台机器、同一代次、冷启动，跑 task-40 那份驱动
-（`scripts/stream-leadtime-measure.mjs`）立刻拿到 `帧行=4`、提前量 56/65ms。
+（`scripts/stream-leadtime-measure.ts`）立刻拿到 `帧行=4`、提前量 56/65ms。
 ⇒ **根因是我这轮为了"改进"删掉了每轮的 `newSession()` 并把窗口设成秒级**，
 不是环境退化。**"环境不行"是我最容易用来给自己收尾的借口，这次被实测推翻。**
 
@@ -1204,7 +1204,7 @@ B（Range 文字矩形 w/h>0）     chars=6 rect w=58 / chars=13 rect w=95 / 12�
 Gitea #108 / #113。产物：
 - `docs/cross-kernel-shots/streaming-0.2.1-rc.2-stream.gif`（179,561 B，7 格，每格停留按**真实间隔比例**）
 - `scripts/cross-kernel/out/gif3-rebuild/two-cells-r{1,2,3}.png`（三轮对比图，供眼验）
-- 脚本：`stream-gif3-rebuild.mjs`（录制+置空+重建）、`stream-gif3-measure.py`（四道断言）、
+- 脚本：`stream-gif3-rebuild.ts`（录制+置空+重建）、`stream-gif3-measure.py`（四道断言）、
   `stream-gif3-compose.py`（拼版/GIF 帧）、`stream-gif3-gif.py`（编码）
 - 顺带删除 §15 遗留的 `streaming-0.2.1-rc.2.gif`：它画的是"流式开第 k 帧 vs 关流"的**共享时间轴**，
   而那条轴是 §15.3 已证伪的跨轮累积产物 ⇒ 留着比删掉更坏。
@@ -1330,7 +1330,7 @@ lead 指出"起点格被排在每组末尾 ⇒ 用户看到 出现 → 变长 �
 ## 18. 真实像素版：产品 overlay 自己渲染逐帧内容（task-46，2026-10-29，基线 `f79306a`，含 #114）
 
 Gitea #108 / #113。产物：`docs/cross-kernel-shots/streaming-0.2.1-rc.2-replay.gif`
-（446,681 B，11 格 + 1 循环帧）；脚本 `stream-replay-record.mjs` / `stream-replay-measure.py` /
+（446,681 B，11 格 + 1 循环帧）；脚本 `stream-replay-record.ts` / `stream-replay-measure.py` /
 `stream-replay-gif.py` / `stream-replay-verify-gif.py`。
 
 ### 18.1 与 §17 的本质差别（为什么这一版更可信）
@@ -1488,7 +1488,7 @@ D 断言"文字像素水平跨度与 chars 同向"。本轮 4 个回合里 `raw 
 ```bash
 export DSH_SUGGEST_GHOST_TRACE=debug
 # 沙箱（0.2.1-rc.2）：见 docs/cross-kernel-shots/README.md 的四步；插件目录要补 node_modules 内链（§18.4）
-node scripts/cross-kernel/stream-replay-record.mjs --home ~/xk-replay-0212 --ws ~/xk-replay-ws --rounds 4
+node scripts/cross-kernel/stream-replay-record.ts --home ~/xk-replay-0212 --ws ~/xk-replay-ws --rounds 4
 # 同会话复用对照（隔离"每轮新建会话"的影响）：加 --reuse 1
 python3 scripts/cross-kernel/stream-replay-measure.py scripts/cross-kernel/out/replay      # A–D
 python3 scripts/cross-kernel/stream-replay-gif.py scripts/cross-kernel/out/replay \
@@ -1532,7 +1532,7 @@ python3 scripts/cross-kernel/stream-replay-verify-gif.py scripts/cross-kernel/ou
 
 ### 20.1b 对着**已发布产物**直接量 `register()` 的形状（`npm run verify:register-shape`）
 
-新脚本 `scripts/cross-kernel/projection-register-shape.mjs`：实例化被测树里那份真
+新脚本 `scripts/cross-kernel/projection-register-shape.ts`：实例化被测树里那份真
 `SessionProjectionRegistry`，量四件事——返回值是不是「可调用 thenable」、`await` **之前**
 `registrations.has(key)` 是不是已经为真、`await` 给回的是不是 handle、注册生命周期是不是
 由内核自己挂 `ctx.effect`。四代实测（退出码 0=符合 alpha 预期 / 2=未判定 / 1=不符）：
@@ -1565,7 +1565,7 @@ issue 说「若在注册 promise 落定前被 client 侧读到，会短暂读到
 
 改法就一条：`ctx.inject(['sessionProjections'], async (c) => { await registry.register({...}) })`，结构强转返回类型改成 `(() => void) | Promise<unknown>`。**不按代次分叉**：`await` 一个函数会原样拿到它、不产生调用。
 
-新增 `scripts/projection-register-contract-smoke.mjs`（`test:smoke` 链 50 → 51），跑的是**本仓 node_modules 里那份 cordis 的真 fiber 生命周期**，5 组断言 6 项全过：
+新增 `scripts/projection-register-contract-smoke.ts`（`test:smoke` 链 50 → 51），跑的是**本仓 node_modules 里那份 cordis 的真 fiber 生命周期**，5 组断言 6 项全过：
 
 | 断言 | 结果 | 复核物 |
 |---|---|---|
@@ -1602,7 +1602,7 @@ issue 第 4 条说「当前 peer 枚举按 semver 预发布规则**不会**匹�
 - **同一次启动**里 `dsh-later@1.10.0` 因 `engines.dsh`（上界 `<0.2.2-0`）被 `skipping profile bundle`，两条 `@deepseek-ai/dsh-webhook*@0.2.1-rc.5` 因 peer 精确钉版本被 `disabling profile plugin row`；
 - ⇒ 那道闸**是活的**，本插件被放行靠的是 `engines.dsh` 上界 `<0.3.0-0`。
 
-顺带修掉回归脚本一条**会误标语义**的判据：`verify-across-kernels.mjs` 原来用 `runtime.startsWith('0.2.1')` 标准入契约 ⇒ 0.2.2-alpha.2 会被标成 `peer-only`，而它实际读 `engines.dsh`。改成与 `gate-matrix.mjs` **同一个源码信号**（`function unmetRequirements(` 是否存在），读不到标 `unknown` 并落进 note。旧 bug 的产物证据：本轮第一次跑（改动前）0.1.5-rc.3 那行就显示 `契约=none`——那是**新**代码给出的正确答案，改动前它会被叫成 `peer-only`。
+顺带修掉回归脚本一条**会误标语义**的判据：`verify-across-kernels.ts` 原来用 `runtime.startsWith('0.2.1')` 标准入契约 ⇒ 0.2.2-alpha.2 会被标成 `peer-only`，而它实际读 `engines.dsh`。改成与 `gate-matrix.ts` **同一个源码信号**（`function unmetRequirements(` 是否存在），读不到标 `unknown` 并落进 note。旧 bug 的产物证据：本轮第一次跑（改动前）0.1.5-rc.3 那行就显示 `契约=none`——那是**新**代码给出的正确答案，改动前它会被叫成 `peer-only`。
 
 **这条修改本身被逐代核过**（拿 `out/gate.json` 那份**独立实现**的分类做对照，两个口径都来自同一份
 app-boot 源码、但走的是两条不同代码路径）：
@@ -1621,7 +1621,7 @@ app-boot 源码、但走的是两条不同代码路径）：
 
 ### 20.5 跨代次回归（含新代次）
 
-`node scripts/verify-across-kernels.mjs --no-install --kernel-root ~/dsh-versions`（2026-10-30，构建含 §20.3 的 await）：
+`node scripts/verify-across-kernels.ts --no-install --kernel-root ~/dsh-versions`（2026-10-30，构建含 §20.3 的 await）：
 
 ```
 0.1.2-rc.1   GREEN   0.1.5-rc.3   GREEN   0.1.7-rc.1   GREEN
@@ -1641,9 +1641,9 @@ app-boot 源码、但走的是两条不同代码路径）：
 
 ### 20.5b 类型面（FACE A/B）：`0.2.2-alpha.2` 与其余六代同绿
 
-`node scripts/cross-kernel/type-surface.mjs`（代次同样取自 `generations.mjs`，复核物 `out/type.json`）：
+`node scripts/cross-kernel/type-surface.ts`（代次同样取自 `generations.ts`，复核物 `out/type.json`）：
 
-口径先抄明白（`type-surface.mjs:666-700`）：表头是 `host / +new / client / +new / unsolved-in-tree / seed`，
+口径先抄明白（`type-surface.ts:666-700`）：表头是 `host / +new / client / +new / unsolved-in-tree / seed`，
 而 **判红的唯一条件是"出现了 baseline 里没有的错误种类"**（`novelVsBaseline`），不是"错误数为 0"。
 
 ```
@@ -1660,14 +1660,14 @@ baseline（仓里那份 0.2.0-rc.2 devDeps）        host 0 · client 7
 ⚠️ **`out/type.json` 里的 `faceA.overlayDir`（`.work/type/<代次>`）是临时脚手架，不是证据本体**：
 本轮清理时把 `.work/` 整个删掉了（334 MB，逐代 overlay 副本，`.gitignore` 里本就排除）。
 可复核物是 `out/type.json` 内的 `mountedPeers` / `overlayVersions` / `missingPeers` 与错误原文列表 ——
-**它们记录了"判的是哪一份字节"**；要重看目录就重跑 `type-surface.mjs`（它每次 `rmSync` 后重建，幂等）。
+**它们记录了"判的是哪一份字节"**；要重看目录就重跑 `type-surface.ts`（它每次 `rmSync` 后重建，幂等）。
 ⇒ 记一条纪律：**别把可再生的临时目录当证据留着**，但也别说"证据还在目录里"。
 
 另用**整目录**换代的口径独立复现过一次（不看 overlay、直接把 `node_modules/@deepseek-ai`
 整条软链到 `~/dsh-versions/0.2.2-alpha.2/node_modules/@deepseek-ai`，那份树里
 cordis=4.0.6-alpha.1 / cosmokit=1.8.7-alpha.1 / schemastery=3.18.6-alpha.1 /
 dsh-session-projection=0.2.2-alpha.2）：`tsc -p tsconfig.json --noEmit` **0 错**，
-`node build.mjs` 与 `client-import-surface-smoke` / `client-surface-drift-smoke` 全过。
+`node build.ts` 与 `client-import-surface-smoke` / `client-surface-drift-smoke` 全过。
 ⇒ issue 第 1/2 条的"编译不 break"被正面确认；`SessionProjectionStateMap` 的删除**没有**打到这里。
 
 ⇒ **"类型面判绿"这句话必须带的两个限定**（都不是 0.2.2 的债，但都会被误读成它的债）：
@@ -1688,7 +1688,7 @@ dsh-session-projection=0.2.2-alpha.2）：`tsc -p tsconfig.json --noEmit` **0 �
    读 issue #121 的验收时别把"编译干净"当成"契约已验"。
 
 ⚠️ 两条读数纪律：
-- `type-surface.mjs` 头部就写着 `tsconfig.json` **exclude 了 `src/client`**，所以"根 tsconfig 绿"只证明 host 面；
+- `type-surface.ts` 头部就写着 `tsconfig.json` **exclude 了 `src/client`**，所以"根 tsconfig 绿"只证明 host 面；
   这个 runner 两份配置都跑才叫类型面。手工只跑 `tsconfig.client.json` 会在**每一代**上报
   `TS5097 / --jsx is not set`（本仓那份 baseline 也报，属**调用方式错**，不是漂移）——我第一次就误读过一次。
 - `FACE B` 的 `unsolved-in-tree = @deepseek-ai/dsh-client-ui-primitives / react / react/jsx-runtime`
@@ -1700,7 +1700,7 @@ dsh-session-projection=0.2.2-alpha.2）：`tsc -p tsconfig.json --noEmit` **0 �
 
 - **UI 面（"用户在 composer 里到底看见没看见浅灰幽灵"）在 0.2.2-alpha.2 上 = 未判定，卡在模型侧（环境），
   不是选择器、不是装配、也不是插件缺陷 ⇒ 不能据此推断"插件不支持 0.2.2"。**
-  按 §13.2 完整配方重做（`--live-nm` 指被测树 + `prune-bundles.mjs` + `<home>/node_modules` + `--deploy` 冷启动），
+  按 §13.2 完整配方重做（`--live-nm` 指被测树 + `prune-bundles.ts` + `<home>/node_modules` + `--deploy` 冷启动），
   三次启动的判据行计数（`/tmp/xk-0222-gui-round.log`，174 行 = 三轮全量，沙箱已删 ⇒ 这是唯一副本）：
 
   ```
@@ -1723,7 +1723,7 @@ dsh-session-projection=0.2.2-alpha.2）：`tsc -p tsconfig.json --noEmit` **0 �
     （⇒ §20.3 那条 `await` 在**真 alpha.2 宿主**上不会踩 cordis 的 `Invalid effect`，这是比断言 3 更强的一层确认）、
     `hotness restored n=3` 跨三次重启（§13 那条"热表不回零"判据在 alpha.2 上也成立）。
   - **未达成**：判据①（幽灵文字）与②（真建议 `_push` 的 `rev/final/frame/chars`）；
-    `volatile-evidence.mjs` 只量到 `rev=1 final=null frame=null textChars=0 hasSessionId=false`。
+    `volatile-evidence.ts` 只量到 `rev=1 final=null frame=null textChars=0 hasSessionId=false`。
   - **物证三张（都按技能 §5b 标了来源与判定）**：
     `0.2.2-alpha.2-UNDET-env-no-composer-FULLPAGE.png`（lead 首轮整页兜底）、
     `-UNDET-empty-composer.png`（composer 裁切 822×232，模型位"请选择模型"）、
@@ -1750,7 +1750,7 @@ dsh-session-projection=0.2.2-alpha.2）：`tsc -p tsconfig.json --noEmit` **0 �
   该函数只有 `await import('@deepseek-ai/dsh-typert-protocol')` 成功才走到 `return true`
   （`src/stream-service.ts:56-67`：失败即 throw，落 `stream-register-failed`）。
   ⇒ **一条指向树外的软链就够**，`src/stream-service.ts:6` 那句对本形状**过强**（它的历史条件很可能是
-  "逐包软链"而不是"整目录软链"，与 `prune-bundles.mjs` 头注释同源；本轮没有复现逐包形状，**不替它下结论**）。
+  "逐包软链"而不是"整目录软链"，与 `prune-bundles.ts` 头注释同源；本轮没有复现逐包形状，**不替它下结论**）。
   方法教训一句：**注释与 resolve() 都不是运行时证据，判"能不能 import"只认宿主日志里那条成功/失败行。**
   仍未判定的部分是**`streamingDelivery: true` 下的逐帧提前量**——额度 402 让建议没内容可推，
   别把"注册成功"读成"#109 在 0.2.2 上验过了"。
@@ -1765,10 +1765,10 @@ UI/功能面只覆盖 0.2.1-rc.2 一代。**结果：五面绿，功能面与 UI
 |---|---|---|---|
 | ① 装配 mount | `npm run verify:kernels` | 7 代 | 全 GREEN |
 | ② 门禁 gate | 同上（各代自己的 `evaluatePluginCompatibility`） | 7 代 | 5 GREEN / 2 UNDETERMINED（0.1.2-rc.1、0.1.5-rc.3 无 evaluator ⇒ 按 §0 约定不算红） |
-| ③ 类型 type | `node scripts/cross-kernel/type-surface.mjs` | 7 代 | **全 GREEN**（`red=[] undetermined=[]`），`out/type.json` 已被本轮覆盖 |
+| ③ 类型 type | `node scripts/cross-kernel/type-surface.ts` | 7 代 | **全 GREEN**（`red=[] undetermined=[]`），`out/type.json` 已被本轮覆盖 |
 | ④ client 导入可用性 | 同上（FACE B） | 7 代 | **全 GREEN**；每代都标 `unresolved-in-tree: react, react/jsx-runtime`，但 `hostSeed=true`（宿主提供）+ 形状 `published=true` ⇒ 不是缺陷 |
-| ⑤ 功能 function（regen） | `node scripts/cross-kernel/regen-round.mjs` | 3 代 | 全 PASS，见下 |
-| ⑥ UI（幽灵可见） | `node scripts/cross-kernel/gui-round.mjs` | 3 代 | 全 PASS，见下 |
+| ⑤ 功能 function（regen） | `node scripts/cross-kernel/regen-round.ts` | 3 代 | 全 PASS，见下 |
+| ⑥ UI（幽灵可见） | `node scripts/cross-kernel/gui-round.ts` | 3 代 | 全 PASS，见下 |
 
 ### 21.1 UI 面读数（真 GUI，用户可见文本）
 
@@ -1778,7 +1778,7 @@ UI/功能面只覆盖 0.2.1-rc.2 一代。**结果：五面绿，功能面与 UI
 | 0.2.0-rc.2 | 23 | 「顺便说说 git worktree 的使用场景」 |
 | 0.2.1-rc.2 | 23 | 「用 worktree 给当前仓库开个新分支目录」 |
 
-### 21.2 功能面读数（换一条，`regen-round.mjs`）
+### 21.2 功能面读数（换一条，`regen-round.ts`）
 
 | 代次 | 第一条 → Alt+G 之后 | 留痕 | verdict |
 |---|---|---|---|
@@ -1788,7 +1788,7 @@ UI/功能面只覆盖 0.2.1-rc.2 一代。**结果：五面绿，功能面与 UI
 
 ### 21.3 判据自身被修过一次（记下来，否则下一个人会重复我的错）
 
-`regen-round.mjs` 初版判据是「幽灵文本必须变化才算 PASS」。第一次跑 `--rounds 2` 判 **FAIL**，
+`regen-round.ts` 初版判据是「幽灵文本必须变化才算 PASS」。第一次跑 `--rounds 2` 判 **FAIL**，
 而真实原因是 `regen dropped outcome=filtered ghostUnchanged=1` —— 模型产出被
 `maxSuggestionChars` 过滤，宿主**正确地**让幽灵保持原样。**判据把正确行为判成了缺陷。**
 
@@ -1799,7 +1799,7 @@ ops 消费 0 次 / 消费 2 次 / 发起却无处置），全部符合预期。
 
 ### 21.4 工具面缺陷（非产品面，但会让读数变成假红）
 
-`regen-round.mjs` 首版没有处理「选工作区」，于是在 0.1.7-rc.2 上第一条建议永远不出现 ⇒ 判 FAIL。
+`regen-round.ts` 首版没有处理「选工作区」，于是在 0.1.7-rc.2 上第一条建议永远不出现 ⇒ 判 FAIL。
 真实原因是**驱动没把 composer 弄可用**，不是插件坏。补齐 `ensureComposer()` 后转 PASS。
 
 同时记三条驱动坑（都在这次踩过，写进两个脚本的头注）：
@@ -1825,7 +1825,7 @@ ops 消费 0 次 / 消费 2 次 / 发起却无处置），全部符合预期。
 ### 22.1 为什么登这一代
 
 用户 2026-11-20 把宿主从 `0.2.2-rc.4` 升到 **rc.5**。矩阵此前只到 `0.2.2-rc.1`，
-等于「用户实际在跑的那一代」没有验证记录。已登记进 `generations.mjs`（第 9 条）。
+等于「用户实际在跑的那一代」没有验证记录。已登记进 `generations.ts`（第 9 条）。
 
 实测（现场安装、逐包核对，非软链混版树）：
 
@@ -1892,7 +1892,7 @@ rc.2 ~ rc.4 **从没进过代次表**，所以这个假红一直没被发现；�
 
 ### 22.4 修法：overlay 里剥掉 peer 的嵌套 `node_modules`
 
-`type-surface.mjs` 新增 `dedupePeerNestedModules()`：拷完 peer 后删除每个 peer 目录下的
+`type-surface.ts` 新增 `dedupePeerNestedModules()`：拷完 peer 后删除每个 peer 目录下的
 `node_modules`，让 peer 只能解析到 overlay 顶层那一份（单一类型身份）。被剥掉的依赖
 逐条记进 `faceA.dedupedNestedModules`，读数可复核而不是"悄悄改了环境"。
 
@@ -2013,7 +2013,7 @@ PR !186 新增三个 volatile 配置项（`localAcceptKey` / `wordAcceptKey` / `
 跑之前先核了一件事：**现有矩阵根本没有设置面**——
 
 ```
-grep -c "settings.update\|SettingsForms\|describe()" scripts/verify-across-kernels.mjs   → 0
+grep -c "settings.update\|SettingsForms\|describe()" scripts/verify-across-kernels.ts   → 0
 ```
 
 也就是说：装配绿 + 投影绿 + 门禁绿，**对「用户改得动键吗」这个新问题一个字都没说**。
@@ -2021,7 +2021,7 @@ grep -c "settings.update\|SettingsForms\|describe()" scripts/verify-across-kerne
 
 ### 23.2 加了什么
 
-`scripts/verify-across-kernels.mjs` 的 worker 里加判据 4（**同一个 worker、同一套隔离、同一份树戳**，
+`scripts/verify-across-kernels.ts` 的 worker 里加判据 4（**同一个 worker、同一套隔离、同一份树戳**，
 不另起一套量具——两套隔离一定漂）：读该代 `ctx.settings.describe()` → 看三键在不在投影里 →
 `await update(ns, {localAcceptKey:'F9', wordAcceptKey:'Up', dismissKey:''})` → 再 describe 读回 →
 再走插件**自己的**实时合并层（`lib/live-settings.js` 的 `pickLiveSettings` +

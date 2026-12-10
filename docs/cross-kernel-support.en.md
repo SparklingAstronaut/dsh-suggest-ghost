@@ -24,7 +24,7 @@ The reason splits into two calibres, and they must not be conflated (measured 20
 did **not** widen its peer ranges for an alpha line (doing so writes an unverified generation into the support
 claim). That reading has now been tested on two rc builds inside the same `[major.minor.patch]` tuple:
 `0.2.2-rc.1` and `0.2.2-rc.5` were registered **without** a new peer entry (both still carry
-`peerRange: ^0.2.2-alpha.2`, see `scripts/cross-kernel/generations.mjs`) and only needed "register the generation
+`peerRange: ^0.2.2-alpha.2`, see `scripts/cross-kernel/generations.ts`) and only needed "register the generation
 and re-run" — nine greens (2026-11-20 / 2026-11-26, FINDINGS §22 / §23). The same will hold when `0.2.2` ships.
 
 **At `0.2.0` this stopped being an install-time hint and became a load-time hard rejection.** While composing a profile the kernel checks each peer with `semver.satisfies(runtimeVersion, range, { includePrerelease: true })` and skips the whole bundle on a miss:
@@ -39,7 +39,7 @@ Two details worth remembering:
 - the gate passes **`includePrerelease: true`**, but that is not a blank cheque: `^0.2.0` (without the rc) is still
   false for `0.2.0-rc.2` (false under both calibres) — admitting that generation takes the rc-carrying lower bound;
 - `dsh plugin allow-version` grants an **exact-version** exemption, which bypasses the check rather than fixing it.
-  On the admission side the real fix is registering the generation in `scripts/cross-kernel/generations.mjs` and
+  On the admission side the real fix is registering the generation in `scripts/cross-kernel/generations.ts` and
   re-running it; only the install side is fixed by adding an enumeration entry.
 
 ## The 0.1.7 settings rework (the only substantial source change)
@@ -100,8 +100,8 @@ Three details that only surface when you try them:
   lagging a **whole turn** costs 12.6 % — the visible cost of a staleness window depends on the
   ratio *user input cadence ÷ staleness bound* (measured here: median inter-input gap 341 s, only
   0.29 % ≤ 1.5 s), **not on the window size itself**. Recompute with
-  `node --experimental-strip-types scripts/hot-window-staleness.mjs` /
-  `scripts/hot-window-timeline.mjs` (deliberately **not** wired into `test:smoke`). Under
+  `node --experimental-strip-types scripts/hot-window-staleness.ts` /
+  `scripts/hot-window-timeline.ts` (deliberately **not** wired into `test:smoke`). Under
   programmatic bursts (adjacent inputs ≤1.5 s) that 12.6 % becomes a real cost — see issue #63.
 - **Do not treat "volatile fields are not persisted" as a guarantee**: this plugin's `_ops` / `_push` are written into the profile document, and the clear-after-consume write is refused as a nested transaction, so a payload stays on disk and a fresh instance replays it at boot (measured in an isolated instance: one leftover `complete` was consumed before any client connected). See the cold-start section above and issue #22.
 - **No polling on the client**: what `0.1.7` removed along with `settingsScope` is only `scope.subscribe`. The kernel has a separate Host→client event channel — `ctx.remote.$on('settings/document-updated')`, on dsh-api-remotes' forwarding allowlist (mode `emit`). The kernel's own settings page drives `SettingsDescribeMirror` off exactly that. This plugin subscribes the same way, so `describe()` is issued only when the host actually pushes `_push`, plus once at startup and once per `connection/reset`.

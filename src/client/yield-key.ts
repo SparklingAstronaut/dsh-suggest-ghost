@@ -9,7 +9,7 @@
  * 本插件让路：不写草稿、不 `stopPropagation`、也不替它 `preventDefault`
  * （那个键归它，默认动作由它决定）。
  *
- * 拆成纯函数有两个理由：一是让 `scripts/tab-ownership-smoke.mjs` 能直载做判定
+ * 拆成纯函数有两个理由：一是让 `scripts/tab-ownership-smoke.ts` 能直载做判定
  * （`.tsx` 不能被 strip-types 加载，与 `keyspec.ts` 同款拆法）；二是这条判据的
  * 边界必须能被单独钉住 —— 工单正文已经把报告人的原始建议更正过一次：
  * **在 window 捕获阶段读 `defaultPrevented` 恒为 `false`**，所以「光加判据」拦不住

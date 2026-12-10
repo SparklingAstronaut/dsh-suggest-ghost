@@ -74,8 +74,8 @@ node -e "console.log(require(process.env.HOME+'/.dsh/profiles/headless/package.j
 ```bash
 SBX=~/dsh-sbx-realsession
 cd <本仓某棵 worktree>                       # 主仓是 live 宿主加载的那份，不要在里面构建
-./node_modules/.bin/tsc -p tsconfig.json && node build.mjs
-node scripts/dev-sandbox.mjs --home "$SBX" --check          # 建沙箱：私有产物副本 + 凭据副本
+./node_modules/.bin/tsc -p tsconfig.json && node build.ts
+node scripts/dev-sandbox.ts --home "$SBX" --check          # 建沙箱：私有产物副本 + 凭据副本
 # 建 headless profile（沙箱内，不碰 live）
 cp -r ~/.dsh/profiles/headless "$SBX/profiles/headless"
 rm -rf "$SBX/profiles/headless/node_modules"
@@ -138,7 +138,7 @@ rm -rf "$SBX"
 - 起实例前先 `ss -ltnH "( sport = :<port> )"` 确认端口空闲；用完 kill，**并删沙箱目录**
   （里面有 `.credentials.yaml` 副本）。本轮结束时 `~/dsh-sbx*` 残留数 0、无监听端口、无进程。
 - 凭据只读键名，不打印值；日志里出现长 token 时先掩码再看。
-- `scripts/dev-sandbox.mjs` **不带参数就会启动真实实例**：批量跑 `scripts/*.mjs` 时必须排除它。
+- `scripts/dev-sandbox.ts` **不带参数就会启动真实实例**：批量跑 `scripts/*.ts` 时必须排除它。
 
 ### 6.1 沙箱会留下**两处**东西（Gitea #72 的口径）
 
@@ -150,13 +150,13 @@ rm -rf "$SBX"
 ⇒ **一条命令的收尾步骤**（停实例 → 枚举残留 → 能删的删 → 残留自检）：
 
 ```bash
-node scripts/dev-sandbox.mjs --cleanup
+node scripts/dev-sandbox.ts --cleanup
 ```
 
 它的输出**逐处**说明动了哪里：删了哪几处、哪一处**没删**以及为什么。只想看残留、不删东西：
 
 ```bash
-node scripts/dev-sandbox.mjs --residual     # 只读自检：与 --cleanup **同一份枚举** ⇒ 结论与退出码一致
+node scripts/dev-sandbox.ts --residual     # 只读自检：与 --cleanup **同一份枚举** ⇒ 结论与退出码一致
 ```
 
 ⚠️ **工作区不一定在 `<home>` 里**（#83）：历史遗留的 `~/dsh-sbx-<entry>-ws`、或显式
@@ -192,12 +192,12 @@ node scripts/dev-sandbox.mjs --residual     # 只读自检：与 --cleanup **同
 ```bash
 SBX=~/dsh-sbx-realsession
 # ① 先建沙箱（--check 只建目录不启动；它会 rmSync 重建，所以**补丁要打在这之后**）
-node scripts/dev-sandbox.mjs --home "$SBX" --rewrite 'port: 3983=port: 4112' --check
+node scripts/dev-sandbox.ts --home "$SBX" --rewrite 'port: 3983=port: 4112' --check
 # ② 沙箱 profile 里把条目 enabled，并种一条「属于没进店会话」的残留样本（照 live 那条的形状，
 #    正文用自编文本，不抄真实数据）：config 下加
 #      _push: '{"rev":35,"suggestion":{...,"turn":39,"baseSeq":1976,...},"suggestionSessionId":"session-not-in-sandbox"}'
 # ③ **用 --deploy 启动**：`--deploy` 不 rmSync、不重拷凭据 ⇒ ②的补丁不会被冲掉（不带它就会被重建抹掉）
-node scripts/dev-sandbox.mjs --home "$SBX" --rewrite 'port: 3983=port: 4112' --deploy .
+node scripts/dev-sandbox.ts --home "$SBX" --rewrite 'port: 3983=port: 4112' --deploy .
 # ④ 端口以**日志里那行 `dsh web:`** 为准：本轮 `--rewrite` 把 profile 里那条改成了 4112，
 #    但 app 自己仍在 33899 上服务 GUI（`ss -ltnp` 按 pid 核）。⇒ 别拿 rewrite 端口当实例端口。
 # ⑤ Playwright 打开 `dsh web:` 给的 URL+token（**绝不碰 3080**）：选工作区 → 输
@@ -219,7 +219,7 @@ git show 99a478c^1:lib/client.js > "$SBX/plugin/lib/client.js"   # 0 处 `_resid
 - **清理命令会杀掉执行它自己的 shell**：`pkill -f "cdp-yield"` 的模式串出现在同一条命令行里
   ⇒ pkill 匹配到执行这条命令的 bash ⇒ 后面的命令全没跑（本轮踩了**两次**）。
   ⇒ 教训的形式要说准：**不是「别把模式串和命令行共串」，而是「选一个不可能匹配到执行它的
-  shell 自身的模式」** —— 例如把其中一个字符写成字符类：`pkill -f "hot-yield-[_]ratio.mjs"`
+  shell 自身的模式」** —— 例如把其中一个字符写成字符类：`pkill -f "hot-yield-[_]ratio.ts"`
   （bash 自身的命令行里是字面 `[_]`，匹配不到自己）。按 pid 文件杀更稳。
 - **GUI 的受控输入框吃不下页内合成事件**：`el.textContent = …` / `dispatchEvent(new InputEvent)` /
   甚至 `Input.insertText` 都进不了 React/Lexical 状态（表现：值看起来进去了，提交按钮仍 disabled、
@@ -355,13 +355,13 @@ hot push coalesced   0     hot push yielded on input   0     ops consumed: compl
 
 ⇒ 本节当时得到的结论是「分母为 0、比例无从谈起」；**§12 的连发编排把它推翻了**：
 按上面更正过的条件造出 1+2 之后，让路在真实宿主里**第一次真的执行了**。两节合读以 §12 为准。
-离线侧 `scripts/hot-yield-smoke.mjs`（**断言 6** 钉住判据③前半句：让路写次数 ≤ 待写变化数；
+离线侧 `scripts/hot-yield-smoke.ts`（**断言 6** 钉住判据③前半句：让路写次数 ≤ 待写变化数；
 **断言 3** 钉后半句：无待写时不写）继续钉着性质，
 但**那不等于真实比例**，两件事在 tracker 上别合并。
 
 ## 12. #63 让路比例：脚本打通了真实宿主，但**量出来的分母是 0**（这是数据，不是失败）
 
-驱动：`scripts/hot-yield-ratio.mjs`（task-22）。零依赖：自己起沙箱、自己读 `logs/sbx.log` 取
+驱动：`scripts/hot-yield-ratio.ts`（task-22）。零依赖：自己起沙箱、自己读 `logs/sbx.log` 取
 URL+token、自己在同一进程里用 **CDP（Node 内置 WebSocket）** 操作 headless chromium。
 **不接进 `test:smoke`/`test:e2e`**（每条链要花真 LLM 调用）。
 
@@ -408,7 +408,7 @@ URL+token、自己在同一进程里用 **CDP（Node 内置 WebSocket）** 操�
 
 ## 13. 让路的第一次现场执行：**执行了 6 次，但归因还没成立**（本轮的诚实边界）
 
-连发编排（`--burst`，`scripts/hot-yield-ratio.mjs`）跑了两批，真实宿主里的计数：
+连发编排（`--burst`，`scripts/hot-yield-ratio.ts`）跑了两批，真实宿主里的计数：
 
 | 批次 | 轮数 | `complete` | `hot push yielded on input` | `hot push coalesced` |
 |---|---|---|---|---|

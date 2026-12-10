@@ -27,8 +27,8 @@
   ops-envelope / ops-write-queue / settings-result 走 client→host 反向通道，failure-note 是一次性失败提示，
   settings-card.tsx + styles.ts + useGhostT.ts 是那张卡片、它的样式与双语文案（键位表、已忽略列表、热度管理都在卡片里）
 
-测试 scripts/：冒烟与会话日志回放；cross-kernel/generations.mjs 是代次清单的唯一事实来源。
-                       链覆盖由 scripts/chain-coverage-smoke.mjs 自己盯着：每个 smoke/e2e/probe/replay
+测试 scripts/：冒烟与会话日志回放；cross-kernel/generations.ts 是代次清单的唯一事实来源。
+                       链覆盖由 scripts/chain-coverage-smoke.ts 自己盯着：每个 smoke/e2e/probe/replay
                        脚本要么在链上，要么在带理由的白名单里（key-hint-geom-e2e 与 stream-frames-dom-e2e
                        需要 --home，是手动取证驱动，不进自动链）
 ```
@@ -53,7 +53,7 @@ tee 进日志，所以本插件用语义标记 `[dsh-suggest-ghost][ops-trace]` 
 却共用同一个 `[dsh-suggest-ghost][ops-trace]` 前缀。级别按槽分——不在 `ROUTINE_TRACE_SLOTS`
 里的故障槽走 `console.warn`（Chrome 默认级别可见），常态槽走 `console.debug`（要勾 Verbose）。
 所以给用户看的任何指路文案都必须点名**浏览器控制台**；这条规矩由
-`scripts/abandon-visibility-smoke.mjs` 逐行断言（含"挪级 / 含糊文案"的注入自证）。
+`scripts/abandon-visibility-smoke.ts` 逐行断言（含"挪级 / 含糊文案"的注入自证）。
 
 Gitea 协作流程（评论命令的正确形式与回读、分支/PR 约定、`lib/` 与主仓纪律）见
 [gitea-workflow.md](./gitea-workflow.md)。
@@ -92,7 +92,7 @@ Gitea 协作流程（评论命令的正确形式与回读、分支/PR 约定、`
 本模块的全部作用就是「什么都不做」，没有这两行，「被冷却挡了」与「客户端根本没发」同形
 （#17 的教训）。级别取 debug：窗口内每次停顿都命中，默认门槛不该为它出声（#98 的降噪）。
 
-**判据**：`scripts/completion-backoff-smoke.mjs`（在链上）。正控在拦下之前——先证明同一草稿
+**判据**：`scripts/completion-backoff-smoke.ts`（在链上）。正控在拦下之前——先证明同一草稿
 真的反复发出过请求，再说它被拦住；另有 4 个产物变异体（从不拦 / 忽略显式 / 非网络类也计数 /
 成功不清零）断言观测必须翻转。**在未修复的基线产物上它会判红**，这是这条闸有没有牙的检验。
 
@@ -127,9 +127,9 @@ src/` 当时在续写链上 0 命中，唯一的 `document.activeElement` 读点
   工单里那句 `Alt+\` 去找一个"手动续写键"——它不存在，历史上也不存在。
 - **被拦必须留痕**：槽 `inline-fire-blocked`，带 `reason=`，进 `ROUTINE_TRACE_SLOTS` ⇒ `console.debug`
   （正常拦截是心跳级常态证据，不是故障；摘空它=重演 #39）。
-- **判据**：`scripts/inline-fire-gate-smoke.mjs`（§0 接线 + §0-b src↔lib 分支一一对应 → §1 纯判据
+- **判据**：`scripts/inline-fire-gate-smoke.ts`（§0 接线 + §0-b src↔lib 分支一一对应 → §1 纯判据
   真值表 → §2 跑 `lib/client.js` 真字节的 P1–P6，含**正控**「可见时确实发出过」→ §3 注入自证）
-  与 `scripts/render-storm-smoke.mjs` 第 7 节（armed 侧不变量）。
+  与 `scripts/render-storm-smoke.ts` 第 7 节（armed 侧不变量）。
   ⚠️ §2 的作用域里，**做决定的那一条链**（`decide` / `changedDimension` / `firedMatch` /
   `initialInlineArmState` / `settleInlineTimer` / `decideInlineArm` / `decideInlineSend` /
   `isComposerElement` / `defaultPageVisible` / `defaultComposerActive` / `inlineSceneNow`）
@@ -164,8 +164,8 @@ render 触发源，正是 #21 要治的东西）。这条口径连同它的取�
 开工前跑这两条，都是只读的：
 
 ```bash
-node scripts/artifact-freshness.mjs   # lib 是否比 src 旧（2s 容差）；部署链接指向哪个副本
-node scripts/gitignore-check.mjs      # 有没有「已跟踪却被 ignore 覆盖」的目录，fatal 退出码非 0
+node scripts/artifact-freshness.ts   # lib 是否比 src 旧（2s 容差）；部署链接指向哪个副本
+node scripts/gitignore-check.ts      # 有没有「已跟踪却被 ignore 覆盖」的目录，fatal 退出码非 0
 ```
 
 `gitignore-check` 挡的是一类静默失效：`lib/` 必须入库，所以一条盖住它的规则（`.gitignore` 里的
@@ -177,14 +177,14 @@ node scripts/gitignore-check.mjs      # 有没有「已跟踪却被 ignore 覆�
 改动落盘与验证的顺序（本仓多次因为跳过后半程返工）：
 
 1. 在你的 worktree 里改完，跑 `pnpm run test:smoke`（全绿再动下一步）；
-2. `node build.mjs` 重建 `lib/`，把 `src/` 与 `lib/` **一起提交**；
-3. `node scripts/artifact-freshness.mjs` 确认产物不陈旧、且指向的副本就是你要宿主加载的那份；
+2. `node build.ts` 重建 `lib/`，把 `src/` 与 `lib/` **一起提交**；
+3. `node scripts/artifact-freshness.ts` 确认产物不陈旧、且指向的副本就是你要宿主加载的那份；
 4. 再请求重启。未提交的改动不要拿去验证：并发会话或其他工具对工作区的写入是不可预期的，
    提交过的内容才追得回来。
 
 ## 宿主层改动怎么不重启就生效
 
-改 `src/index.ts` → `node build.mjs` 之后，**默认配置下要重启宿主才生效**，但这是
+改 `src/index.ts` → `node build.ts` 之后，**默认配置下要重启宿主才生效**，但这是
 profile 配置的结果，不是平台限制。DSH 自带插件热重载（`@deepseek-ai/dsh-hmr`），本 profile
 没开它的源码监听：合成配置里那个条目是 `config: { root: [] }`，而它的 README 写明
 `root` 为 `[]` 时「只保留 explicit configuration watches」，即只监听 profile 的配置文件。
@@ -220,7 +220,7 @@ profile 配置的结果，不是平台限制。DSH 自带插件热重载（`@dee
 就说明还在旧字节码上，此时无论验证结果如何都不作数（这正是 issue #20 那类白跑一轮）。
 客户端侧不需要宿主重启：browser 侧有独立的模块加载机制，刷新页面即可。
 
-不想手工做这些就用 `pnpm run sandbox`（`scripts/dev-sandbox.mjs`）：独立 `DSH_HOME`、独立插件产物副本、
+不想手工做这些就用 `pnpm run sandbox`（`scripts/dev-sandbox.ts`）：独立 `DSH_HOME`、独立插件产物副本、
 自动避开被占用的端口、剥掉会重放的遗留载荷，并把该 grep 的留痕串打印出来。脚本本体不含任何插件专有
 知识，本仓专有的值放在 `package.json` 的 `sandbox` 字段（`entry` / `rewrites` / `disable` / `greps`）。
 

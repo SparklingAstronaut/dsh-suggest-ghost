@@ -17,7 +17,7 @@
  * 这五条合起来让「**根本没生成** / **被抢先** / **挂住了**」三种情况在观测上完全同形，
  * 于是任何一次「幽灵不出」都查不动。本模块把出口判定收拢成一张表：**每条出口都必须
  * 带 kind + reason**，并且类型里没有「静默 return」这个取值——想新增一条静默出口必须
- * 先改这里的联合类型，而 `scripts/completion-pipeline-smoke.mjs` 的穷尽断言会立刻红。
+ * 先改这里的联合类型，而 `scripts/completion-pipeline-smoke.ts` 的穷尽断言会立刻红。
  *
  * ## 隐私约束
  * 出口报文只许出现**字符数**，绝不允许出现草稿正文：续写的输入是用户还没按下去的
@@ -201,7 +201,7 @@ export interface CompletionMessageContext {
  * 冒烟把一个含哨兵正文的上下文喂给调用侧，再断言产出串里不含该哨兵。
  *
  * `failed` 那一支**逐字保持既有措辞**（`completion failed for session … after …ms: …`），
- * 因为 `scripts/fault-signature-smoke.mjs` 与现场 grep 都以这条旧串为准。
+ * 因为 `scripts/fault-signature-smoke.ts` 与现场 grep 都以这条旧串为准。
  */
 export declare function completionFaultMessage(reason: CompletionExitReason, ctx: CompletionMessageContext): string;
 /** 一道已建立的墙钟上界：融合信号 + 幂等清理。 */
@@ -320,7 +320,7 @@ export declare function completionFailureSummary(info: CompletionSettleInfo): st
  *
  * 这是 `handleComplete` 的全部剩余逻辑，搬进纯模块的唯一理由：这些分支过去散在
  * async 闭包里，node 里一条都测不到，于是五条静默 `return` 和「没有上界」一起活了
- * 很久。搬进来之后它们是可断言的（见 `scripts/completion-pipeline-smoke.mjs`）。
+ * 很久。搬进来之后它们是可断言的（见 `scripts/completion-pipeline-smoke.ts`）。
  *
  * 收口的四种结果各走哪条出口，由 `decideCompletionSettle` 判定，本函数只做副作用：
  *  - `timeout`：清 `pending` 里属于本次 controller 的条目 + `abort()` 底层请求 + 留痕；

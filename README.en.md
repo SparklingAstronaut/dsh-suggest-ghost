@@ -202,7 +202,7 @@ The per-cell verification ledger (9 generations x 5 faces, including which faces
 
 ## For plugin developers
 
-- Edit `src/`, build `lib/`, commit both. The host loads the working copy the profile symlink resolves to, which is not necessarily the one you are editing: run `node scripts/artifact-freshness.mjs` before you start.
+- Edit `src/`, build `lib/`, commit both. The host loads the working copy the profile symlink resolves to, which is not necessarily the one you are editing: run `node scripts/artifact-freshness.ts` before you start.
 - To verify host-side changes without a restart, use `pnpm run sandbox` for an isolated instance.
 - Branch, PR and comment conventions are in [docs/gitea-workflow.md](docs/gitea-workflow.md) (Chinese).
 

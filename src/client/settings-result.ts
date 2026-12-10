@@ -4,7 +4,7 @@
  * 单独成模块的理由有二：
  *  1. #16 的实质（「日志 mutate OK、宿主侧 `_ops` 永远停在 boot 初值」）就发生在
  *     这一层判定上——它必须是可测的，否则只能等宿主重启后现场看日志；
- *     `scripts/ops-write-verify-smoke.mjs` 用假兑现值直接驱动它。
+ *     `scripts/ops-write-verify-smoke.ts` 用假兑现值直接驱动它。
  *  2. 与 `accept-guard.ts` / `inline-arm-policy.ts` 同一HOUSE 约定：client 里
  *     凡是「决策」而不是「接线」的部分都抽成纯模块，node 能直接 import 源文件
  *     （本模块没有 `.js` 说明符依赖，裸 node 可解析）。
@@ -102,7 +102,7 @@ const OPS_WRITE_CONFLICT_BACKOFF_BASE_MS = 100;
  *
  * 量纲依据：对手（宿主应答/清空写、别的页签）单次写在途 0.2~1.6s——第一档 100ms 给
  * 「擦肩而过」的快碰撞让路，后几档跨过整个慢写窗口。纯函数、无定时器（真等待在调用点），
- * 所以 `scripts/ops-write-queue-smoke.mjs` 可以直接断言序列。非法输入（负数 / NaN /
+ * 所以 `scripts/ops-write-queue-smoke.ts` 可以直接断言序列。非法输入（负数 / NaN /
  * Infinity）退回第一档，不返回 `NaN`——否则 `setTimeout(NaN)` 会退化成 0ms 忙重试。
  */
 export function opsConflictBackoffMs(attempt: number): number {
