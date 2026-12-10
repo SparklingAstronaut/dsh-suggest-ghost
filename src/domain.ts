@@ -96,7 +96,7 @@ export interface SuggestGhostHotEntry {
  * `basisRev` 是客户端此刻看到的 `_push.rev`，只用于归因（判据不读它——宿主重启后两侧
  * 计数器不可比），`shownHash` 才是对齐用的锚点。
  */
-// ⚠️ 联合体里**不许插注释行**：`scripts/ops-schema-coverage-smoke.mjs` 逐行吃 `|` 开头
+// ⚠️ 联合体里**不许插注释行**：`scripts/ops-schema-coverage-smoke.ts` 逐行吃 `|` 开头
 // 的成员、遇到第一个非 `|` 行即判联合体结束（本仓「两份真相互不约束」的老形状靠它钉住，
 // #17）。实测踩过：在 `complete` 与 `regen` 之间插三行注释，schema 侧认得 `regen`、
 // 而解析器把成员集合截断在 `complete`，断言报「schema 放行 [...] ≠ HotnessOp 声明 [...]」。

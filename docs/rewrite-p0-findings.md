@@ -12,7 +12,7 @@
 引文一律保持宿主打出来的原样（含其中的破折号），不改写证据本身。
 - **NOT-COVERED**：没跑到，写明缺的前置，不许当已确认用。
 
-实验环境：隔离沙箱实例 `~/dsh-sbx-126`（`node scripts/dev-sandbox.mjs --home ~/dsh-sbx-126 --rewrite 'port: 3983=port: 4261' --check` 后再 `--deploy`），
+实验环境：隔离沙箱实例 `~/dsh-sbx-126`（`node scripts/dev-sandbox.ts --home ~/dsh-sbx-126 --rewrite 'port: 3983=port: 4261' --check` 后再 `--deploy`），
 内核 `0.2.1-rc.5`（`~/.npm/_npx/1e7f6d9597241db0/node_modules/@deepseek-ai/dsh/package.json` 的 version），
 驱动方式：自带 headless Chromium + CDP（`Input.dispatchKeyEvent` / `Input.dispatchMouseEvent`），
 不用共享浏览器（见文末「方法记录」第 1 条）。沙箱里的实例加载的是**沙箱私有产物副本**，主仓与 live 宿主未受影响。
@@ -336,7 +336,7 @@ active 态 input.overlay={"found":true,…,"size":"156x15","chain":["h0 DIV(data
 {"key":"Shift+Tab","ghost":"display=none shown=0","draftAfter":"改一下这段代码","activeBefore":"DIV[ce]","activeAfter":"BUTTON","ateBy":[]}
 ```
 
-复跑入口：`node scripts/dev-sandbox.mjs --home ~/dsh-sbx-126 --rewrite 'port: 3983=port: 4261' --check` → `--deploy .`，
+复跑入口：`node scripts/dev-sandbox.ts --home ~/dsh-sbx-126 --rewrite 'port: 3983=port: 4261' --check` → `--deploy .`，
 用自带 headless Chromium + CDP 打开日志里的 URL（`grep -o 'dsh web: http[^ ]*' ~/dsh-sbx-126/logs/sbx.log | tail -1`），
 先注入 `addEventListener` 包裹器（`Page.addScriptToEvaluateOnNewDocument`），再逐键 `Input.dispatchKeyEvent`。
 探针脚本本轮在 `/tmp`（未入库，本文是判据与输出，脚本本身要复现得按上面的方法重写）。
@@ -371,7 +371,7 @@ Tab         spec= Alt+Tab      回读 code= Tab
 2. **`Alt+Backspace` 与 `Escape` 写不出来**：录制端 `keyEventToSpec` 对这两个 code 返回 `undefined`，
    匹配端 `keyCodeOf('Alt+Backspace')` 同样 `undefined`。
    ⇒ 它们「页面上空闲」（上一表已测）但**当前语法不可表达**；要选它们必须先扩 `KEY_CODES`，
-   并且工单里那条「把『写进 schema 默认值的 spec 一定被 `keyCodeOf` 认得』扩进 `scripts/keyspec-smoke.mjs`」要一起落。
+   并且工单里那条「把『写进 schema 默认值的 spec 一定被 `keyCodeOf` 认得』扩进 `scripts/keyspec-smoke.ts`」要一起落。
 3. **拼写有讲究**：`Alt+.` 与 `Alt+ArrowUp` 都是 `undefined`，正确写法是 `Alt+period` / `Alt+up`
    （`keyCodeOf` 查的是小写键名表）。⇒ 设置卡片把 spec 原文回显出来这件事在本条上是有用处的，别省。
 
@@ -390,7 +390,7 @@ Tab         spec= Alt+Tab      回读 code= Tab
 
 其余行号核对：工单引的 `#L2410-L2412`、`#L2633`、`#L2654`、`#L474-L484`、`#L2421-L2424`、`#L2481-L2483`、
 `#L508-L519`、`src/client/keyspec.ts#L13-L45`（`/^[a-z]$/ → Key{大写}` ⇒ `Alt+R` 这类 spec 会被 `keyCodeOf` 认得，
-不踩「静默失效」那条）、`src/index.ts#L968-L976`、`scripts/hot-yield-ratio.mjs#L575`（`pressEnter`）
+不踩「静默失效」那条）、`src/index.ts#L968-L976`、`scripts/hot-yield-ratio.ts#L575`（`pressEnter`）
 ，在本文实验时的 HEAD（`9724539`，0.8.1）上**逐条对过，行号与内容都还成立**。
 唯一要补的是 `src/client/index.ts#L2667-L2669` 那句「`settings.plugin.item` 在 0.1.7-rc.2 与 0.2.0-rc.2 里都不存在」：
 按代次枚举，它**在 0.1.2-rc.1 与 0.1.5-rc.3 里是存在的**（`keyed` / `scope: root`，owner `SettingsPluginItemOwnerProps`，
@@ -406,7 +406,7 @@ Tab         spec= Alt+Tab      回读 code= Tab
    页内另有 `compositionstart`/`compositionend` 两条 window 捕获监听（`#L2634-L2635`）与 `composing` 标志位参与渲染。
    缺的前置：一条能造出真组合态的输入路径。本仓 `scripts/` 里没有现成的
    （`grep -rln "IMECommitText\|isComposing" scripts/*.mjs` 零命中；这条 grep 只证明这两个串不在脚本里，不证明没有别的手段），
-   既有的输入手段是 `document.execCommand('insertText')`（`scripts/hot-yield-ratio.mjs#L197`）与 CDP `Input.dispatchKeyEvent`，
+   既有的输入手段是 `document.execCommand('insertText')`（`scripts/hot-yield-ratio.ts#L197`）与 CDP `Input.dispatchKeyEvent`，
    都不产生组合态。
 3. **有模态在场时的候选键归属**（`Alt+R` 会不会被某个模态抢走）。本文矩阵都是在无模态的 composer 上测的。
 4. `Ctrl+` / `Meta+` 系没有逐个测（只测了 `Control+Alt+R` 一例，空闲）。
@@ -441,7 +441,7 @@ Tab         spec= Alt+Tab      回读 code= Tab
    静默 `undefined` 会被读成「读不到东西」。
 6. **取退出码不在管道后面读 `$?`**（§8 第 3 条）：本轮清理与检查一律 `cmd > file; echo $?`。
 
-收尾：`node scripts/dev-sandbox.mjs --home ~/dsh-sbx-126 --deploy .`（用仓内 lib 还原探针构建）→ `--cleanup` → `--residual`。
+收尾：`node scripts/dev-sandbox.ts --home ~/dsh-sbx-126 --deploy .`（用仓内 lib 还原探针构建）→ `--cleanup` → `--residual`。
 
 ---
 

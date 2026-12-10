@@ -86,7 +86,7 @@ import {
 import { hintSegments, keyFactsOf, ownerOfKey, specMatches, type BindingTable } from './keyspec.js';
 /**
  * 远程 `mutate` 兑现值的分类与写后判定（纯函数模块）。#16 的实质就落在「兑现 ≠ 落盘」
- * 这一层判定上，所以它必须能离线驱动测试（`scripts/ops-write-verify-smoke.mjs`），
+ * 这一层判定上，所以它必须能离线驱动测试（`scripts/ops-write-verify-smoke.ts`），
  * 而不是等宿主重启后现场看日志。内核/远程层的取证清单写在 `settings-result.ts` 头注释。
  */
 import {
@@ -699,7 +699,7 @@ const overlayShapeOf = (content: GhostContent): OverlayShape => ({
  * 结论：**只用 `offsetTop + padding`**（`offsetTop` 相对 offsetParent，与滚动
  * 无关）。幽灵已随内容滚动，再减一次是**双重补偿**，会产生 `-scrollTop` 的漂移
  * ——草稿越长越明显，正是「滚动后幽灵压在别的文字上」的成因。
- * 回归测试见 `scripts/ghost-geom-smoke.mjs`。
+ * 回归测试见 `scripts/ghost-geom-smoke.ts`。
  *
  * ## 重叠防护
  *
@@ -1919,7 +1919,7 @@ function applyBody(ctx: Context): void {
    *
    * 别把这三条挪进常态集合：它们是"用户按了键却什么都没发生"唯一的取证面。
    * 提到 warn 也不等于刷屏——理由闸（同理由连打只打第一行）+ 冷却闸（换理由
-   * 每槽 5s 一行）都在 `traceOnce` 里，这两件事由 `scripts/abandon-visibility-smoke.mjs`
+   * 每槽 5s 一行）都在 `traceOnce` 里，这两件事由 `scripts/abandon-visibility-smoke.ts`
    * 直接执行产物字节断言（含"挪进常态集合 ⇒ 闸红"的注入自证）。
    */
   /**
@@ -2047,14 +2047,14 @@ function applyBody(ctx: Context): void {
     inlineMinChars: 4,
     wordAccept: true,
     // 键位三兄弟的初值：与 `src/index.ts` 的 `.default()`、`generate.ts` 的两处
-    // `readVolatile` 逐字同值（集合比对钉在 `scripts/keybinding-registration-smoke.mjs`）。
+    // `readVolatile` 逐字同值（集合比对钉在 `scripts/keybinding-registration-smoke.ts`）。
     // 这一处最特殊：它是**旧宿主**（没有这三个配置键 / describe 读不到）时的兜底，
     // 写错就等于在旧内核上凭空改变键位。
     wordAcceptKey: 'Right',
     localAcceptKey: 'Tab',
     dismissKey: 'Escape',
     // 忽略键（本单）。与上面三键同款：初值与 `accept-key.ts` 的 `DEFAULT_FORGET_KEY`
-    // 逐字同值（集合比对钉在 `scripts/keybinding-registration-smoke.mjs` 的 ⑥）。
+    // 逐字同值（集合比对钉在 `scripts/keybinding-registration-smoke.ts` 的 ⑥）。
     forgetKey: 'Alt+X',
     // #157：幽灵显示时浮一行键位提示（默认开）。
     showKeyHint: false,
@@ -2383,7 +2383,7 @@ function applyBody(ctx: Context): void {
     // 判据与上面两支同源（`decideLlmForm` 内部就是 `hasUserDraft`），且**不看**
     // `historyEnabled`——可达性跟着别的功能的开关走正是缺陷本体。守卫加在本支头上，
     // 不做成「非空草稿一律不出 llm」的上层分叉：那会改变续支/历史支的相对顺序
-    // （#38「同一次生成内形态不得翻转」）。冒烟：`scripts/llm-form-guard-smoke.mjs`。
+    // （#38「同一次生成内形态不得翻转」）。冒烟：`scripts/llm-form-guard-smoke.ts`。
     const llmForm = decideLlmForm({ draft, historyEnabled: settings.historyEnabled });
     if (!llmForm.allow) {
       // 常态留痕（debug 级，见 ROUTINE_TRACE_SLOTS）：这一支在用户打字的整段时间里
@@ -2641,7 +2641,7 @@ function applyBody(ctx: Context): void {
     // ⚠️ 但「放在早退之后」本身**不够**（Gitea #212）：早退自己也得清。上面四条
     // `return` 现在各带一次 `setKeyHint(null)`；而 `shown.key === key` 那条**不许清**——
     // 那一帧幽灵还挂在屏上，清了就是"帧首清空"那个老 bug 的另一种形态。
-    // 判据：`scripts/key-hint-smoke.mjs` 的「每条没有幽灵的早退都必须清」一组。不渲染）。
+    // 判据：`scripts/key-hint-smoke.ts` 的「每条没有幽灵的早退都必须清」一组。不渲染）。
     setKeyHint(null);
     // 再挂一次（幂等）：本帧前半段可能已挂好，这里保证"显示"路径自身不依赖调用
     // 顺序——它是不自愈问题的最终兜底。attach() 内部短路已带 isConnected。
@@ -2740,7 +2740,7 @@ function applyBody(ctx: Context): void {
 
     /**
      * 写后确认（#16 的闭环）。判定本身是纯函数（`settings-result.ts` 的
-     * `settleWriteVerdict`，可被 `scripts/ops-write-verify-smoke.mjs` 离线驱动），
+     * `settleWriteVerdict`，可被 `scripts/ops-write-verify-smoke.ts` 离线驱动），
      * 这里只按结论接线：重试 / 留痕 / 兜底读回。
      *
      * 热路径成本：常规形态**零额外往返**——凭证就是 `mutate` 成功时带回的写后视图；
@@ -2872,7 +2872,7 @@ function applyBody(ctx: Context): void {
    *  - `requestRegen` —— 显式触发走**同一条闸**但带 `explicit: true`，恒放行（VS Code 的
    *    `triggerKind === Automatic` 才去抖、Zed 明文「显式请求绕过 debounce」）。这一趟不是装饰：
    *    它让「豁免」成为被执行过的判据，哪天有人把闸收紧到不看 `explicit`，
-   *    `scripts/inline-fire-gate-smoke.mjs` 的 P6/变异 D 当场红。
+   *    `scripts/inline-fire-gate-smoke.ts` 的 P6/变异 D 当场红。
    *
    * 留痕：被拦时**必须**打一行，别静默 return（#39 的教训：判据在跑而留痕被摘空，
    * 与「根本没这条判据」在观测上完全同形）。通道走 `console.debug`——正常拦截是心跳级
@@ -2970,7 +2970,7 @@ function applyBody(ctx: Context): void {
     // #214 R2：显式触发（换一条，默认 `Alt+G`）走**同一条**现场闸，但带豁免位 ⇒ 恒放行。
     // 这趟不是装饰：它让「显式豁免」成为产物字节里被执行过的判据。哪天有人把闸收紧到
     // 不看 `explicit`（或把这段挪到 `writeOps` 后面去追平自动支），屏幕上立刻少一次用户
-    // 明要的请求，而 `scripts/inline-fire-gate-smoke.mjs` 的 P6 / 变异 D 当场红。
+    // 明要的请求，而 `scripts/inline-fire-gate-smoke.ts` 的 P6 / 变异 D 当场红。
     if (!inlineFireAllowed(true,
       `trigger=explicit shownChars=${content.text.length} draftChars=${base.draft.length}`)) return;
     regenRev += 1;
@@ -3082,7 +3082,7 @@ function applyBody(ctx: Context): void {
       // 太多把停顿计时器永远推倒重来」。用户切回标签页后，下一次 render（打字、宿主推事件、
       // 会话列表变化）会重新起表 —— 所以这里必须 `settleInlineTimer(armState, null)` 而不是
       // 记去重键：记了就成了「切出去一次，这份草稿再也问不出续写」。
-      // 判据 `scripts/inline-fire-gate-smoke.mjs` 的 P5（切回来仍可发出）与 render-storm 第 7 节。
+      // 判据 `scripts/inline-fire-gate-smoke.ts` 的 P5（切回来仍可发出）与 render-storm 第 7 节。
       // 到期时再校验一次：草稿可能在 armed 之后被别的路径改掉（改掉会另起一张表，
       // 这张表随之被清掉，所以走到这里通常仍是同一份草稿）。
       const draftNow = bound?.input.state.getSnapshot().draft ?? '';
@@ -3337,7 +3337,7 @@ function applyBody(ctx: Context): void {
           // ── #38：帧号与终态判据（载荷解析处，越靠前越好：陈旧帧根本不该进入状态）──
           //
           // 判据本体在 `accept-guard.ts` 的 {@link resolvePayloadFrames}（纯函数，可被
-          // `scripts/frame-monotonic-smoke.mjs` / `scripts/legacy-payload-smoke.mjs` 离线
+          // `scripts/frame-monotonic-smoke.ts` / `scripts/legacy-payload-smoke.ts` 离线
           // 驱动）。这里只接线，三条结论：
           //  - `accept === false` → 陈旧帧，整条载荷作废（不改 settings、不刷缓存、不 render）；
           //  - `suggestionFrame` → 交给采纳链（Tab / `→` 只认终帧）；
@@ -3391,7 +3391,7 @@ function applyBody(ctx: Context): void {
             dismissKey: typeof v.dismissKey === 'string' ? v.dismissKey : 'Escape',
             // 与 dismissKey 同一条判据：空串合法（= 不接管），只判类型。
             // 兜底写成字面量（与 `DEFAULT_FORGET_KEY` 同值，由
-            // `scripts/keybinding-registration-smoke.mjs` 的 ⑥ 逐字比对钉住）：
+            // `scripts/keybinding-registration-smoke.ts` 的 ⑥ 逐字比对钉住）：
             // 那一道闸读的就是客户端里的字面量，写成常量会让它「找不到兜底」。
             forgetKey: typeof v.forgetKey === 'string' ? v.forgetKey : 'Alt+X',
             showFailureNote: typeof v.showFailureNote === 'boolean' ? v.showFailureNote : false,
@@ -3609,7 +3609,7 @@ function applyBody(ctx: Context): void {
    *    ——那是它们不守 `defaultPrevented` 契约，不该由本插件的捕获来对冲（#166 方案 A）。
    *  - 反向风险：宿主 composer 自己在**冒泡**里 `stopPropagation()` ⇒ 本处理器拿不到事件
    *    ⇒ 采纳彻底失效。这一条是迁移前必须实测定量的东西，证据见
-   *    `scripts/tab-ownership-smoke.mjs` 与 PR 描述。
+   *    `scripts/tab-ownership-smoke.ts` 与 PR 描述。
    *
    * composition 事件仍走捕获（`:3180` 那条成文理由只对 composition 成立），见注册处。
    */
@@ -3974,7 +3974,7 @@ function applyBody(ctx: Context): void {
     // 冒泡按「由内向外」传递，诉求是「按内层 owner → 外层插件」的顺序，冒泡正是那个顺序；
     // 注册在 window 而不是编辑器节点上，是因为编辑器节点会被宿主重建（引用会漂）；
     // window 直接子级的 `stopPropagation` 会**先于**本处理器挡住它。这就是本改动
-    // 唯一的高风险面，已由 `scripts/tab-ownership-smoke.mjs` 的 C/D 段逐条实测。
+    // 唯一的高风险面，已由 `scripts/tab-ownership-smoke.ts` 的 C/D 段逐条实测。
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('compositionstart', onCompositionStart, true);
     window.addEventListener('compositionend', onCompositionEnd, true);

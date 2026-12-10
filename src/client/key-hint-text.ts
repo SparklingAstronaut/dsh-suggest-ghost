@@ -1,7 +1,7 @@
 /**
  * 键位提示的**文案拼装**（纯函数，零依赖）。
  *
- * 单独成文件是为了让 `scripts/key-hint-smoke.mjs` 能用
+ * 单独成文件是为了让 `scripts/key-hint-smoke.ts` 能用
  * `--experimental-strip-types` 直接读它做判定 —— `.tsx` 不能被 strip-types 加载，
  * 而这里确实没有任何 JSX（与 `keyspec.ts` 同款拆法）。
  *

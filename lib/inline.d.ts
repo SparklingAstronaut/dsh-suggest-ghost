@@ -26,7 +26,7 @@
  *  2. 上下文**只用于对齐术语与语气**，不是要你回应的对话；
  *  3. **绝不回答**草稿里的问题/请求（含不写 `你`、不解释、不建议），只补下半句。
  *
- * ## 条款编号约定（`scripts/inline-prompt-smoke.mjs` 依赖它）
+ * ## 条款编号约定（`scripts/inline-prompt-smoke.ts` 依赖它）
  *
  * `C1`–`C8` 是**稳定条款锚点**：冒烟用 `/^C(\d+)\. /m` 抽取条款清单，把
  * 「五条既有约束一条都没被删」变成可断言的集合比较，并把每条映射到关键短语。
@@ -52,7 +52,7 @@ export declare function sanitizeCompletion(raw: string, draft: string, maxChars:
  *
  * 签名为前端展示提供“每帧都是终态前缀”的保证：对同一份 raw 的所有前缀 k，
  *   prefixSafeClean(raw.slice(0,k), draft, maxChars) ⊑ sanitizeCompletion(raw, draft, maxChars)
- * （终态存在时）。这条性质由 `scripts/sanitize-monotonic-smoke.mjs` 钉住。
+ * （终态存在时）。这条性质由 `scripts/sanitize-monotonic-smoke.ts` 钉住。
  *
  * 区别於 `sanitizeCompletion()`：
  *   - 使用 `prefixSafeClean()` 而不是 `cleanSuggestion()` → 剥围栏头行但不剥尾行、

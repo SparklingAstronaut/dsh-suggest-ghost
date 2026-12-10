@@ -13,7 +13,7 @@
 | `0.2.0-rc.2` | ✅ 仅 peer | ✅ | ✅ | ✅ FINDINGS §8 | 🟡 同上 |
 | `0.2.1-rc.2` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ✅ FINDINGS §8 / §12 | 🟡 同上 |
 | `0.2.2-alpha.2` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ⏳ 未判定（FINDINGS §20.6，别当绿） | 🟡 同上 |
-| `0.2.2-rc.1` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ⏳ 未补跑（登记时只跑四面，见 `generations.mjs` 该条 notes） | 🟡 同上 |
+| `0.2.2-rc.1` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ⏳ 未补跑（登记时只跑四面，见 `generations.ts` 该条 notes） | 🟡 同上 |
 | `0.2.2-rc.5` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ✅ FINDINGS §22.8（`docs/cross-kernel-shots/0.2.2-rc.5-ui-ghost.png`，真宿主 + 真 Chromium 那一帧） | 🟡 同上，写面另有真实例读数（见下） |
 
 ## 设置面那一列的 🟡 是量具边界，不是插件缺陷
@@ -62,8 +62,8 @@ $ npm run verify:overlay-slot
 ## 复跑
 
 ```bash
-npm run verify:kernels        # 九代回归；代次清单只有一处事实来源：scripts/cross-kernel/generations.mjs
-node scripts/cross-kernel/type-surface.mjs   # 类型面
+npm run verify:kernels        # 九代回归；代次清单只有一处事实来源：scripts/cross-kernel/generations.ts
+node scripts/cross-kernel/type-surface.ts   # 类型面
 ```
 
-新增一根内核时的动作顺序：登记进 `generations.mjs` → 复跑 → 只有安装面需要补 peer 枚举项（准入面不需要，理由见两套口径那节）。`0.2.2-rc.1` 与 `0.2.2-rc.5` 都没有补枚举项，只登记 + 重跑就全绿。
+新增一根内核时的动作顺序：登记进 `generations.ts` → 复跑 → 只有安装面需要补 peer 枚举项（准入面不需要，理由见两套口径那节）。`0.2.2-rc.1` 与 `0.2.2-rc.5` 都没有补枚举项，只登记 + 重跑就全绿。

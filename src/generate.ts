@@ -61,7 +61,7 @@ export const SUGGEST_TIMEOUT_CODE = 'SUGGEST_GHOST_TIMEOUT';
  * 所以这里改的是"把天花板变成看得见的默认值"，不是"取消保护"。默认 2000 ⇒ 与今天逐字节相同。
  *
  * 单点定义：schema 的 `.default()` 与两处 `readVolatile` 兜底都引这一个常量，
- * 不抄四份数字（抄来的默认值会分叉，判据见 `scripts/completion-context-smoke.mjs` 第 1 组）。
+ * 不抄四份数字（抄来的默认值会分叉，判据见 `scripts/completion-context-smoke.ts` 第 1 组）。
  */
 export const DEFAULT_COMPLETION_CONTEXT_CHARS = 2000;
 
@@ -311,7 +311,7 @@ export function flattenConfig(config: ResolvedPluginConfig): FlatConfig {
     streamingDelivery: readVolatile(config.streamingDelivery, false),
     // 生成中指示（2026-11-09 起**两项都默认关**并按实验性发布，理由见 index.ts 的
     // 字段注释）。与 schema 的 `.default()` 逐字同值，
-    // scripts/pending-indicator-smoke.mjs 逐处核对。
+    // scripts/pending-indicator-smoke.ts 逐处核对。
     caretGlowEnabled: readVolatile(config.caretGlowEnabled, false),
     boxGlowEnabled: readVolatile(config.boxGlowEnabled, false),
     showKeyHint: readVolatile(config.showKeyHint, false),
@@ -319,7 +319,7 @@ export function flattenConfig(config: ResolvedPluginConfig): FlatConfig {
     acceptKey: readVolatile(config.acceptKey, 'Tab'),
     // 键位三兄弟。默认值与 `index.ts` 的 `.default()` **逐字同值**，也与
     // `src/client/accept-key.ts` 的 `DEFAULT_*` 常量同值（三处一致性由
-    // `scripts/keybinding-registration-smoke.mjs` 集合比对钉住，不靠人对眼）。
+    // `scripts/keybinding-registration-smoke.ts` 集合比对钉住，不靠人对眼）。
     localAcceptKey: readVolatile(config.localAcceptKey, 'Tab'),
     wordAcceptKey: readVolatile(config.wordAcceptKey, 'Right'),
     dismissKey: readVolatile(config.dismissKey, 'Escape'),
@@ -334,7 +334,7 @@ export function flattenConfig(config: ResolvedPluginConfig): FlatConfig {
     uiLocaleWeight: readVolatile(config.uiLocaleWeight, 100),
     // #127 重出。默认值与 `index.ts` 的 schema `.default()` 逐字同值：
     // `true`（这是补齐一个缺失的交互，不是新增一项成本）、`'Alt+G'`（键面选型见
-    // `scripts/keyspec-smoke.mjs` 的默认值断言与 #127 的排除表）。
+    // `scripts/keyspec-smoke.ts` 的默认值断言与 #127 的排除表）。
     regenEnabled: readVolatile(config.regenEnabled, true),
     regenKey: readVolatile(config.regenKey, 'Alt+G'),
     inlineEnabled: readVolatile(config.inlineEnabled, true),
@@ -347,7 +347,7 @@ export function flattenConfig(config: ResolvedPluginConfig): FlatConfig {
     contextSummaryChars: readVolatile(config.contextSummaryChars, 1500),
     // 档位默认**空串 = 不传**（#35 的实测结论：档位按 provider/model 声明，
     // 带一个模型没有的档位会让整次调用在发请求前就失败）。与 index.ts 的 schema
-    // `.default('')` 同值，五处登记点由 scripts/reasoning-effort-smoke.mjs 逐处核对。
+    // `.default('')` 同值，五处登记点由 scripts/reasoning-effort-smoke.ts 逐处核对。
     // 空串在这里是**合法值**而不是缺失——它表达的就是「继承路由自己的默认档位」。
     suggestionReasoningEffort: readVolatile(config.suggestionReasoningEffort, ''),
     completionReasoningEffort: readVolatile(config.completionReasoningEffort, ''),
@@ -467,7 +467,7 @@ export function resolveConfig(config: Config): Config {
   // `dismissKey` **反过来**：空串是合法值（= 不接管关闭动作），所以只校验类型。
   // ⚠️ 这里**不**校验 spec 能否被 `keyCodeOf` 认得：那张主键表在 `src/client/keyspec.ts`，
   // 而 `tsconfig.json` 把 `src/client` 排除在 host 编译之外，跨不过去。
-  // 「默认值必须被认得」这条钉在客户端侧的 `scripts/keyspec-smoke.mjs`。
+  // 「默认值必须被认得」这条钉在客户端侧的 `scripts/keyspec-smoke.ts`。
   for (const key of ['localAcceptKey', 'wordAcceptKey'] as const) {
     const v = (value as Record<string, unknown>)[key];
     if (v !== undefined && (typeof v !== 'string' || v.trim().length === 0)) {
@@ -681,7 +681,7 @@ export function createStreamMetrics(effortRequested: string): StreamMetrics {
 
 /**
  * 把一个流式增量块记进画像。**纯函数**（除入参外不碰任何东西），这样
- * `scripts/stream-metrics-smoke.mjs` 能离线逐块喂假数据断言计数，
+ * `scripts/stream-metrics-smoke.ts` 能离线逐块喂假数据断言计数，
  * 不需要真 LLM——历史上这几条判据散在 async 闭包里，离线一条都测不到。
  * @param metrics - 目标画像（就地累加）。
  * @param chunk - dsh-llm 的原始流块。
@@ -897,7 +897,7 @@ export function buildTranscript(
  *
  * 空串一律算"未配置"：schema 用 `.default('')` 表达可选（volatile 表单不接受必填项）。
  *
- * 导出给单测（`scripts/model-route-smoke.mjs`）：四条判据都是纯函数断言，
+ * 导出给单测（`scripts/model-route-smoke.ts`）：四条判据都是纯函数断言，
  * 不该为了测它而起了真宿主。
  */
 export function routeOf(
@@ -1108,7 +1108,7 @@ export function isMaxTokensStop(error: unknown): boolean {
  * `log2(ceiling / current)` 的整数上界 —— 从默认 512 起**恰好 3 步**
  * （512 → 1024 → 2048 → 4096）。这条上界由结构给出，不是靠次数算术碰巧对上。
  *
- * 纯函数（可离线驱动，见 `scripts/max-tokens-smoke.mjs`）。
+ * 纯函数（可离线驱动，见 `scripts/max-tokens-smoke.ts`）。
  */
 export function escalateMaxTokens(current: number): number | undefined {
   if (!Number.isFinite(current) || current <= 0) return undefined;
@@ -1224,7 +1224,7 @@ export async function generateSuggestion(
    * 它还引用 `scripts/regen-smoke.mjs`，**该脚本不存在**（现存的是 `regen-policy` /
    * `regen-pending` / `regen-key` 三条）。这条静默缺陷当时没有任何断言挡着。
    *
-   * 现在钉住它的是 `scripts/prompt-override-smoke.mjs` 第 10 组：它断言**今天仍然不拼接**，
+   * 现在钉住它的是 `scripts/prompt-override-smoke.ts` 第 10 组：它断言**今天仍然不拼接**，
    * 并把"接上拼接时这条必红"写进判据 —— 红的时候要求连同 Gitea #182 与设计文档 §6
    * 一起更新，而不是删断言。`systemPrompt()` 本体一字不改这条纪律继续有效
    * （README 的 42 次实测口径建立在它之上）。

@@ -45,7 +45,7 @@ composer 引用没变 ⇒ `parent.appendChild(this.el)` 永不执行。
 
 ### C｜测试盲区
 
-`scripts/regen-pending-smoke.mjs:81-83` 只做**源码正则匹配**，从不运行 DOM。
+`scripts/regen-pending-smoke.ts:81-83` 只做**源码正则匹配**，从不运行 DOM。
 这个维度**从未被覆盖**——正是 `CONTRIBUTING.md` 警告的「形状断言不配行为对照」。
 
 ## 被证伪的（原草稿写错，别再查）

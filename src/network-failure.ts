@@ -14,14 +14,14 @@
  * 名字与客户端那份**逐字相同**（`NETWORK_FAILURE_RE`），正则字面量也逐字相同——
  * 这样合并后做单一真源收口时，`src/client/failure-reason.ts` 只需把常量声明换成
  * `import { NETWORK_FAILURE_RE } from '../network-failure.ts';`，本模块一个字都不用改。
- * 代价立刻上闸：`scripts/completion-backoff-smoke.mjs` 第 ③ 组同时判
+ * 代价立刻上闸：`scripts/completion-backoff-smoke.ts` 第 ③ 组同时判
  *  - **逐字一致**（比 `.source` 与 `.flags`，不靠注释、不靠人记），
  * - **行为一致**（真实报文逐串喂两份正则，断言分类相同）——
  *   只比字符串会放过「写法不同但行为相同」的误红，只比行为会放过「大小写 flag 漏了」
  *   这种字面看得见、报文里恰好没那个形状的漂移。两个方向都要红。
  *
  * 收口时要动的两个文件：`src/client/failure-reason.ts`（换成 import 本模块）与
- * `scripts/completion-backoff-smoke.mjs`（两份一致性断言改成一份 + 断言客户端确实在 import）。
+ * `scripts/completion-backoff-smoke.ts`（两份一致性断言改成一份 + 断言客户端确实在 import）。
  *
  * ## 判据不认某一句报文
  *

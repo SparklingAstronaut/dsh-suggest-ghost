@@ -61,7 +61,7 @@
 卡片在**保存之前**按同一常量判超长并禁用保存按钮：内核的 zod 校验在写失败时只把 Promise
 折成 `ok:false`，而卡片的 `save()` 不读这个结论（界面上表现为「点了保存、值没变」），
 所以超长必须在客户端先挡住。上限常量只在 `src/prompt-override.ts` 定义一次，
-卡片 import 它 —— 两份真相正是本仓反复防的东西（`ops-schema-coverage-smoke.mjs` 同款理由）。
+卡片 import 它 —— 两份真相正是本仓反复防的东西（`ops-schema-coverage-smoke.ts` 同款理由）。
 
 ### 3.4 三条路径各自读自己的键
 
@@ -84,8 +84,8 @@ resolver 与留痕共用）。用途是回答「我改了提示词，这一轮�
 | 3 | `src/generate.ts` `flattenConfig` **与** `resolveConfig` 两处 `readVolatile` | `flattenConfig` 靠 `...config` 打底，漏一处的 boot 层会把 `{get()}` 引用对象当裸值带出去 |
 | 4 | `src/live-settings.ts` `SETTING_SPECS` | #19 那一类：改了不生效（实时值被当非设置键丢弃） |
 | 5 | `src/client/settings-card.tsx` `GHOST_FIELDS` | 界面没这一行，用户无从修改 |
-| 6 | `README.md` + `README.en.md` | 文档与实现分叉（`reasoning-effort-smoke.mjs` 同款判据） |
-| 7 | `scripts/prompt-override-smoke.mjs` | 上面六处此后各自漂移，没有任何检查会报 |
+| 6 | `README.md` + `README.en.md` | 文档与实现分叉（`reasoning-effort-smoke.ts` 同款判据） |
+| 7 | `scripts/prompt-override-smoke.ts` | 上面六处此后各自漂移，没有任何检查会报 |
 
 `_ops` / `_push` / `_hot` / `_residual` 是 **volatile 传输载体**，登记在 `TRANSPORT_KEYS`；
 新增的两个是**真配置项**，绝不能登记进 `TRANSPORT_KEYS`（那里有一条加载期不变量会直接抛）。
@@ -128,11 +128,11 @@ resolver 与留痕共用）。用途是回答「我改了提示词，这一轮�
 |---|---|---|
 | 类型 | `./node_modules/.bin/tsc -p tsconfig.json --noEmit` | 0 error |
 | 客户端类型面 | `./node_modules/.bin/tsc -p tsconfig.client.json --noEmit 2>&1 \| grep -o 'error TS[0-9]*' \| sort \| uniq -c` | 与 main **逐码相同**（TS18047×1 / TS2307×1 / TS2341×2 / TS2532×2 / TS5097×2 / TS6142×3 = 11） |
-| 新冒烟 | `node scripts/prompt-override-smoke.mjs` | 17 组全绿 |
-| 新真回合 e2e | `node scripts/prompt-override-real-e2e.mjs` | 8 通过 / 0 失败 / 0 NOT-COVERED |
+| 新冒烟 | `node scripts/prompt-override-smoke.ts` | 17 组全绿 |
+| 新真回合 e2e | `node scripts/prompt-override-real-e2e.ts` | 8 通过 / 0 失败 / 0 NOT-COVERED |
 | 全量冒烟 | `bash -c "$(node -p scripts['test:smoke'])"` | 退出码 0 |
 | 全量 e2e | `bash -c "$(node -p scripts['test:e2e'])"` | 退出码 0 |
-| 仓库闸 | `node scripts/artifact-freshness.mjs` / `gitignore-check.mjs` | 绿 |
+| 仓库闸 | `node scripts/artifact-freshness.ts` / `gitignore-check.ts` | 绿 |
 
 ### 变异自证（§6 的判据：注入，并且读到那句失败原因）
 
@@ -149,7 +149,7 @@ resolver 与留痕共用）。用途是回答「我改了提示词，这一轮�
 
 ⚠️ 变异必须**先重建 `lib/`** 再看语义类断言：本轮第一条"留空也走 expand"的注入第一次跑是**全绿**，
 因为冒烟的端到端用例导入的是 `lib/`（`docs/gitea-workflow.md` §3 那条坑，实测撞上过一次）。
-补上 `tsc && node build.mjs` 之后才如预期变红。文本类断言（读 `src/`）不受影响，所以那五项当场就红了。
+补上 `tsc && node build.ts` 之后才如预期变红。文本类断言（读 `src/`）不受影响，所以那五项当场就红了。
 
 ### 真 GUI 面（沙箱 web 实例 + Playwright，`docs/real-session-harness.md` §7 的配方）
 

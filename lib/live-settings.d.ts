@@ -46,7 +46,7 @@ import type { FlatConfig } from './generate.js';
  * 里必然混着它。漏登记的后果不是「读不到」而是**读错**——整段 JSON 会被
  * `pickLiveSettings` 当成配置值 spread 进 effective()。下面那条加载期不变量
  * （transport 键出现在 SETTING_SPECS 里就抛）兜住绕过类型的改法，而
- * `scripts/payload-split-smoke.mjs` 把「三个载体都在白名单里」钉成断言，
+ * `scripts/payload-split-smoke.ts` 把「三个载体都在白名单里」钉成断言，
  * 让这类漏登记红在测试里而不是运行时。
  */
 export declare const TRANSPORT_KEYS: readonly string[];

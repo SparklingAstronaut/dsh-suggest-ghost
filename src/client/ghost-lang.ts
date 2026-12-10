@@ -2,7 +2,7 @@
  * 界面语言判据（纯函数，零依赖）。
  *
  * 单独成文件与 `key-hint-text.ts` 是同一个理由：`.ts` 里不能引 react，否则
- * `scripts/ghost-lang-smoke.mjs` 无法用 `--experimental-strip-types` 直载源码
+ * `scripts/ghost-lang-smoke.ts` 无法用 `--experimental-strip-types` 直载源码
  * （`docs/gitea-workflow.md` §3 那条「改 src 不重建就跑冒烟会假绿」的坑，直载源码
  * 是唯一便宜的防法）。`useGhostT.ts` 只保留 hook 本体，判据从本文件导入。
  *

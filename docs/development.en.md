@@ -26,8 +26,8 @@ Client side, src/client/ (25 modules; the decision logic stays pure so it can be
   settings-card.tsx + styles.ts + useGhostT.ts the card, its CSS and its bilingual copy (keybinding table, Ignored list and
   hotness manager all live inside that card)
 
-Tests, scripts/: smoke suites and session-log replay; cross-kernel/generations.mjs is the single source of truth for the generation list.
-                       Chain coverage is policed by scripts/chain-coverage-smoke.mjs: every smoke/e2e/probe/replay
+Tests, scripts/: smoke suites and session-log replay; cross-kernel/generations.ts is the single source of truth for the generation list.
+                       Chain coverage is policed by scripts/chain-coverage-smoke.ts: every smoke/e2e/probe/replay
                        script is either wired into a chain or in a whitelist that must carry a reason
                        (key-hint-geom-e2e and stream-frames-dom-e2e need --home: manual evidence drivers, not auto chains)
 ```
@@ -57,7 +57,7 @@ logger), so it can **never** reach the host log - yet it reuses the same
 `[dsh-suggest-ghost][ops-trace]` prefix. The level depends on the slot: fault slots outside
 `ROUTINE_TRACE_SLOTS` go to `console.warn` (visible at Chrome's default level), routine
 evidence slots go to `console.debug` (needs Verbose ticked). Any line that points a user at a
-trace therefore has to name the **browser console**; `scripts/abandon-visibility-smoke.mjs`
+trace therefore has to name the **browser console**; `scripts/abandon-visibility-smoke.ts`
 asserts that row by row, with injection self-proofs for demotion and for vague copy.
 
 Contribution flow on Gitea (the correct `tea comment` form and why the wrong one
@@ -90,8 +90,8 @@ Two related facts decide whether a verification round counts:
 Both checks are read-only:
 
 ```bash
-node scripts/artifact-freshness.mjs   # is lib/ older than src/ (2s tolerance); which copy is deployed
-node scripts/gitignore-check.mjs      # tracked files covered by an ignore rule; fatal exits non-zero
+node scripts/artifact-freshness.ts   # is lib/ older than src/ (2s tolerance); which copy is deployed
+node scripts/gitignore-check.ts      # tracked files covered by an ignore rule; fatal exits non-zero
 ```
 
 The second check guards a silent failure mode. `lib/` has to stay tracked, so any rule that covers it
@@ -104,15 +104,15 @@ which is precisely the case worth catching.
 Order of work, so a fix is not lost between editing and verifying:
 
 1. Change your worktree, run `pnpm run test:smoke`, continue only when it is green.
-2. Run `node build.mjs` and commit `src/` and `lib/` **together**.
-3. Run `node scripts/artifact-freshness.mjs` to confirm the build is current and the deployed copy is
+2. Run `node build.ts` and commit `src/` and `lib/` **together**.
+3. Run `node scripts/artifact-freshness.ts` to confirm the build is current and the deployed copy is
    the one you want the host to load.
 4. Only then ask for a restart. Never verify uncommitted work: concurrent sessions and external tools
    write to this working tree without warning, and committed content is the only thing that comes back.
 
 ## Applying host-side changes without a restart
 
-After editing `src/index.ts` and running `node build.mjs`, the default configuration needs a host
+After editing `src/index.ts` and running `node build.ts`, the default configuration needs a host
 restart. That is a profile setting, not a platform limit: `@deepseek-ai/dsh-hmr` reloads plugin
 source, but this profile composes it as `config: { root: [] }`, and its README says an empty `root`
 keeps "only explicit configuration watches", i.e. the profile's config files only.
@@ -139,7 +139,7 @@ Validate the overlay without booting: `dsh --profile web --patch <file> --dump-c
 that `id: hmr` carries those three keys and no other entry changed.
 
 Once it is on, the log tells you whether a reload happened, so you never verify stale bytecode
-again. Rather than doing this by hand, `pnpm run sandbox` (`scripts/dev-sandbox.mjs`) handles it: its own
+again. Rather than doing this by hand, `pnpm run sandbox` (`scripts/dev-sandbox.ts`) handles it: its own
 `DSH_HOME`, its own copy of the plugin artifacts, automatic port avoidance, removal of leftover payloads
 that would otherwise be replayed at boot, and it prints the greps worth watching. The script itself carries
 no plugin-specific knowledge; that lives in this repo's `package.json` under `sandbox` (`entry`, `rewrites`,

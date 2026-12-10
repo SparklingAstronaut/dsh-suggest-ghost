@@ -7,7 +7,7 @@
  * 每个判据要么**只看输入前缀就能定论**，要么**依赖结尾或全长**。这不是修辞：宿主逐条 delta
  * 收文本，中途帧若跑了尾锚/全长判据，该帧输出就不再是终态结果的前缀——用户看到的是
  * 「先少一截、再自己长回来」，而长回来那截里可能含被误剥的围栏与被误判成回显的草稿。
- * `scripts/sanitize-monotonic-smoke.mjs` 把「帧 ⊑ 终态」变成断言，并钉住三类反例。
+ * `scripts/sanitize-monotonic-smoke.ts` 把「帧 ⊑ 终态」变成断言，并钉住三类反例。
  *
  * ### A. prefixSafe —— 只看前缀即可定论（`prefixSafeClean()` 只做这些）
  *
@@ -79,7 +79,7 @@ export declare function shouldFilterCompletion(text: string): boolean;
  * ## 为什么需要它
  *
  * `shouldFilterCompletion` 只做语义过滤，且**故意**放行助手口吻与问句（见上一行的注释，
- * `scripts/inline-smoke.mjs` 有断言钉着这个决定）。于是当模型把「用户正在输入的草稿」
+ * `scripts/inline-smoke.ts` 有断言钉着这个决定）。于是当模型把「用户正在输入的草稿」
  * 当成「发给它的消息」去**回答**时，链路上没有任何拦截 —— 用户看到的就是幽灵位置冒出一段
  * 回复而不是下半句。
  *
@@ -142,7 +142,7 @@ export declare function stripDraftEcho(completion: string, draft: string): strin
  * 签名与 `src/inline.ts` 的 `sanitizeCompletion(raw, draft, maxChars)` 对齐，
  * 因此单调性断言可以直接写成：
  * `sanitizeCompletion(raw, d, m)` 的终态结果，必须以 `prefixSafeClean(raw.slice(0, k), d, m)`
- * 为前缀（终态存在时）。这条性质由 `scripts/sanitize-monotonic-smoke.mjs` 钉住。
+ * 为前缀（终态存在时）。这条性质由 `scripts/sanitize-monotonic-smoke.ts` 钉住。
  *
  * 做的事（模块头表 A）：剥围栏**头**行、删转义/控制符/双向覆盖符、折叠**已闭合**
  * 空白段、剥**头**引号、`trimStart`、按终态下界做长度截断。

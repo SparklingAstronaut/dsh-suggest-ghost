@@ -15,7 +15,7 @@
 | [verification.md](./verification.md) | 逐格验证台账：9 代 × 5 面、哪些面在这台机器上判不了、四条读数纪律、怎么复跑 |
 | [cross-kernel-support.md](./cross-kernel-support.md) | 那张表为什么长这样：安装面与准入面两套口径、0.2.0 起的加载期硬拒绝、0.1.7 的 settings 体系迁移、怎么自己复现一次跨代验证 |
 | [`../scripts/cross-kernel/FINDINGS.md`](../scripts/cross-kernel/FINDINGS.md) | 逐代明细证据与踩坑台账（§20 起是 0.2.2 线，§22 登记 rc.5，§23 加设置面） |
-| [../scripts/cross-kernel/generations.mjs](../scripts/cross-kernel/generations.mjs) | 代次清单的唯一事实来源（改代次只改这一处） |
+| [../scripts/cross-kernel/generations.ts](../scripts/cross-kernel/generations.ts) | 代次清单的唯一事实来源（改代次只改这一处） |
 
 ## 我要改代码
 
@@ -37,7 +37,7 @@
 | [rewrite-p0-findings.md](./rewrite-p0-findings.md) | rewrite P0 三条核实 |
 | [scaffold-input-face.md](./scaffold-input-face.md) | 起稿输入面：宿主向插件暴露不暴露 cwd / 工作区标识 |
 | [shots/](./shots/) · [cross-kernel-shots/](./cross-kernel-shots/) | 真 GUI 截图证据目录 |
-| [`../scripts/cross-kernel/gui-round.mjs`](../scripts/cross-kernel/gui-round.mjs) 一类 | 两张模式配图的来路：真宿主 + headless Chrome，按 `[data-composer-card]` 的元素矩形做 CDP 截图（deviceScaleFactor 2），四角是宿主自己的底色，无任何后处理 |
+| [`../scripts/cross-kernel/gui-round.ts`](../scripts/cross-kernel/gui-round.ts) 一类 | 两张模式配图的来路：真宿主 + headless Chrome，按 `[data-composer-card]` 的元素矩形做 CDP 截图（deviceScaleFactor 2），四角是宿主自己的底色，无任何后处理 |
 
 ## 我要给上游提东西，或对外说明开发回路
 

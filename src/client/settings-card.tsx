@@ -31,7 +31,7 @@ import type { HotnessOp } from '../domain.js';
 import { PROMPT_MAX_CHARS } from '../prompt-override.js';
 // 目录排除表的字符上限：**唯一出处在宿主侧模块**（schema 的 `.max()` 引的是同一个）。
 // 不在客户端本地再写一份数字——抄来的上限与 schema 分叉时，界面挡住的就是另一个长度，
-// 而且它守不住真正的那道门。一致性由 `scripts/audience-scope-smoke.mjs` 集合比对钉住。
+// 而且它守不住真正的那道门。一致性由 `scripts/audience-scope-smoke.ts` 集合比对钉住。
 import { EXCLUDE_CWD_MAX_CHARS } from '../audience-scope.js';
 import { MODEL_OPTIONS_PATH } from '../model-catalog.js';
 import {
@@ -50,7 +50,7 @@ import {
 // 不许在卡片里复刻一遍适用范围判断。
 // ⚠️ 这一行曾经**漏了**：`.tsx` 不在 `tsc` 的 include 里，esbuild 也不查未定义标识符，
 // 于是构建全绿、冒烟全绿，真浏览器里一打开插件详情页就 `ReferenceError: bindingTableFor
-// is not defined` 把整个 slot 炸掉。现已由 `scripts/client-name-check-smoke.mjs` 拦住
+// is not defined` 把整个 slot 炸掉。现已由 `scripts/client-name-check-smoke.ts` 拦住
 // （跑 `tsc --jsx` 只筛 TS2304/TS2552；实测 origin/main 基线该类为 0，所以这条闸不抖）。
 import { bindingTableFor } from './accept-key.js';
 import { useGhostT, type GhostLang, type LocaleFaceLike } from './useGhostT.js';
@@ -137,7 +137,7 @@ export const GHOST_FIELDS: ReadonlyArray<{
    * `'appearance'`）。之所以两边都不报错：`tsconfig.client.json` 的 include 是
    * 「`src/client/` 下所有 `.ts`」，本文件（`.tsx`）**不在类型检查范围内**（开 `jsx` 会照出
    * 上百条存量问题，见该文件头部注释与 Gitea #87）。⇒ 改这个联合时**不要指望编译器**，
-   * 靠 `scripts/keybinding-registration-smoke.mjs` 的集合比对与真机渲染。
+   * 靠 `scripts/keybinding-registration-smoke.ts` 的集合比对与真机渲染。
    */
   readonly section: 'llm' | 'history' | 'inline' | 'language' | 'appearance' | 'keybinds';
   /** 是否可经设置页写回（false = 只能改配置文件）。 */
@@ -1533,7 +1533,7 @@ export function SuggestGhostCard({ scope, locale, surface, modelCatalog, modelCa
    * 参与两张表 ⇒ `both`；只参与一张 ⇒ 那一组。
    *
    * ⚠️ 没有 `KEY_TABLES` 条目的字段会被归进 `both`（最保守的适用范围），并由
-   * `scripts/keybinding-registration-smoke.mjs` 的 ⑦ 判红——静默归组正是这类漂移该付的代价。
+   * `scripts/keybinding-registration-smoke.ts` 的 ⑦ 判红——静默归组正是这类漂移该付的代价。
    */
   const keybindGroups = (): { id: 'llm' | 'local' | 'both'; fields: typeof keybindFields }[] => {
     const groupOf = (key: string): 'llm' | 'local' | 'both' => {

@@ -66,7 +66,7 @@ export interface FailureNoteFace {
  * 「详见控制台」就是一句查不到的指路：用户去翻宿主日志，那里确有同前缀的行，
  * 但没有这几条。
  *
- * 规矩（`scripts/abandon-visibility-smoke.mjs` 逐行断言，违反即闸红）：
+ * 规矩（`scripts/abandon-visibility-smoke.ts` 逐行断言，违反即闸红）：
  *  1. 任何提到「控制台 / console」的行必须点名**浏览器**控制台；
  *  2. 且它对应的留痕槽必须在 Chrome 默认级别下可见——`tab-abandon` / `word-abandon` /
  *     `suggestion-failed` 实测都不在 `ROUTINE_TRACE_SLOTS`（`index.ts:1855`）里

@@ -143,7 +143,7 @@ localAcceptKey: z.string().min(1).default('Tab').volatile(),
 dismissKey: z.string().default('Escape').volatile(),   // 唯一允许留空的一项：空 = 不接管
 ```
 
-**默认值必须被 `keyCodeOf` 认得**——这条钉在 `scripts/keyspec-smoke.mjs`，历史上「spec 写了表里没有的
+**默认值必须被 `keyCodeOf` 认得**——这条钉在 `scripts/keyspec-smoke.ts`，历史上「spec 写了表里没有的
 主键 ⇒ 静默不生效」是本仓真踩过的坑（[accept-key.ts:26](../src/client/accept-key.ts#L26) 注释）。
 注意显示名是 `Right`（`keyNameOfCode('ArrowRight') → 'Right'`），**不是** `ArrowRight`；
 写 `ArrowRight` 也能命中（`KEY_CODES` 里有 `right`），但录制控件回放出来的字会跟存的值不一致。
@@ -273,10 +273,10 @@ export function ownerOfKey(table: BindingTable, event: KeyFacts): Action | null;
   | 6 | `showKeyHint` 的 `section` 从 `'appearance'` 移到 `'keybinds'` | 单行；**同时**在「外观」区留一行交叉引用 |
 - ⚠️ **这六处里第 1–4 处一个都不会红**（`.tsx` 不在类型检查范围内，见下）。
   【实测更正】本句原写「一个都不会红」——实现过程中真就在这上面炸了一次：
-  `settings-card.tsx` 漏 `import { bindingTableFor }`，`tsc`/`build.mjs`/68 条冒烟**全绿**，
+  `settings-card.tsx` 漏 `import { bindingTableFor }`，`tsc`/`build.ts`/68 条冒烟**全绿**，
   一开沙箱详情页就 `ReferenceError: bindingTableFor is not defined`，宿主报
   `slot entry crashed in 'plugins.bundle.config'`（整块设置界面没了）。
-  ⇒ 本单顺手补了一道闸 `scripts/client-name-check-smoke.mjs`：跑 `tsc --jsx` 但**只筛
+  ⇒ 本单顺手补了一道闸 `scripts/client-name-check-smoke.ts`：跑 `tsc --jsx` 但**只筛
   TS2304/TS2552**（未定义标识符），实测干净 `origin/main` 上该类为 **0**（总错误 53），
   所以「必须为 0」不会自己红；脚本自带注入自证（删掉那行 import 必须让它红）。
   下面第 250–257 行那段"不能靠编译"的结论对**其余五类错误**依然成立，只是名称这一类现在关掉了。 `tsconfig.client.json:63` 的 include 是 `src/client/**/*.ts`，
@@ -311,7 +311,7 @@ export function ownerOfKey(table: BindingTable, event: KeyFacts): Action | null;
 它们仍然**不进** `_push` 载荷、不进 host 生成路径——
 不要把客户端键位塞进 `GhostPushPayload`（`acceptKey` 今天进载荷是因为**宿主推的那条建议**自带采纳键，
 新键没有这个来源，见 §5 的载荷不变项）。核对由
-`scripts/keybinding-registration-smoke.mjs` 的 ①②③④⑤⑥ 六组集合比对钉住，不再靠人对眼。
+`scripts/keybinding-registration-smoke.ts` 的 ①②③④⑤⑥ 六组集合比对钉住，不再靠人对眼。
 
 ## 4. 顺带面：`registerFixed`（单列，**不在本 PR**）
 
@@ -375,16 +375,16 @@ export function ownerOfKey(table: BindingTable, event: KeyFacts): Action | null;
 
 | 脚本 | 新增断言 |
 |---|---|
-| `scripts/keyspec-smoke.mjs` | 五个默认值全部「可识别 + 可打印 + 按对了能命中自己」；`Escape` 已登记进主键表；`isSafeActionKey` 的 6 类边界（裸字母 / 裸 `Space` / `Shift+A` 不安全，`Tab`/`Right`/`F5`/`Alt+F`/`Ctrl+Enter` 安全） |
-| `scripts/accept-key-smoke.mjs` | `acceptKeyFor({kind:'history'})` 读 `localAcceptKey`；`inline` 同；`llm` 仍读 `acceptKey`；「屏幕上写的键 == 生效的键」在 5 键全改后仍成立 |
-| `scripts/accept-key-smoke.mjs` | 逐词支的形态闸：`kind:'llm'` + 裸 `→` ⇒ 不写入（§3.4 那条分歧修完的正证） |
-| `scripts/key-hint-text` 相关（`key-hint-smoke.mjs`） | `dismissKey:''` ⇒ 提示行不出现 `Esc 关闭`；`dismissKey:'Ctrl+Alt+X'` ⇒ 出现该键名；`wordAcceptKey` 改名后 `→` 段跟着改 |
-| 【实测更正】撞键断言落在 `accept-key-smoke.mjs`（没有单开 `binding-conflict-smoke.mjs`）：默认设置下**两张表内部都无撞键**；`regenKey=Tab` ⇒ llm 表报出 `accept` 且 `ownerOfKey` 判给 `accept` |
-| `scripts/accept-key-smoke.mjs` | 归属表三对组合各一条：`accept`∩`regen` 同键 ⇒ 采纳赢；`accept`∩`dismiss` 同键 ⇒ 采纳赢；`word`∩`regen` 同键 ⇒ 逐词赢。另加：修饰键必须**逐一相等**（裸 `G` 命不中 `Alt+G`、`Shift+Tab` 命不中 `Tab`） |
-| `scripts/tab-ownership-smoke.mjs` §I | **真 DOM 行为段**（跑在 `lib/client.js` 上，不是纯函数）：I1 dismiss 生效、I2 留空即不接管、I3 ★`regenKey=Tab`+history 仍能采纳（**跑基线产物必红，已实测**）、I4 `localAcceptKey=F4` 双向、I5 作用域不越界、I9 ★ llm 形态同键时采纳赢（**把优先级表反序必红，已实测**） |
-| `scripts/keybinding-registration-smoke.mjs`（新） | 五处登记点集合比对 + 默认值三处一致 + `section` 联合与实际用值双向核对（专治 `.tsx` 无门禁） |
-| `scripts/live-settings-smoke.mjs` | 3 个新键从 `describe()` 走到 `effective()`，**改后立即生效不重启**（#19 那类回归） |
-| `scripts/tab-ownership-smoke.mjs` | 让路规则不因新增 `dismiss` 支而退化：已 `preventDefault` 的 `Escape` ⇒ 本插件什么都不做 |
+| `scripts/keyspec-smoke.ts` | 五个默认值全部「可识别 + 可打印 + 按对了能命中自己」；`Escape` 已登记进主键表；`isSafeActionKey` 的 6 类边界（裸字母 / 裸 `Space` / `Shift+A` 不安全，`Tab`/`Right`/`F5`/`Alt+F`/`Ctrl+Enter` 安全） |
+| `scripts/accept-key-smoke.ts` | `acceptKeyFor({kind:'history'})` 读 `localAcceptKey`；`inline` 同；`llm` 仍读 `acceptKey`；「屏幕上写的键 == 生效的键」在 5 键全改后仍成立 |
+| `scripts/accept-key-smoke.ts` | 逐词支的形态闸：`kind:'llm'` + 裸 `→` ⇒ 不写入（§3.4 那条分歧修完的正证） |
+| `scripts/key-hint-text` 相关（`key-hint-smoke.ts`） | `dismissKey:''` ⇒ 提示行不出现 `Esc 关闭`；`dismissKey:'Ctrl+Alt+X'` ⇒ 出现该键名；`wordAcceptKey` 改名后 `→` 段跟着改 |
+| 【实测更正】撞键断言落在 `accept-key-smoke.ts`（没有单开 `binding-conflict-smoke.mjs`）：默认设置下**两张表内部都无撞键**；`regenKey=Tab` ⇒ llm 表报出 `accept` 且 `ownerOfKey` 判给 `accept` |
+| `scripts/accept-key-smoke.ts` | 归属表三对组合各一条：`accept`∩`regen` 同键 ⇒ 采纳赢；`accept`∩`dismiss` 同键 ⇒ 采纳赢；`word`∩`regen` 同键 ⇒ 逐词赢。另加：修饰键必须**逐一相等**（裸 `G` 命不中 `Alt+G`、`Shift+Tab` 命不中 `Tab`） |
+| `scripts/tab-ownership-smoke.ts` §I | **真 DOM 行为段**（跑在 `lib/client.js` 上，不是纯函数）：I1 dismiss 生效、I2 留空即不接管、I3 ★`regenKey=Tab`+history 仍能采纳（**跑基线产物必红，已实测**）、I4 `localAcceptKey=F4` 双向、I5 作用域不越界、I9 ★ llm 形态同键时采纳赢（**把优先级表反序必红，已实测**） |
+| `scripts/keybinding-registration-smoke.ts`（新） | 五处登记点集合比对 + 默认值三处一致 + `section` 联合与实际用值双向核对（专治 `.tsx` 无门禁） |
+| `scripts/live-settings-smoke.ts` | 3 个新键从 `describe()` 走到 `effective()`，**改后立即生效不重启**（#19 那类回归） |
+| `scripts/tab-ownership-smoke.ts` | 让路规则不因新增 `dismiss` 支而退化：已 `preventDefault` 的 `Escape` ⇒ 本插件什么都不做 |
 
 ### 6.2 真 GUI 面（沙箱 web 实例 + Playwright，配方见 [real-session-harness.md](./real-session-harness.md)）
 
@@ -423,7 +423,7 @@ README 的「配置」表格加分组行、并把「快捷键」那几列从三�
 `word-abandon` 是 debug 级留痕（默认静音），所以现场只有「按了没反应」，这解释了它为什么从没被测到。
 
 本单的处理（**不修，也不假装没看见**）：
-- `scripts/tab-ownership-smoke.mjs` 的 `I6ctl` 断言**当前（错误）行为**，并写明
+- `scripts/tab-ownership-smoke.ts` 的 `I6ctl` 断言**当前（错误）行为**，并写明
   「本条转红 ⇒ 逐词被修好了，请删绊线 + 把 I6 升级为真断言 + 更新 #185」；
 - `I6`（`wordAcceptKey` 改键的端到端行为）标 **NOT-COVERED**，写清缺的前置是什么——
   在闸恒判否的情况下，「键已改到 ↑」与「键没接上」在 DOM 读数上**完全同形**，
@@ -458,7 +458,7 @@ README 的「配置」表格加分组行、并把「快捷键」那几列从三�
 1. **分组由 `KEY_TABLES` 投影**，不再靠标签括号里的适用范围后缀。
    「适用范围」本来就是"这个动作参与哪张仲裁表"，而 `KEY_TABLES` 已经是撞键检测在用的那份数据；
    用标签文字表达它 = 同一条事实抄第二遍，抄错的那份只会表现为「这行到底在哪个幽灵上生效，界面说错了」。
-   判据：`scripts/keybinding-registration-smoke.mjs` 的 ⑦。
+   判据：`scripts/keybinding-registration-smoke.ts` 的 ⑦。
 2. **两个动作开关挂到各自动作行**（`KEYBIND_SWITCH_OF`），不再独立成行插在键表中间。判据：⑧。
 3. **删掉 §3.5 那行「当前生效」长句**，改成行内状态标记 `已关闭` / `不接管` / `同键`。
    这是对本文件 §3.5 的**推翻**：原文的理由是"摘要与提示行同一数据源，所以界面有两个可见出口"。
@@ -469,7 +469,7 @@ README 的「配置」表格加分组行、并把「快捷键」那几列从三�
 4. `showKeyHint` 回到「外观」分区。上一轮（§3.5）把它挪进键位的理由是"改完键顺手要关的就是它"，
    但表格化之后每一行都是「一个动作 + 一个键帽」，而这个开关既不是动作也没有键帽，
    留在表里就是一行破坏列对齐的东西。**这是一条判据被改了两次的字段**，
-   `scripts/pending-indicator-smoke.mjs` 里那条断言的注释把三次理由都留着，免得第四个人再来一遍。
+   `scripts/pending-indicator-smoke.ts` 里那条断言的注释把三次理由都留着，免得第四个人再来一遍。
 
 ### 10.2 排版自己踩的三个坑（都改了，且都有实测读数）
 

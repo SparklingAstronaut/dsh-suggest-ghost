@@ -73,7 +73,7 @@ export function extractHistory(nodes: readonly unknown[]): string[] {
  * 离线冒烟按 TS 源码直载（`--experimental-strip-types`），Node 的 type-stripping
  * **不做 `.js → .ts` 回退** ⇒ 用 `.js` 会当场 `ERR_MODULE_NOT_FOUND`。先例与本仓的
  * 取舍记录见 `src/client/accept-guard.ts` 顶部那条同款说明符，与
- * `scripts/client-import-surface-smoke.mjs` 的白名单。
+ * `scripts/client-import-surface-smoke.ts` 的白名单。
  */
 import { clearNormalizeCache, hashText32, normalizeForMatch } from '../text-match.ts';
 

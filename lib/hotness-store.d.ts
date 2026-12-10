@@ -92,7 +92,7 @@ limits?: {
  * 把**原因作为数据返回**，由调用方决定怎么落地：
  *  - `index.ts` 的 `consumeOps` 统一打印（两个调用点共用同一个消费者，漏打印的可能
  *    性只存在于一个函数里，新增第三个调用点也自动带上留痕）；
- *  - `scripts/ops-schema-coverage-smoke.mjs` 直接断言这个字段。
+ *  - `scripts/ops-schema-coverage-smoke.ts` 直接断言这个字段。
  * 传回调（`onReject`）也能work，但它把「打什么级别」这个决策塞进了纯函数，且 smoke
  * 要造假 ctx 才能观察；返回数据两者都不付。
  */
@@ -119,7 +119,7 @@ export interface OpsSchemaVariant {
  * 从 `opsPayloadSchema` **现推导**「schema 这一侧认得哪些 op 变体、各自要求哪些字段」。
  *
  * 存在的唯一理由：#17 是「`domain.ts` 的 TS 类型有 `complete`、schema 没有」这种
- * 两份真相互不约束的漂移，而编译器不会报错。漂移断言（`scripts/ops-schema-coverage-smoke.mjs`）
+ * 两份真相互不约束的漂移，而编译器不会报错。漂移断言（`scripts/ops-schema-coverage-smoke.ts`）
  * 要拿这一侧的清单去和 TS 那一侧比，所以这份清单**必须**从真正在跑的 schema 推导，
  * 不能手抄——手抄的名单自己就会变成第三份会漂移的真相。
  *

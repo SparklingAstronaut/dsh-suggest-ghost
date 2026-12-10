@@ -49,7 +49,7 @@
  *
  * 本模块只管**排、取、淘汰、判定**；真正的写与留痕在 `src/index.ts`，因为那需要 settings
  * 服务与 `traceOps`。判定函数把风险最高的两条安全约束放在这里，是为了让它们能被
- * `scripts/deferred-writes-smoke.mjs` 离线证伪（见那两个函数的注释）。
+ * `scripts/deferred-writes-smoke.ts` 离线证伪（见那两个函数的注释）。
  *
  * @module dsh-suggest-ghost/deferred-writes
  */

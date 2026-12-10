@@ -58,7 +58,7 @@ tea api "/repos/<owner>/<repo>/issues/<编号>/comments?limit=100" \
   推上去会污染镜像且拿不到 CI/评审。推完确认：`git log --oneline -1 origin/<分支>`。
 - **引用工单一律写裸 `#N`（Gitea 序列），禁用 `closes` / `closed` / `fixes` / `fix` / `resolves` 关键字形式**。
   commit message 与 **PR 标题**都算 —— Gitea 拿 PR 标题生成 merge commit，实测 `34694d7` 就是这样把
-  `closes #3` 带进 main 的。这道判据已做成闸：`scripts/commit-msg-gate.mjs`，接在 `check:loop` 里扫
+  `closes #3` 带进 main 的。这道判据已做成闸：`scripts/commit-msg-gate.ts`，接在 `check:loop` 里扫
   `origin/main..HEAD`（**范围**判据，不是只查末条 commit）。
 - **要表达「这条工单已完成」⇒ 写 `Gitea #N` 明文 + 在 issue 里留一条带 commit 短链的评论**。
   评论是本仓关联的**权威点**，commit 不是：commit 会离开本仓的编号空间，评论不会。
@@ -87,7 +87,7 @@ tea api "/repos/<owner>/<repo>/issues/<编号>/comments?limit=100" \
 `lib/` 是**入库产物**（宿主直接加载它，见 `docs/internals-cordis-settings-pitfalls.md`），
 所以：
 
-- 多条分支各自 `tsc && node build.mjs` ⇒ `lib/*.js` 必然冲突，而且冲突发生在**生成物**上，
+- 多条分支各自 `tsc && node build.ts` ⇒ `lib/*.js` 必然冲突，而且冲突发生在**生成物**上，
   人工解冲突等于在猜编译器的输出；
 - 约定：**你在自己的 worktree 里构建只为跑冒烟**（冒烟导入的是 `lib/`，见第 4 节），
   **提交时把 `lib/` 一起提**，由 lead 顺序合并后在 main 上统一重建一次收口；
@@ -96,10 +96,10 @@ tea api "/repos/<owner>/<repo>/issues/<编号>/comments?limit=100" \
 ⚠️ 一条推论：**冒烟导入的是 `lib/` 而不是 `src/`** ⇒ 改了 `src/` 不重建 `lib/` 就重跑冒烟，
 测的还是旧字节码，"变异没让断言变红"很可能是这个原因而不是断言无效。
 本次实测踩过：变异 `src/index.ts` 后直接跑冒烟全绿，补上
-`./node_modules/.bin/tsc -p tsconfig.json && node build.mjs` 之后才如预期变红。
+`./node_modules/.bin/tsc -p tsconfig.json && node build.ts` 之后才如预期变红。
 
 ⚠️ **另一条同族推论：`test:smoke` 与 `test:e2e` 不能并发跑。** `test:e2e` 的头两段就是
-`tsc && build.mjs`，两条链共用同一棵 `lib/`。2026-11-27 实测现场：并发跑时全量冒烟
+`tsc && build.ts`，两条链共用同一棵 `lib/`。2026-11-27 实测现场：并发跑时全量冒烟
 **退出码 0**，但新加的那条闸（链上第 21/70 位）在日志里**一行输出都没有**，
 前后两项（第 20、22 位）的输出紧挨着出现；等 e2e 结束后无并发重跑，它在正确位置出现并全绿。
 ⇒ 结论只能下到这里：**并发跑会让"某条闸到底跑没跑"变得不可信**，所以串行跑。
@@ -130,7 +130,7 @@ tea api "/repos/<owner>/<repo>/issues/<编号>/comments?limit=100" \
 
   ```bash
   ./node_modules/.bin/tsc -p tsconfig.json --noEmit          # 类型检查
-  ./node_modules/.bin/tsc -p tsconfig.json && node build.mjs  # 构建 lib/
+  ./node_modules/.bin/tsc -p tsconfig.json && node build.ts  # 构建 lib/
   bash -c "$(node -p "require('./package.json').scripts['test:smoke']")"
   bash -c "$(node -p "require('./package.json').scripts['test:e2e']")"
   ./node_modules/.bin/tsc -p tsconfig.client.json --noEmit | grep -c "error TS"   # 客户端基线数
@@ -147,14 +147,14 @@ tea api "/repos/<owner>/<repo>/issues/<编号>/comments?limit=100" \
   只按上面那样直接调二进制。开工前查一遍：
   `for l in node_modules/@deepseek-ai/*; do [ -e "$l" ] || echo "DANGLING $l"; done`。
 
-- **隔离实例**用 `node scripts/dev-sandbox.mjs --home ~/dsh-sbx-<名字> --rewrite 'port: 3983=port: 41NN'`。
+- **隔离实例**用 `node scripts/dev-sandbox.ts --home ~/dsh-sbx-<名字> --rewrite 'port: 3983=port: 41NN'`。
   两条它自带的坑：
-  1. **它无参数即创建并启动一个实例**（不是校验脚本）⇒ 批量挑脚本跑之前先排掉非 `*-smoke.mjs`；
+  1. **它无参数即创建并启动一个实例**（不是校验脚本）⇒ 批量挑脚本跑之前先排掉非 `*-smoke.ts`；
   2. `pkill -f <模式>` 的模式串会匹配到调用方自己的命令行 ⇒ 会把自己那条命令杀掉。
   用完**一条命令**收尾（停实例 → 体检并删工作区 → 删沙箱目录 → 两处残留自检）：
 
   ```bash
-  node scripts/dev-sandbox.mjs --cleanup
+  node scripts/dev-sandbox.ts --cleanup
   ```
 
   它删**两处**：沙箱目录 `--home`（**里面有一份 `.credentials.yaml` 副本**，凭据留在磁盘上比删掉更糟）
@@ -171,7 +171,7 @@ tea api "/repos/<owner>/<repo>/issues/<编号>/comments?limit=100" \
   worktree 指针）一律判「无法确认 ⇒ 拒绝删除」——删的可是带凭据副本的目录，方向只能是
   「多留一个目录」。⚠️ **删除护栏**：`--home` 指向主目录本身、`~/.dsh`（含其祖先）或仓库目录
   ⇒ **直接拒绝、一个字都不删**（退出码非 0）。
-  只看残留不删东西：`node scripts/dev-sandbox.mjs --residual`（`~/dsh-sbx*` 与 `~/dsh-sbx-*-ws` 两处都查）。
+  只看残留不删东西：`node scripts/dev-sandbox.ts --residual`（`~/dsh-sbx*` 与 `~/dsh-sbx-*-ws` 两处都查）。
 
 - **回收 worktree 前要确认两件事**：工作树干净，且**内容**已进 main。
   cherry-pick 进去的分支不是 main 的祖先，`merge-base --is-ancestor` 会判"未合并"，
@@ -182,12 +182,12 @@ tea api "/repos/<owner>/<repo>/issues/<编号>/comments?limit=100" \
 ## 5. 断言与冒烟的两条口径（本仓特有）
 
 - **没验到的不得写成通过**：区分 `PASS / FAIL / NOT-COVERED` 三态，NOT-COVERED 必须写清
-  缺哪个前置（见 `scripts/ghost-frame-e2e.mjs` 的收尾说明）。基线产物跑同一份脚本时，
+  缺哪个前置（见 `scripts/ghost-frame-e2e.ts` 的收尾说明）。基线产物跑同一份脚本时，
   脚本要**自动降级成"只打印不判定"**，而不是把判定跳过当成通过。
 - **形状断言 vs 语义断言**：形状（"某句必须是函数第一句"）**可以严格蕴含**语义
   （"守卫前不得有任何 IO"），而且比 token 名单强 —— 改名能绕过 token 名单，绕不过位置约束。
   想把形状改成语义之前，**先拿变异证明语义版更强**，别默认"语义一定更好"
-  （本仓有一次 lead 的这类指示被实测驳回，见 `scripts/deferred-writes-smoke.mjs` 里那条注释）。
+  （本仓有一次 lead 的这类指示被实测驳回，见 `scripts/deferred-writes-smoke.ts` 里那条注释）。
 - **变异必须数值上可分辨**：真实耗时是 0~1ms 时，把 `Date.now() - t0` 翻转成 `t0 - Date.now()`
   **不构成变异**（`-0` 不匹配负号），"断言没红"在这个前提下不说明任何事。测边界要用显著量级偏移。
 
@@ -269,8 +269,8 @@ tsc -p tsconfig.client.json --listFiles | grep src/client | grep -v 'error TS' |
 ⇒ 规矩：**级别结论一律以代码为据**（`src/trace.ts` 的门槛默认值 + 那条留痕走哪个包装函数），
 要以现场为据就**自己造一次真的**：沙箱化 boot 真 `apply()` + 假 `llm` 服务，同一段场景分别在
 默认门槛与 `DSH_SUGGEST_GHOST_TRACE=debug` 下各跑一次（判据本体见
-`scripts/failure-trace-level-smoke.mjs` / `scripts/hotness-trace-level-smoke.mjs`；
-造真传输层故障另有一条 `--blackhole` 的路子，见 `scripts/dev-sandbox.mjs`）。
+`scripts/failure-trace-level-smoke.ts` / `scripts/hotness-trace-level-smoke.ts`；
+造真传输层故障另有一条 `--blackhole` 的路子，见 `scripts/dev-sandbox.ts`）。
 **顺序必须是先正控再缺席**：`=debug` 下它出现了，才轮到「默认下没出现 ⇒ 被过滤」这句话成立。
 
 ### 再补一条同一族的第三种失效方式：**遍历方式本身能让整棵目录树隐形**
@@ -394,7 +394,7 @@ grep -n -A3 '^- id: suggest-ghost$' ~/.dsh/profiles/web/cordis.patch.yml
 
 ⚠️ **一句必须写清的事实纠正**（lead 的自我归因只对了一半）：
 `verify:kernels` 当时的 verdict 量的是**装配 + 投影**，它**不调** `evaluatePluginCompatibility`
-⇒ **就算当时跑了也不会红**。真正看得见这件事的是 `scripts/cross-kernel/gate-matrix.mjs`。
+⇒ **就算当时跑了也不会红**。真正看得见这件事的是 `scripts/cross-kernel/gate-matrix.ts`。
 所以修的不只是"没跑"，而是**把门禁分面接进那条合并入口**：现在 `verify:kernels` 会跑 gate-matrix，
 并把它的 RED/UNDETERMINED 并进总退出码。⇒ **入口存在 ≠ 入口覆盖了这个面**，这两件事要分别核。
 
@@ -403,7 +403,7 @@ grep -n -A3 '^- id: suggest-ghost$' ~/.dsh/profiles/web/cordis.patch.yml
 1. **0.1.2-rc.1 / 0.1.5-rc.3 这两代"能装载"不是设计正确** —— 它们的 `dsh-app-boot` 不定义
    `evaluatePluginCompatibility`（矩阵里显式 `UNDETERMINED`）。拿"最老那代还能跑"去论证兼容性是错的：
    **那两代根本没有闸**。
-2. **闸必须可证伪**。`node scripts/cross-kernel/gate-matrix.mjs --self-test` 现在断言两件事：
+2. **闸必须可证伪**。`node scripts/cross-kernel/gate-matrix.ts --self-test` 现在断言两件事：
    ① 真实 manifest 的 `peerDependencies` 里**没有** `dsh-typert-protocol`；
    ② **把同一条声明原样加回去 ⇒ 0.1.7-rc.1 的门禁必须拒绝**。
    ② 才是要紧的那条：哪天有人把 ① 改成"数 peer 条目数"这种空闸，② 会立刻 FAIL。

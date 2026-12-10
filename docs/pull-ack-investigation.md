@@ -3,7 +3,7 @@
 > 范围：只回答「客户端 pull 退避阶梯为什么必然跑满 5 条」这一条线上现象的成因与契约结论。
 > 不改代码，不实现修法。
 >
-> 取证口径：**实测** = `node scripts/pull-ack-smoke.mjs` 的输出（本仓产物 `lib/index.js`，
+> 取证口径：**实测** = `node scripts/pull-ack-smoke.ts` 的输出（本仓产物 `lib/index.js`，
 > 核对于 commit `6402dbd`，2026-10-23 15:33 实跑，22 组断言全绿）或现场盘上文件/日志的读数；
 > **依据** = 文件:行号；**推测** = 逻辑推断但没有直接读数支撑，逐条标注。
 > 本仓 `src/` 与 `lib/` 在本轮调查中同时被改动过（#89 于 15:09 合入），所以**所有行号都是 6402dbd 上的**。
@@ -41,8 +41,8 @@
 
 ## 一、脚本与夹具口径
 
-`scripts/pull-ack-smoke.mjs`：假 ctx（`Context` + 真 `SessionStore`）+ 假 settings 服务
-（`describe()/update()` 形状照 `scripts/payload-split-smoke.mjs:84-101`），直接驱动 `lib/index.js`
+`scripts/pull-ack-smoke.ts`：假 ctx（`Context` + 真 `SessionStore`）+ 假 settings 服务
+（`describe()/update()` 形状照 `scripts/payload-split-smoke.ts:84-101`），直接驱动 `lib/index.js`
 的 `apply()`，喂 `_ops` 里的 `pull` op，读落地的 `_hot`/`_push` 载荷。四条口径值得写清：
 
 - **一个场景一个进程。** `lastHotFingerprint`、`pushRev`、`historyRings` 都是 `apply()` 闭包态，
@@ -149,7 +149,7 @@ F 需要第三半：ack 不许被 `hotUsable` 扣住（要么 ack 身份与热�
 ## 四、变异自证（实测）
 
 做法：把整份 `lib/` 复制到 `/tmp/pull-ack-mut/<名字>/lib`，在**副本**里做单点变异，
-`GHOST_PULL_ACK_REPO=<副本目录> node scripts/pull-ack-smoke.mjs` 跑同一份脚本
+`GHOST_PULL_ACK_REPO=<副本目录> node scripts/pull-ack-smoke.ts` 跑同一份脚本
 （`GHOST_*_REPO` 是本仓 payload-split / hot-throttle 已有的换产物口子）。
 本仓 `src/`、`lib/` 一字未动（`git status --short` 只有两条未跟踪的新文件）。
 
@@ -175,7 +175,7 @@ C2 钉的是「宿主侧按格判重让重复 pull 零写」这一机制本身�
    （`cells=push` 的即时写、以及永远单格的补写那一笔）；布尔会把 `-` 吞成 `0`，于是
    「没带热格」伪装成「带了但没历史」，join 出来的占比当场失真。② 键从**落盘那串字节**上
    正则读（`src/trace-gate.ts` 的 `hotAckFields`），不读闭包变量——留痕要说的是盘上现在
-   是什么，不是我本想写什么。占比分析器：`scripts/pull-ack-split.mjs`（统计窗口从第一条
+   是什么，不是我本想写什么。占比分析器：`scripts/pull-ack-split.ts`（统计窗口从第一条
    带键的落地行起算；按整份日志统计会把补键之前的落地行「看不见 ack」误判成 D/E）。
 2. **契约改造（推荐 (a) 的两个半边 + F 的第三半）** 落地时，本脚本的 A/B/C/D/E/F 六组断言
    应当逐条转成「改后为绿」的目标态；M2/M4/M5 三行已经给出哪些断言在哪个阶段该翻色。

@@ -33,7 +33,7 @@ npm run check:loop     # 产物新鲜度 / gitignore / 提交说明纪律
 `test:smoke` 里每个脚本都是独立可跑的：
 
 ```bash
-node --experimental-strip-types scripts/<名字>-smoke.mjs
+node --experimental-strip-types scripts/<名字>-smoke.ts
 ```
 
 ---
@@ -58,7 +58,7 @@ node --experimental-strip-types scripts/<名字>-smoke.mjs
 
 ```bash
 npm run verify:kernels                        # 装配 / 门禁，逐代
-node scripts/cross-kernel/type-surface.mjs    # 类型面 + 客户端导入可用性，逐代
+node scripts/cross-kernel/type-surface.ts    # 类型面 + 客户端导入可用性，逐代
 ```
 
 新代码如果用了宿主的某个 API，最好说明它在哪几代存在（本仓的写法是 `grep` 逐代实测，并把命令贴进 PR）。

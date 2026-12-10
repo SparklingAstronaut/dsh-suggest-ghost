@@ -22,7 +22,7 @@
  * 不是宿主侧惯例的 `.js`：本仓有 8 条离线冒烟用 `--experimental-strip-types` 按 TS 源码
  * 直载 `history.ts`，而 Node 的 type-stripping **不做 `.js → .ts` 回退解析**（实测
  * `ERR_MODULE_NOT_FOUND`）。先例是 `src/client/accept-guard.ts` 的 `'./history.ts'`；
- * 白名单钉在 `scripts/client-import-surface-smoke.mjs`。代价是客户端诊断面多一条
+ * 白名单钉在 `scripts/client-import-surface-smoke.ts`。代价是客户端诊断面多一条
  * `TS5097`（7 → 8），那是**授权的变化**：宁可多一条口径产物，也不留第二份实现。
  *
  * ## 依赖
