@@ -8,8 +8,16 @@
  * 之所以独立成文件：驱动脚本要把它整段 evaluate 进页面，写在字符串里会与驱动自己的
  * 模板字符串打架（本仓库踩过：反引号提前闭合）。
  */
+// 页内脚本：驱动用 esbuild transformSync 剥掉类型后整段 evaluate 进浏览器。
+// 下面的 declare 只为让 tsc（tsconfig.scripts.json，带 DOM lib）认识这些 window/globalThis 槽位。
+declare var __GhostOverlay: new () => any;
+declare var __anchorSetup: () => any;
+declare var __probeAnchor: (spec: any) => any;
+declare var __probeLatePortal: (spec: any) => any;
+
 (() => {
-  const mk = (tag, cls, text) => {
+  const w = window as unknown as Record<string, any>;
+  const mk = (tag: string, cls = '', text?: string) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
     if (text !== undefined) e.textContent = text;
@@ -31,7 +39,7 @@
     '._source{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
   ].join('\n');
 
-  window.__anchorSetup = () => {
+  w.__anchorSetup = () => {
     document.body.innerHTML = '';
     document.head.innerHTML = '';
     document.body.style.cssText = 'margin:0;padding:0;background:#fff';
@@ -67,17 +75,17 @@
     return outer;
   };
 
-  window.__probeAnchor = (spec) => {
+  w.__probeAnchor = (spec) => {
     const scroll = mk('div'); scroll.setAttribute('data-input-scroll', '');
     const grow = mk('div', 'grow');
     const input = mk('div'); input.setAttribute('data-composer-input', ''); input.setAttribute('contenteditable', 'true');
     const card = mk('div', 'card');
 
-    let tail = null;
+    let tail: Node | null = null;
     for (const para of spec.paragraphs) {
       const p = mk('p');
       for (const node of para) {
-        let child = null;
+        let child: Node | null = null;
         if (node.kind === 'text') { child = document.createTextNode(node.text); }
         else if (node.kind === 'chip') { child = chip(node.label, node.bare, node.minWidth); }
         else if (node.kind === 'quote') { child = quote(node.text); }
@@ -91,7 +99,7 @@
     document.body.appendChild(card);
 
     // 期望值从**构造时就知道的收尾节点**自己量：文本取末字符、内联原子取它自己的盒子。
-    let expected = null;
+    let expected: { right: number; top: number; via: string } | null = null;
     if (tail !== null && tail.nodeType === Node.TEXT_NODE) {
       const value = tail.nodeValue || '';
       const r = document.createRange();
@@ -100,7 +108,7 @@
       const rect = r.getBoundingClientRect();
       expected = { right: Math.round(rect.right * 100) / 100, top: Math.round(rect.top * 100) / 100, via: 'text' };
     } else if (tail !== null) {
-      const rect = tail.getBoundingClientRect();
+      const rect = (tail as Element).getBoundingClientRect();
       expected = { right: Math.round(rect.right * 100) / 100, top: Math.round(rect.top * 100) / 100, via: 'inline-box' };
     }
 
@@ -112,7 +120,7 @@
     const node = document.getElementById('dsh-suggest-ghost-overlay');
     if (node === null) return { fatal: 'overlay 节点不存在' };
     const span = node.firstElementChild;
-    let firstLine = null;
+    let firstLine: { left: number; top: number } | null = null;
     if (span !== null) {
       const r = document.createRange();
       r.selectNodeContents(span);
@@ -136,7 +144,7 @@
    * G：装饰器 portal **晚到**——先是一颗空盒子（chip 只可见 @），灰字已经画好；
    * 随后宿主把 label 提交进来（同一帧内 React 提交），观察者应当把灰字挪到新收尾之后。
    */
-  window.__probeLatePortal = (spec) => new Promise((resolve) => {
+  w.__probeLatePortal = (spec) => new Promise((resolve) => {
     const scroll = mk('div'); scroll.setAttribute('data-input-scroll', '');
     const grow = mk('div', 'grow');
     const input = mk('div'); input.setAttribute('data-composer-input', ''); input.setAttribute('contenteditable', 'true');
@@ -162,7 +170,7 @@
     const measure = () => {
       const node = document.getElementById('dsh-suggest-ghost-overlay');
       const span = node === null ? null : node.firstElementChild;
-      let firstLine = null;
+      let firstLine: { left: number } | null = null;
       if (span !== null) {
         const r = document.createRange();
         r.selectNodeContents(span);

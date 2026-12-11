@@ -1,8 +1,9 @@
 // 注入体逐个语法检查（§8 那条纪律的机械版）：
 // 朴素正则会停在"注释里的反引号"上，所以这里配对扫描；把 ${} 插值换成字面量后
 // 用 new Function 真编译一遍 —— 语法过不了就是页面会抛的错，别等实跑才发现。
-const fs = require('node:fs');
-const src = fs.readFileSync(process.argv[2], 'utf8');
+import { readFileSync } from 'node:fs';
+
+const src = readFileSync(process.argv[2], 'utf8');
 
 // 把一个表达式里的 ${...} 插值（含嵌套花括号）换成字面量 0
 const subst = (text) => {
@@ -17,7 +18,7 @@ const subst = (text) => {
   }
   return out;
 };
-const bodies = [];
+const bodies: { line: string | number; body: string }[] = [];
 const hm = src.match(/const HELPERS = `([\s\S]*?)\n`;/);
 if (hm) bodies.push({ line: 'HELPERS', body: hm[1] });
 const hm2 = src.match(/const BLOCK = `([\s\S]*?)\n`;/);
@@ -28,7 +29,7 @@ while ((i = src.indexOf('evaluate(`', i)) >= 0) {
   let j = i + 'evaluate(`'.length;
   let depth = 0;
   let out = '';
-  let inStr = null;
+  let inStr: string | null = null;
   while (j < src.length) {
     const c = src[j];
     const prev = src[j - 1];
@@ -49,7 +50,7 @@ let bad = 0;
 for (const b of bodies) {
   const probe = subst(b.body);
   try { new Function('(async () => { ' + probe + ' })()'); }
-  catch (e) { bad += 1; console.log('  X 第 ' + b.line + ' 行注入体: ' + e.message.slice(0, 90)); }
+  catch (e) { bad += 1; console.log('  X 第 ' + b.line + ' 行注入体: ' + (e instanceof Error ? e.message : String(e)).slice(0, 90)); }
 }
 console.log('injected bodies: ' + bodies.length + ', syntax failures: ' + bad);
 process.exit(bad ? 1 : 0);

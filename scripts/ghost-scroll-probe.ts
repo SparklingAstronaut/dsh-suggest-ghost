@@ -28,6 +28,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { transformSync } from 'esbuild';
 
 const REPO = fileURLToPath(new URL('..', import.meta.url));
 const argv = process.argv.slice(2);
@@ -155,7 +156,7 @@ const main = async () => {
       record('截获真实产物里的 GhostOverlay', STATUS.FAIL, String(injected));
       return;
     }
-    await b.evaluate(readFileSync(join(REPO, 'scripts/ghost-scroll-probe.page.js'), 'utf8'));
+    await b.evaluate(transformSync(readFileSync(join(REPO, 'scripts/ghost-scroll-probe.page.ts'), 'utf8'), { loader: 'ts' }).code);
     const setup = await b.evaluate('window.__scrollSetup(' + JSON.stringify(LINES) + ', ' + JSON.stringify(SUFFIX) + ')');
     if (setup === null || setup === undefined || setup.display !== 'block') {
       record('灰字先画出来（过自检）', STATUS.FAIL, JSON.stringify(setup));

@@ -31,6 +31,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { transformSync } from 'esbuild';
 
 const REPO = fileURLToPath(new URL('..', import.meta.url));
 const argv = process.argv.slice(2);
@@ -172,7 +173,7 @@ const main = async () => {
       record('截获真实产物里的 GhostOverlay', STATUS.FAIL, String(injected));
       return;
     }
-    await b.evaluate(readFileSync(join(REPO, 'scripts/ghost-anchor-probe.page.js'), 'utf8'));
+    await b.evaluate(transformSync(readFileSync(join(REPO, 'scripts/ghost-anchor-probe.page.ts'), 'utf8'), { loader: 'ts' }).code);
     for (const s of SCENARIOS) {
       await b.evaluate('window.__anchorSetup()');
       await b.evaluate('window.__spec = ' + JSON.stringify({ paragraphs: s.paragraphs, draft: s.draft, suffix: SUFFIX, label: s.label2 }));
