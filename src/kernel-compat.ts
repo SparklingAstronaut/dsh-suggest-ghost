@@ -293,6 +293,7 @@ export const KERNEL_COMPAT_PROBES: readonly CompatProbe[] = [
       '真 GUI 实测 docs/cross-kernel-real-gui.png：缺这一步时建议生成、推送被拒、输入框看不到',
       '0.1.7 起内核删除 ctx.settings.register() 与 settings.registrations（CHANGELOG 原话）',
       '2026-12-07 实测五树 dsh-settings/lib/types/index.d.ts:62 SettingsForms；实例方法 :80/:91/:96/:102/:108/:114，无 register',
+      '2026-12-11 补测 0.2.3-alpha.4：同一文件 :62-96 与 0.2.2-rc.5 的同段 `diff` 为空 ⇒ 仍是 SettingsForms、无 register',
     ],
     cells: {
       '0.1.2-rc.1': {
@@ -340,6 +341,12 @@ export const KERNEL_COMPAT_PROBES: readonly CompatProbe[] = [
         basis: 'measured',
         where: '~/dsh-versions/0.2.2-rc.5/node_modules/@deepseek-ai/dsh-settings/lib/types/index.d.ts:62,80-114',
       },
+      '0.2.3-alpha.4': {
+        variant: 'no-register',
+        basis: 'measured',
+        where: '~/dsh-versions/0.2.3-alpha.4/node_modules/@deepseek-ai/dsh-settings/lib/types/index.d.ts:62-96'
+          + '（SettingsForms 无 register；2026-12-11 与 0.2.2-rc.5 的同段逐字节相同，diff 为空）',
+      },
     },
   },
   {
@@ -354,6 +361,7 @@ export const KERNEL_COMPAT_PROBES: readonly CompatProbe[] = [
       '0.2.2-rc.1 / 0.2.2-rc.5 实现位移到 lib/index.js:84，三件套同形（2026-12-07 本机实读）',
       'cordis 对 async 回调解析值走 safeCollect：lib/index.js:1137-1139 抛 Invalid effect、:1141-1144 选分支',
       'alpha.2 的 ctx.effect 同步写 registrations：lib/index.js:127-151；拒绝兜底日志 :86-92',
+      '2026-12-11 补测 0.2.3-alpha.4：dsh-session-projection/lib/index.js:92 register + :106 Object.assign(dispose,{then,catch,finally})，与 rc.5 同形',
     ],
     cells: {
       '0.1.2-rc.1': {
@@ -401,6 +409,12 @@ export const KERNEL_COMPAT_PROBES: readonly CompatProbe[] = [
         basis: 'measured',
         where: '~/dsh-versions/0.2.2-rc.5/node_modules/@deepseek-ai/dsh-session-projection/lib/index.js:84',
       },
+      '0.2.3-alpha.4': {
+        variant: 'callable-thenable',
+        basis: 'measured',
+        where: '~/dsh-versions/0.2.3-alpha.4/node_modules/@deepseek-ai/dsh-session-projection/lib/index.js:92'
+          + '（register）+ :106（Object.assign(dispose, {then,catch,finally})），2026-12-11 实读',
+      },
     },
   },
   {
@@ -412,6 +426,7 @@ export const KERNEL_COMPAT_PROBES: readonly CompatProbe[] = [
       '0.1.7 起：describe(options?): SettingsDescriptor[]（dsh-settings/lib/types/index.d.ts:96，2026-12-07 五树一致）',
       'src/live-settings.ts 原文：直接数组（0.1.7 服务端）与 { namespaces: [...] } 包装（远端 / 代理层）',
       'src/index.ts 原 settingsNamespaceRegistered 注释：兼容三种形状：数组 / { namespaces } / Map',
+      '2026-12-11 补测 0.2.3-alpha.4：dsh-settings/lib/types/index.d.ts:96 仍是 SettingsDescriptor[]（直接数组）',
     ],
     cells: {
       '0.1.2-rc.1': {
@@ -458,6 +473,12 @@ export const KERNEL_COMPAT_PROBES: readonly CompatProbe[] = [
         variant: 'direct-array',
         basis: 'measured',
         where: '~/dsh-versions/0.2.2-rc.5/node_modules/@deepseek-ai/dsh-settings/lib/types/index.d.ts:96',
+      },
+      '0.2.3-alpha.4': {
+        variant: 'direct-array',
+        basis: 'measured',
+        where: '~/dsh-versions/0.2.3-alpha.4/node_modules/@deepseek-ai/dsh-settings/lib/types/index.d.ts:96'
+          + '（describe(options?): SettingsDescriptor[]），2026-12-11 实读',
       },
     },
   },

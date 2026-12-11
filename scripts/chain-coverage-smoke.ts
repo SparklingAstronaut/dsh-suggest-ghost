@@ -28,12 +28,19 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const CHAINED = Object.values(pkg.scripts).join(' ');
 
 /**
- * 白名单：**不进链**的驱动脚本，每项必须写理由。
+ * 白名单：**不进链**的脚本，每项必须写理由。
  * 理由为空 = 给未来开的后门 ⇒ 下面有专门的断言把它拦下来。
+ *
+ * 两类都在这里：① 需要 `--home` 的手动取证驱动；② **页内一半**——驱动脚本用
+ * esbuild `transformSync` 剥掉类型后整段 `evaluate` 进浏览器的模块，它自己不是入口，
+ * 单独跑没有断言（2026-12-11 实测：`1665871` 把两个 `.page.js` 转成 `.page.ts` 之后
+ * 本闸当场变红，因为下面那个过滤器只看 `.ts`，转换前它们根本不在扫描范围里）。
  */
 const MANUAL_DRIVERS = {
   'key-hint-geom-e2e.ts': '需要 `--home <沙箱目录>`（约定前缀 xk-157-）：真宿主 + 真 Chromium 的键位提示几何取证驱动，缺参数即抛，不能进自动链',
   'stream-frames-dom-e2e.ts': '需要 `--home <沙箱目录>`（约定前缀 xk-113-）：真宿主逐帧上屏的 DOM 取证驱动，同上',
+  'ghost-anchor-probe.page.ts': '页内一半，不是入口：由 ghost-anchor-probe.ts（已在 test:e2e 链上）transformSync 剥类型后 evaluate 进浏览器；单独跑它没有断言，需要驱动先喂它 DOM',
+  'ghost-scroll-probe.page.ts': '页内一半，不是入口：由 ghost-scroll-probe.ts（已在 test:e2e 链上）transformSync 剥类型后 evaluate 进浏览器；单独跑它没有断言，需要驱动先喂它 DOM',
 };
 
 let failed = 0;

@@ -258,6 +258,38 @@ export const KERNEL_GENERATIONS = [
       '`docs/cross-kernel-shots/0.2.2-rc.5-ui-ghost.png`）。六面齐（详见 FINDINGS §22.8）。' +
       '本代是 rc：**不构成对 0.2.2 正式版的承诺**。',
   },
+  {
+    // Gitea #238 / #239（内核 0.2.3 适配）登记。
+    //
+    // 登这一代的理由与前几条不同：不是"用户在跑它"，而是**本仓代码在它上面会编译失败**。
+    // 0.2.3 线删掉了 `@deepseek-ai/dsh-session` 的 `./surface` 与 `./fork` 两个子路径导出，
+    // 而 `src/generate.ts` 是全工作区唯一用 `./surface` 的地方 ⇒ 放开 engines 上界即
+    // **编译期硬失败**（TypeScript 解析不到模块），不是静默降级。同批还有
+    // `SessionOrigin` 新增 `'side'`（静默行为漂移，见 #239）。
+    //
+    // ⚠️ 树是 2026-12-11 现场 `npm install` 出来的（照 0.2.3-alpha.3 那棵的依赖清单，
+    // 11 个包逐个钉 0.2.3-alpha.4），不是从别处拷的。
+    id: '0.2.3-alpha.4',
+    peerRange: '^0.2.3-alpha.4',
+    bootModel: 'app-boot',
+    hasAppBoot: true,
+    hasDshBase: true,
+    observedEntries: 381,
+    notes:
+      '2026-12-11 现场安装并逐包核对：`@deepseek-ai` 共 381 项，其中 **370 个 `dsh*` 包全部为 ' +
+      '0.2.3-alpha.4，混版 0**（其余为非同族包：cordis / cosmokit / schemastery / zod 等，' +
+      '各按自己的版本线走）。dsh / dsh-app-boot / dsh-base / dsh-llm / dsh-session 五个被测包' +
+      '**全部 0.2.3-alpha.4**。' +
+      '本代 dsh-app-boot **有** `evaluatePluginCompatibility`（4 处命中），门禁面可判。' +
+      '两处已核的破坏面：① `dsh-session` 的 `exports` 只剩 `.` / `./types` / `./src/*` / ' +
+      '`./package.json`（`./surface`、`./fork`、`./locale/*.json` 都没了），但 `deriveEventMessage` ' +
+      '等符号由主入口显式重导出（`lib/types/index.d.ts:24`）⇒ 改引主入口即可（#238）；' +
+      '② `SessionOrigin` 从 `\'subagent\'` 扩成 `\'subagent\' | \'side\'`' +
+      '（`lib/types/types.d.ts:108`）⇒ 受众判据要跟上（#239）。' +
+      '本代是 **alpha**（registry 的 `alpha` dist-tag；`latest` 仍是 0.2.2-rc.5）：' +
+      '**不构成对 0.2.3 正式版的承诺**，正式版发布后要另登一条重跑才有结论。' +
+      '真 GUI 面与设置面**未跑**（登记时只跑装配/门禁/类型/投影四面），别把绿读成六面齐。',
+  },
 ];
 
 /** 只要 id 的纯字符串数组（顺序与 KERNEL_GENERATIONS 一致，供 --versions 校验与遍历用）。 */

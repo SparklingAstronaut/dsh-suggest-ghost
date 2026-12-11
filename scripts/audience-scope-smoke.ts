@@ -9,6 +9,8 @@
  *    - **目录边界**匹配（`/app` 不许命中 `/app2`）——裸 `startsWith` 是这个功能最容易
  *      长成的错形态，用户看到的是「我只排除了 app，app2 也不出建议了」；
  *    - 子代理先于目录被归因（顺序换了留痕就在说谎）；
+ *    - **派生会话有两种**（`subagent` / `side`，Gitea #239）：都跳过、留痕可区分、
+ *      且表外的 origin 一律放行（枚举表 ≠ 「非空即跳过」）；
  *    - 留痕里**没有路径正文**，规则号对外 1 起。
  *
  * ② **五处登记点 + 三条接线**（集合比对，理由同 `keybinding-registration-smoke.ts`：
@@ -149,7 +151,40 @@ run('普通会话、目录不在表里 ⇒ 放行（默认行为逐字节不变�
     action: 'proceed', reason: 'audience-open',
   });
   assert.deepEqual(decideAudience({ origin: 'subagent-other', cwd: '/srv/x', rules: [] }).action, 'proceed',
-    '只有 `subagent` 这个值算子代理，别的 origin 不许被误判');
+    '判据是 `ABSENT_ORIGINS` 这张**枚举表**：不在表里的 origin 一律放行');
+});
+
+// ── ④b 派生会话有两种（Gitea #239：内核 0.2.3 把 SessionOrigin 扩成 'subagent' | 'side'）──
+
+run('子代理与侧边会话**都**跳过，且 reason 就是那个 origin 原值', () => {
+  for (const origin of ['subagent', 'side']) {
+    const verdict = decideAudience({ origin, cwd: BROADCAST, rules: [] });
+    assert.equal(verdict.action, 'skip', `${origin} 必须跳过`);
+    assert.equal(verdict.reason, origin,
+      'reason 必须是 origin 原值：留痕要能分清是哪一种派生会话被跳过');
+    assert.equal(verdict.kind, 'audience-skip');
+  }
+});
+
+run('两种派生会话的留痕**互不相同**（否则日志里分不出是谁被跳过）', () => {
+  const sub = audienceTraceFields(decideAudience({ origin: 'subagent', cwd: BROADCAST, rules: [] }));
+  const side = audienceTraceFields(decideAudience({ origin: 'side', cwd: BROADCAST, rules: [] }));
+  assert.equal(sub, ' audience=subagent');
+  assert.equal(side, ' audience=side');
+  assert.notEqual(sub, side);
+});
+
+run('侧边会话也**优先于**目录归因（顺序判据对 side 同样成立）', () => {
+  const verdict = decideAudience({ origin: 'side', cwd: BROADCAST, rules: parseExcludeRules(BROADCAST) });
+  assert.equal(verdict.reason, 'side',
+    'side 必须优先归因到 origin；先判目录的话用户会照着日志去改配置，改完还是不出东西');
+});
+
+run('表外的 origin（含空串）一律放行 —— 枚举表不是「非空即跳过」', () => {
+  for (const origin of ['subagent-other', 'Side', 'SIDE', 'sub', '', 'unknown']) {
+    assert.equal(decideAudience({ origin, cwd: '/srv/x', rules: [] }).action, 'proceed',
+      `${JSON.stringify(origin)} 不在 ABSENT_ORIGINS 里，必须放行`);
+  }
 });
 
 run('cwd 缺席时不因目录被跳过（判不了就不跳，宁可多花一次也不静默失效）', () => {
@@ -395,7 +430,7 @@ run('闸的输入取自 **会话头**（origin + cwd），不是别处的猜测'
 run('跳过时必须留痕（否则「为什么没建议」又回到不可观测）', () => {
   const host = read('src/index.ts');
   assert.ok(host.includes('audienceTraceFields('), '跳过分支没接留痕构造器');
-  for (const reason of ['subagent', 'cwd-excluded']) {
+  for (const reason of ['subagent', 'side', 'cwd-excluded']) {
     assert.ok(read('src/audience-scope.ts').includes(reason), `留痕 reason 缺 ${reason}`);
   }
 });
@@ -422,6 +457,15 @@ process.exitCode = failed === 0 ? 0 : 1;
  *
  *  R6 把 `src/index.ts` 里 `handleTurnEnd` 那段闸挪到 `generateSuggestion` 之后 →
  *      红在「接线①」的顺序断言：token 已经花掉了。
+ *
+ *  R7 把 `ABSENT_ORIGINS` 里的 `'side'` 删掉（或把判据改回 `origin === 'subagent'`）→
+ *      红在「子代理与侧边会话**都**跳过」与「侧边会话也**优先于**目录归因」两格。
+ *      这一格就是 #239 的守护：内核加了 `side` 而实现没跟时，编译绿、装配绿、
+ *      其余测试全绿，只有这里红。
+ *
+ *  R8 把判据改成「origin 非空即跳过」（`input.origin !== undefined`）→
+ *      红在「表外的 origin（含空串）一律放行」。两种写法今天等价，这一格钉的是
+ *      「内核明天加第三个值时哪一种更保守」。
  *
  * ## 验证分工（哪条判据负责哪一面）
  *  - **判定语义**：本脚本 ①–⑤（纯函数，离线可跑）；

@@ -212,7 +212,13 @@ try {
   ];
   const patches = layers.flatMap((f) => existsSync(f) ? boot.loadOverlayPatches('dsh-ghost-xkernel', f) : []);
   const ctx = await boot.boot('dsh-ghost-xkernel', rootConfig, patches, (c) => {
-    c.provide('profileContext', { name: 'x', dir: profile, patchPath: join(profile, 'cordis.patch.yml'), installAnchor: root, startedBundles: [], cwd: home, home, overlays: [] });
+    // overlays / overlayPaths：0.2.3 把 ProfileContext 的命令行覆盖层从
+    // 「overlays: PatchOptions[]」改成「overlayPaths: string[]」，两者都是**必填**。
+    // 只给旧名 ⇒ 0.2.3 上 readProfilePatches 的 context.overlayPaths.flatMap 抛
+    // TypeError，设置写面被判 BROKEN ⇒ 整代 RED，而插件其实没问题（量具欠新内核）。
+    // 两个都给的代价是多一个没人读的死键，换的是九代与十代共用同一段 worker。
+    // ⚠️ 这五行在 String.raw 模板里：**不许写反引号**（会提前闭合模板，整脚本语法崩）。
+    c.provide('profileContext', { name: 'x', dir: profile, patchPath: join(profile, 'cordis.patch.yml'), installAnchor: root, startedBundles: [], cwd: home, home, overlays: [], overlayPaths: [] });
   });
   if (!ctx.agents) throw new Error('没有 ctx.agents（AgentRegistry 未装配）');
 
@@ -269,6 +275,7 @@ try {
     // 如果哪一代把空串吞成缺失，(c) 的读回会露出来）。
     let threw = null;
     let attempts = 0;
+    const writeStacks = [];
     // 就绪重试：合成 boot 里 profile 的 hmr 之类条目可能还没激活，此时 settings.update()
     // 抛的是**启动期警告**（"1 entry did not activate / requires application readiness"），
     // 与「这个键被 schema 拒」是两件事。混成一件就会把量具问题报成插件回归。
@@ -286,6 +293,9 @@ try {
             break;
           } catch (e) {
             threw = String((e && e.message) ?? e).slice(0, 200);
+            // 抛出点的**栈**一并留下：上面那个 overlayPaths 缺陷只凭 message 是认不出来的
+            // （"Cannot read properties of undefined" 在 30 个包里都能发生）。
+            writeStacks.push(String((e && e.stack) ?? e).split('\n').slice(0, 4).join(' | '));
             if (!notReady(threw)) break;
             await new Promise((r) => setTimeout(r, 400));
           }
@@ -326,6 +336,7 @@ try {
       nsFound: !!entry,
       projected: NEW_KEYS.filter((k) => keys0.includes(k)),
       writeThrew: threw,
+      writeStack: writeStacks.length > 0 ? writeStacks : null,
       readBack: { localAcceptKey: val1.localAcceptKey, wordAcceptKey: val1.wordAcceptKey, dismissKey: val1.dismissKey },
       // 诊断（skill §1c：先打原始载荷再谈逻辑）。0.2.2 的 write() 判据是
       // configEditor.entries().find(row => row.options.id === ns) **且** schema(entry) 存在，

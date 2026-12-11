@@ -7,15 +7,14 @@
 ## 模块地图
 
 ```
-宿主侧 src/*.ts（28 个模块，`ls src/*.ts | wc -l` 自取）。每个文件开头都有一段自己的职责注释，这里只分层，不逐条重抄：
-宿主侧 src/*.ts（27 个模块）。每个文件开头都有一段自己的职责注释，这里只分层，不逐条重抄：
+宿主侧 src/*.ts（30 个模块，`ls src/*.ts | wc -l` 自取）。每个文件开头都有一段自己的职责注释，这里只分层，不逐条重抄：
   入口与配置   index.ts：turn/end(completed) → 有界生成；Config 的 40 个 .volatile() 项投影成设置卡 6 个分区
   生成链       generate.ts（转录 → 脱敏 → routeOf 选路 → llm.stream → 净化，flattenConfig 拍平 volatile 引用）、
                transcript.ts、sanitize.ts、inline.ts + completion-gate.ts（停顿续写）、prompt-override.ts、regen.ts、forget.ts、
                completion-backoff.ts + network-failure.ts（自动续写的网络失败冷却，见下节）
   状态与通道   settings.ts（_push / _hot / _residual / _ops 载荷形状 + effectiveConfig）、deferred-writes.ts、live-settings.ts、
                hotness.ts + hotness-store.ts + hotness-domain-pool.ts、coldstart.ts、domain.ts、projection.ts、
-               audience-scope.ts（#227：子代理会话与排除目录的「无人在场」判定，三条 LLM 路径共用）
+               audience-scope.ts（#227：派生会话〔子代理 / 侧边会话，#239〕与排除目录的「无人在场」判定，三条 LLM 路径共用）
   路由与留痕   model-catalog.ts（卡片两个下拉框的数据源）、stream.ts + stream-service.ts、
                trace.ts + trace-gate.ts + fault-signature.ts、text-match.ts
 
