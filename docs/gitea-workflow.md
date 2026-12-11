@@ -415,3 +415,22 @@ grep -n -A3 '^- id: suggest-ghost$' ~/.dsh/profiles/web/cordis.patch.yml
 正是 #96 删 0.1.1 时明确反对的那类含糊话。要么让它**不出现在被门禁读取的字段里**
 （运行时本来就是动态 import + 失败降级，声明面不需要它出现），要么按逐代**如实枚举**范围。
 
+## 10. Gitea 的 language bar 是异步缓存统计：会滞后、会漏 merge —— 别当真相
+
+（2026-12-11 的代价：mjs→ts 合并**之后** bar 仍显示 JavaScript 61.8% / TypeScript 37.3%；
+推空提交、`.gitattributes`、真提交各一次后只走到 51.9% / 47.0%，JS 仍"领先"。）
+
+三条实测：
+
+1. **它不是 push 同步算的**：Gitea 1.26 的 language stats 走异步的 repo-stats indexer 队列、
+   按 commit 全扫，且有过计算 bug / 改过存法（#11692、#11681）。`dsh-ox` 非 admin ⇒ 没有
+   能触发的强制全量重算入口（`/api/v1/admin/*` 403）。
+2. **小 delta 会落、大合并不落**：3 文件 js→ts 的 ±15k 当次就进了存值；但合并那次
+   148 个 mjs→ts（2.53M）的 mass move 始终没并进 TypeScript 行 ⇒ TS 永远差那 2.53M。
+3. **所以 bar 的领先/落后都不作数**：真相口径 = `git ls-tree -r HEAD -l` 按扩展名求和
+   （手写侧 100% TS/TSX；`lib/` 已标 `linguist-generated` 排除）。想要一个"对的" bar，
+   同步 github 镜像去 GitHub 看（那边按 push 全扫）。
+
+**别做的修法**：为了 bar 好看去改仓内容（拆小/合大脚本之类）——bar 的误差在 Gitea 的队列里，
+不在树里。
+
