@@ -1,0 +1,4 @@
+# lib/ 是 esbuild 的构建产物（提交进仓只为 smoke / 宿主加载，见 docs/gitea-workflow.md §3）。
+# 标 linguist-generated 让语言统计反映手写代码、而非构建产物（linguist 约定），
+# 顺带作为一次真实 diff 触发 Gitea 重算 language 统计（空提交不带文件变更、不触发）。
+lib/** linguist-generated=true
