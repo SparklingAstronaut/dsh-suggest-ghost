@@ -2111,3 +2111,145 @@ entries: { shape:'array', count:99, ghost:[] }      // configEditor.entries() �
 - 老代次（0.1.2/0.1.5）的「值存下了但不在 schema」是否会在 UI 上被内核的行渲染忽略，
   未在真 GUI 上取证（沙箱只跑最新内核）。
 - 本条**没有**跑真实「回合结束 → 生成建议」（要模型，成本与不确定性都高，沿用矩阵原有边界）。
+
+## 24. 登记 `0.2.3-alpha.4`：两处破坏面、一个**量具欠新内核**、一棵**欠配的版本树**（2026-12-11，Gitea #238 / #239）
+
+### 24.1 结论
+
+代次表从 9 代到 10 代。`0.2.3-alpha.4` 四面（准入 / 装配+投影 / 类型 / 投影注册）**全绿**，
+UI 面与设置写面**未判定**（登记时只跑四面，与 `0.2.2-rc.1` 同口径）。
+全量复跑：**绿 10 / 红 0 / 未判定 0**，门禁分面 2 个未判定（0.1.2-rc.1 与 0.1.5-rc.3 没有 evaluator）。
+产物：`out/across-kernels-2026-12-11T09-10-01-402Z.json`（全量）、
+`out/across-kernels-2026-12-11T09-00-27-023Z.json`（§24.4 修完后的本代单跑）、
+`out/across-kernels-2026-12-11T09-09-36-400Z.json`（§24.5 修完树后的 0.1.5-rc.3 单跑）、
+`out/gate.json`、`out/type.json`。
+
+这一轮的真实收获不在"新代次绿了"，而在**两个让绿变成假绿 / 让红变成假红的东西**：
+一个在量具里（§24.4），一个在版本树里（§24.5）。两者都与本插件的代码无关，
+却都足以把整代判错——正是 skill §0 那句"前五面全绿 ≠ 插件能用"的镜像。
+
+### 24.2 #238：`dsh-session/surface` 子路径被删（编译期硬失败）
+
+`@deepseek-ai/dsh-session` 的 `exports` 逐代对比（`npm view <pkg>@<ver> exports --json`）：
+
+| 代次 | `.` | `./types` | `./surface` | `./fork` |
+|---|---|---|---|---|
+| `0.2.2-rc.5` | ✅ | ✅ | ✅ | ✅ |
+| `0.2.3-alpha.4` | ✅ | ✅ | **❌** | **❌** |
+
+符号没丢：主入口显式重导出（alpha.4 的 `lib/types/index.d.ts:24`）。
+`src/generate.ts` 是全工作区唯一用该子路径的地方（`grep -rn "@deepseek-ai/dsh-session/" src` 只两处命中，
+另一处是 `domain.ts` 的 `declare module '@deepseek-ai/dsh-session/types'`，`./types` 在 alpha.4 保留）。
+
+**变异自证（RED → GREEN，同一份 overlay）**：把 `0.2.3-alpha.4` 的类型 overlay 拷到 `/tmp`（脱离本仓
+`node_modules`，见 §24.4 的教训）后跑同一条 `tsc -p tsconfig.json --noEmit`：
+
+```
+写回子路径： src/generate.ts(24,36): error TS2307: Cannot find module '@deepseek-ai/dsh-session/surface'
+             or its corresponding type declarations.        → exit 2
+改引主入口： 0 行输出                                         → exit 0
+```
+
+**运行时逐代核实**（`import()` 各代 `lib/index.js` 看 `typeof`，不是读 `.d.ts` 猜）：
+`0.1.2-rc.1` / `0.1.5-rc.3` / `0.1.7-rc.2` / `0.2.0-rc.2` / `0.2.2-rc.5` 的主入口都是 `function`。
+⇒ 改引主入口对十代都成立，子路径只对前九代成立。
+
+⚠️ 一条**读法**上的坑，差点把结论读反：在 worktree 里直接跑那份 overlay 的 `tsc` 时，
+`--traceResolution` 显示 `@deepseek-ai/dsh-session/surface` **解析到了主仓的 0.2.0-rc.2**
+（overlay 的 `node_modules` 找不到 ⇒ 向上走穿到 worktree 的 `node_modules` 软链），
+于是"子路径也能解析、0 错"——**假绿**。把同一份 overlay 拷到 `/tmp` 再跑才拿到上面那个 TS2307。
+⇒ 判"某代次解析不到"时，先确认解析没有逃出 overlay：`--traceResolution | grep 'successfully resolved'`
+里数一数有多少条落在 overlay 目录之外。
+
+### 24.3 #239：`SessionOrigin` 新增 `'side'`（静默行为漂移）
+
+```ts
+// 0.2.2-rc.5   lib/types/types.d.ts:81    readonly origin?: 'subagent';
+// 0.2.3-alpha.4 lib/types/types.d.ts:108  export type SessionOrigin = 'subagent' | 'side';
+```
+
+`side` 是 `/side` 命令分叉出来的**侧边会话**（`@deepseek-ai/dsh-client-ui-sidechat`，实验包，
+默认 profile 不装）。产品面上与 `subagent` 同构的三条实测证据：
+
+- 都不是侧栏行：`dsh-client-ui-workspace/src/client/tree.ts:255` 的 `sessionVisible` 对两者一律 `false`；
+- 搜索也不收：`dsh-api-session-controller/src/list.ts:182`（"Subagent children and side
+  conversations are not sidebar rows, so they take no result slot"）；
+- 不嵌套：`dsh-api-session-controller/src/commands.ts:270` 拒绝以子代理或侧边会话为源。
+
+**取方案 A（扩判据）而不是 B（声明不支持）**，依据不是"side 看起来像子代理"，而是一条更硬的：
+本插件的客户端只把幽灵绑到 `retainedBy.mainView > 0` 那一行（`src/client/index.ts:303`），
+而 `/side` 的子会话是以 `source: 'sidechat'` 持有的
+（`dsh-client-ui-sidechat/src/client/resource.ts:72`）⇒ 侧边标签页形态下为它生成的建议会因
+`ownerMismatch`（`src/client/index.ts:2415`）被丢掉，那次调用买不到任何可见结果。
+
+⚠️ 同时记下**方案 A 的已知代价**，别把它读成"side 永远没人看"：侧边标签页里**确实有 composer**
+（`dsh-client-ui-sidechat/src/client/views.tsx:39,51` 渲染 Chat view + composer）。
+今天丢的是"归属不符"那一份；哪天客户端改成绑侧边标签页，这条判据要跟着重判。
+
+判据落在三处：`ABSENT_ORIGINS` 枚举表（**不是**"origin 非空即跳过"——表外值一律放行，
+内核明天加第三个值时先多花一次调用，而不是静默少给建议）、留痕打 origin 原值
+（`audience=subagent` / `audience=side`，两者必须可区分）、`scripts/audience-scope-smoke.ts`
+四组新断言 + 反向验证 R7/R8（删掉 `'side'` ⇒ 3 格红；改成"非空即跳" ⇒ 1 格红）。
+
+行为面（`scripts/audience-scope-e2e.ts` 的 C2 格）在**本仓 dev 线上判不了**：devDeps 钉的是
+`0.2.0-rc.2`，那一代的会话头校验只认 `'subagent'`（`dsh-session/lib/index.js:1050`），
+造不出 `origin: 'side'` 的会话 ⇒ 按三态口径记 **NOT-COVERED** 并写明缺哪个前置，不记绿也不记红。
+
+### 24.4 量具欠新内核：`ProfileContext.overlays` → `overlayPaths`（一个**假红**）
+
+登记 `0.2.3-alpha.4` 后第一次跑，该代判 **RED**，理由是设置写面抛
+`Cannot read properties of undefined (reading 'flatMap')`。只凭这句 message 认不出成因
+（30 个包里都能发生），所以给 worker 的写面探针**加了栈留痕**（`settings.writeStack`），
+栈指向 `dsh-app-boot/lib/index.js:9726` 的 `readProfilePatches`：
+
+```js
+// 0.2.2-rc.5   ...context.overlays
+// 0.2.3-alpha.4  ...context.overlayPaths.flatMap((path) => loadOverlayPatches(binName, path))
+```
+
+而 harness 的 worker 是这样造 profile 的（`scripts/verify-across-kernels.ts`）：
+
+```js
+c.provide('profileContext', { …, overlays: [] });   // ← 只给旧名
+```
+
+⇒ `context.overlayPaths` 是 `undefined` ⇒ TypeError ⇒ 设置面判 BROKEN ⇒ 整代 RED。
+**插件没问题，是量具欠新内核。** 修法是两个键都给（多一个没人读的死键，换九代与十代共用同一段 worker），
+改完该代立刻 GREEN，且设置面状态与 rc.5 逐字相同（`PROJECTED-WRITE-BLOCKED-BY-HARNESS`）。
+
+⚠️ 这条的普遍形状：**内核改了一个 harness 手工拼的对象结构的必填字段名**。
+它不会在类型面上显形（worker 是 `String.raw` 模板里的 JS，不过 tsc），
+只会在运行时以一句与成因无关的 message 出现。⇒ 以后凡是"整代突然 RED 而插件没动"，
+先去看 worker 拼的那几个对象。
+
+### 24.5 一棵欠配的版本树：`0.1.5-rc.3` 的 schemastery 低于本插件的 peer 下界（一个**既有红**）
+
+同一轮里 `0.1.5-rc.3` 也是 RED，而它在 2026-11-26 那次全绿。**与本单无关，是树的问题**：
+
+| 读数 | 2026-11-26 | 2026-12-11 |
+|---|---|---|
+| 树根 mtime | 2026-10-26T08:29:13Z | 2026-12-09T06:59:01Z（被重装过） |
+| `@deepseek-ai/schemastery` | （未记录，能装载） | **3.18.2** |
+| worker 报的错 | — | `z.natural(...).min(...).default(...).volatile is not [a function]` |
+
+`src/index.ts:161-166` 早就写着这件事：`.volatile()` 是 schemastery **3.18.3** 才加的，
+3.18.1 / 3.18.2 上调用它是**模块求值期的硬失败**（整个插件条目加载不了），
+所以 peer 卡在 `^3.18.3`。而那棵树里 **103 个包**把 schemastery 钉死在 `3.18.2`。
+
+修法（机器侧，不入库）：`cd ~/dsh-versions/0.1.5-rc.3 && npm i @deepseek-ai/schemastery@3.18.3`。
+实测安全：`@deepseek-ai` 条目数 **241 → 241**（skill §1 警告的"装一个包把没写进 package.json 的
+依赖整批删掉"没有发生），cordis 4.0.2 / cosmokit 1.9.0 未变，该代立刻 GREEN，
+且读数与 2026-11-26 那条逐字相同。
+
+⇒ 记一条判据：**版本树是环境的一部分，不是只读事实**。一棵被重装过的树可以让一个
+"支持了半年"的代次突然变红，而仓里一行代码都没动。下次见到这种红，先比 `treeStampBefore.mtimeMs`
+与上一次全绿那次的是不是同一个值。
+
+### 24.6 未判定 / 下一步
+
+- **UI 面与设置写面在 `0.2.3-alpha.4` 上未判定**（沙箱真宿主 + 真 Chromium 那一轮没跑）。
+- **`0.2.3` 正式版**发布后要另登一条重跑：本代是 `alpha` dist-tag（`latest` 仍是 `0.2.2-rc.5`），
+  登记它**不构成**对正式版的承诺。
+- **dev 线仍钉 `0.2.0-rc.2`**，落后代次表末代 5 格。C2 那格要等 dev 线升上去才测得到；
+  升线会换掉 esbuild 内联进 `lib/client.js` 的那份 client 包，属于独立一轮（skill §4）。
+- `scripts/audience-scope-e2e.ts` 的 C2 现在是 NOT-COVERED；**别把它读成通过**。

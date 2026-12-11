@@ -1,0 +1,79 @@
+{
+  "at": "2026-12-11T09:09:36.400Z",
+  "versions": [
+    "0.1.5-rc.3"
+  ],
+  "sandboxDecision": "no-unshare-no-container (justified in script header)",
+  "results": [
+    {
+      "version": "0.1.5-rc.3",
+      "runtime": "0.1.5-rc.3",
+      "launcher": "0.1.5-rc.3",
+      "bootModel": "app-boot",
+      "semanticsContract": {
+        "judgedBy": "none",
+        "readsEnginesDsh": false,
+        "scope": "该代 app-boot 不导出 evaluatePluginCompatibility ⇒ 这一代没有准入闸"
+      },
+      "projection": {
+        "key": "suggestGhost",
+        "found": true,
+        "registrationCount": 17,
+        "shapes": {
+          "hasTopView": false,
+          "hasWireView": true,
+          "hasSchema": false,
+          "hasStateSchema": true,
+          "stateVersion": 2,
+          "modernShape": true,
+          "legacyShape": false
+        },
+        "applyRan": true,
+        "loaderMounted": true
+      },
+      "notes": [
+        "老代次：三键不在注册 schema 内，但写得进、读得回 ⇒ 改键可用（客户端读 describe 有值即生效）；宿主合并层取不到这三键，而它们是纯客户端判据 ⇒ 无影响"
+      ],
+      "treeStampBefore": {
+        "mtimeMs": 1796799541367.87,
+        "entries": 241,
+        "launcher": "0.1.5-rc.3"
+      },
+      "workerExit": 0,
+      "workerStdoutTail": "[dsh-suggest-ghost][ops-trace] fiber=1 hotness domain opened pooled=1\n[dsh-suggest-ghost][ops-trace] fiber=1 hotness restored n=0 tableSize=0\n[dsh-suggest-ghost][ops-trace] fiber=1 hotness ready dirty=0 restored=true\n[dsh-suggest-ghost][ops-trace] fiber=1 hotness domain close requested owned=1 ready=true status=restored\n[dsh-suggest-ghost][ops-trace] fiber=1 hotness domain closed released=1 pooled=1 size=0 status=restored\n<<<GHOST-XK-WORKER-JSON>>>{\"ok\":true,\"applyRan\":true,\"registered\":{\"key\":\"suggestGhost\",\"found\":true,\"registrationCount\":17},\"shapes\":{\"hasTopView\":false,\"hasWireView\":true,\"",
+      "settings": {
+        "reported": true,
+        "hasService": true,
+        "api": "update",
+        "attempts": 1,
+        "notReady": false,
+        "nsFound": true,
+        "projected": [],
+        "writeThrew": null,
+        "writeStack": null,
+        "readBack": {
+          "localAcceptKey": "F9",
+          "wordAcceptKey": "Up",
+          "dismissKey": ""
+        },
+        "entries": {
+          "shape": "absent",
+          "ids": []
+        },
+        "merged": {
+          "pickedKeys": [],
+          "hasNewKeys": []
+        },
+        "mergeErr": null,
+        "state": "LEGACY-STORED-NOT-PROJECTED"
+      },
+      "treeStampAfter": {
+        "mtimeMs": 1796799541367.87,
+        "entries": 241,
+        "launcher": "0.1.5-rc.3"
+      },
+      "treeStable": true,
+      "verdict": "GREEN"
+    }
+  ]
+}

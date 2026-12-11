@@ -16,10 +16,14 @@
  * | A | 普通会话、目录不在排除表 | **调了**模型（`llmRequests.length` +1） |
  * | B | 普通会话、目录命中排除表 | **没调**模型，且打出 `audience=cwd-excluded rule=1` |
  * | C | 子代理会话、目录**也在**排除表 | **没调**模型，且归因是 `audience=subagent`（**不是** rule） |
+ * | C2 | 侧边会话（`origin: 'side'`）、目录也命中 | **没调**模型，且归因是 `audience=side`；本代 dev 线拒绝该值时记 NOT-COVERED |
  * | D | 普通会话，`llmExcludeCwd` 清空 | **调了**模型（清空 = 不排除，不是排除一切） |
  *
  * C 那条是**顺序判据的行为面**：`audience-scope-smoke` 的 R2 只断言纯函数的归因顺序，
  * 这里断言接线层拿到的结论也是那个顺序。两者缺一，那个顺序就只在离线层成立。
+ * C2 是 #239 的行为面：内核 0.2.3 给 `SessionOrigin` 加了 `'side'`，而本仓 dev 线
+ * 钉在 0.2.0-rc.2（那一代的会话头校验只认 `'subagent'`）⇒ 换 dev 线之前它判不了，
+ * 按三态口径记 NOT-COVERED 并写明缺哪个前置。
  *
  * ## 假 llm 为什么是「必要条件」而不是偷懒
  *
@@ -255,6 +259,32 @@ const CASES = [];
   });
 }
 
+/** 场景 C2：侧边会话（内核 0.2.3 的 `origin: 'side'`），目录也命中 ⇒ 归因必须是 side。 */
+{
+  await setExclude(EXCLUDED_DIR);
+  let calls = null;
+  let line = null;
+  let refused = null;
+  try {
+    calls = await runTurn('case-c2-side', { cwd: EXCLUDED_DIR, origin: 'side' });
+    line = lastLineWith('audience absent');
+  } catch (error) {
+    // 本仓 devDependencies 钉的是 0.2.0-rc.2，那一代的会话头校验只认 `'subagent'`
+    // （`dsh-session/lib/index.js:1050`：`session header origin must be "subagent"`）
+    // ⇒ 这一格在换 dev 线之前**判不了**。按本仓口径记 NOT-COVERED，不记绿也不记红。
+    refused = (error instanceof Error ? error.message : String(error)).split('\n')[0];
+  }
+  CASES.push({
+    name: 'C2 侧边会话（目录也命中）⇒ 不发起调用，且归因是 side 而非 rule',
+    status: calls === null ? STATUS.NC : undefined,
+    ok: calls === 0 && line !== null && line.includes('audience=side') && !line.includes('rule='),
+    detail: refused !== null
+      ? `NOT-COVERED 缺前置：本代 SessionStore 拒绝 origin='side'（${refused}）。`
+        + '判据本体在 audience-scope-smoke ① 里已离线钉住；这一格要等 dev 线升到 0.2.3 才测得到。'
+      : `新发起请求 ${calls} 次（期望 0）；留痕：${line === null ? '（没有）' : line.slice(0, 160)}`,
+  });
+}
+
 /** 场景 D：清空排除表 ⇒ 普通会话恢复发起调用（「清空 = 不排除」的行为面）。 */
 {
   await setExclude('');
@@ -318,7 +348,7 @@ const CASES = [];
 
 // ── 6. 收口 ────────────────────────────────────────────────────────────────────
 for (const c of CASES) {
-  record(c.name, c.ok ? STATUS.PASS : STATUS.FAIL, c.detail);
+  record(c.name, c.status ?? (c.ok ? STATUS.PASS : STATUS.FAIL), c.detail);
 }
 
 /**

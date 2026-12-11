@@ -4,6 +4,87 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 新增
+
+- **内核 `0.2.3` 线进入支持范围（从 `0.2.3-alpha.4` 起）**（Gitea #238 / #239）。
+  `engines.dsh` 追加 `>=0.2.3-alpha.4 <0.2.4-0`，六个 `@deepseek-ai/dsh-*` peer 各追加
+  `^0.2.3-alpha.4`；代次表登记第 10 代，`src/kernel-compat.ts` 三个探针各补一格
+  （3 探针 × 10 代 = 30 格，形状闸 `kernel-compat-shape-smoke` 逐格对齐）。
+  ⚠️ 这一代是 **alpha**：registry 的 `alpha` dist-tag 是它，`latest` 仍是 `0.2.2-rc.5`。
+  登记它**不构成**对 `0.2.3` 正式版的承诺，正式版发布后要另登一条重跑才算数。
+  真 GUI 面与设置写面**未判定**（登记时只跑四面，与 `0.2.2-rc.1` 同口径）。
+  为什么这一次要补 peer 枚举项、而 `0.2.2-rc.1` / `0.2.2-rc.5` 不用：那两代与
+  `^0.2.2-alpha.2` 同属 `[0,2,2]` 元组，本代跨到了 `[0,2,3]`，安装面
+  （npm/pnpm 解 peer，不带 `includePrerelease`）对旧枚举判假。
+
+- **侧边会话也计入「无人在场」**（Gitea #239）。内核 0.2.3 把 `SessionHeader.origin`
+  从 `'subagent'` 扩成 `'subagent' | 'side'`（`dsh-session/lib/types/types.d.ts:108`），
+  而受众判据只认前者 ⇒ 升到 0.2.3 之后侧边会话会继续走「普通会话」路径：没人看也照发
+  一次模型调用。现在判据是 `ABSENT_ORIGINS = ['subagent', 'side']`，留痕打 **origin 原值**
+  （`audience=subagent` / `audience=side`）——两种派生会话的留痕必须可区分，否则日志里
+  分不出是谁被跳过。
+  ⚠️ 判据是**枚举表**，不是「origin 非空即跳过」：表外的值一律放行。内核明天加第三个值时，
+  前者先多花一次调用（用户最多觉得建议多了），后者静默少给建议、而日志里还写着一条
+  看似合理的归因——更难发现。反向验证 R7 / R8 各钉这一条。
+  ⚠️ 已知代价，别读成「side 永远没人看」：侧边标签页里**确实有 composer**
+  （`dsh-client-ui-sidechat/src/client/views.tsx:39,51`），但本插件的客户端只把幽灵绑到
+  `retainedBy.mainView > 0` 那一行（`src/client/index.ts:303`），而 `/side` 的子会话是以
+  `source: 'sidechat'` 持有的（`dsh-client-ui-sidechat/src/client/resource.ts:72`）
+  ⇒ 那种形态下为它生成的建议会因归属不符（`src/client/index.ts:2415`）被丢掉。
+
+### 修复
+
+- **`deriveEventMessage` 改从 `dsh-session` 主入口引**（Gitea #238）。0.2.3 线把
+  `@deepseek-ai/dsh-session` 的 `./surface` 与 `./fork` 两个子路径从 `exports` 里删掉了，
+  而 `src/generate.ts:16` 是全工作区唯一用 `./surface` 的地方 ⇒ 放开上界即**编译期硬失败**
+  （不是静默降级）。符号没丢：主入口显式重导出（alpha.4 的 `lib/types/index.d.ts:24`）。
+  **变异自证**：把该代的类型 overlay 拷出本仓再跑同一条 `tsc -p tsconfig.json --noEmit`，
+  写回子路径 ⇒ `TS2307: Cannot find module '@deepseek-ai/dsh-session/surface'`（exit 2），
+  改引主入口 ⇒ 0 行输出（exit 0）。另逐代 `import()` 实测：主入口在 0.1.2-rc.1 /
+  0.1.5-rc.3 / 0.1.7-rc.2 / 0.2.0-rc.2 / 0.2.2-rc.5 上都是 `function`。
+  ⚠️ 差点读反的一次，值得单记：在 worktree 里直接跑那份 overlay 时 `--traceResolution` 显示
+  子路径**解析到了主仓的 0.2.0-rc.2**（overlay 内解析不到 ⇒ 向上走穿到软链的 `node_modules`），
+  于是「0 错」是**假绿**。拷到 `/tmp` 再跑才拿到上面那个 TS2307。
+
+- **跨内核 harness 欠新内核：`ProfileContext.overlays` → `overlayPaths`**（FINDINGS §24.4）。
+  worker 手工拼的 `profileContext` 只给旧名，而 0.2.3 把该字段改名成 `overlayPaths`
+  （`dsh-app-boot/lib/index.js:9726` 的 `context.overlayPaths.flatMap`）⇒ 抛
+  `Cannot read properties of undefined`⇒ 设置写面判 BROKEN ⇒ 整代**假红**，而插件没问题。
+  现在两个键都给（多一个没人读的死键，换十代共用同一段 worker）。
+  ⚠️ 这条**不会在类型面上显形**（worker 是 `String.raw` 模板里的 JS，不过 tsc），
+  只会在运行时以一句与成因无关的 message 出现 ⇒ 给写面探针补了栈留痕
+  （`settings.writeStack`），只凭那句 message 是认不出来的。
+
+- **`chain-coverage-smoke` 的白名单补两个页内脚本**（既有红，由 `1665871` 引入）。
+  `ghost-{anchor,scroll}-probe.page.js` 转成 `.page.ts` 之后才落进那道闸的扫描范围
+  （过滤器只看 `.ts`），而它们不是入口——是驱动脚本 `transformSync` 剥类型后
+  `evaluate` 进浏览器的页内一半，单独跑没有断言。后果不是"少一道闸"而是**链在第 4 段就断**，
+  后面 110 段一行没跑。现在进白名单并各带理由。
+
+### 变更
+
+- **一棵版本树被重装过，让一个「支持了半年」的代次突然变红**（FINDINGS §24.5；修在机器侧，
+  不入库）。`~/dsh-versions/0.1.5-rc.3` 在 2026-12-09 被重装，schemastery 变成 **3.18.2**，
+  低于本插件 peer 的下界 `^3.18.3`——`.volatile()` 是 3.18.3 才加进 schemastery 的，
+  旧版上是**模块求值期**的硬失败（整个插件条目加载不了）。修法
+  `npm i @deepseek-ai/schemastery@3.18.3`：`@deepseek-ai` 条目 **241 → 241**、
+  cordis 4.0.2 / cosmokit 1.9.0 未变，该代立刻 GREEN 且读数与 2026-11-26 那条逐字相同。
+  ⇒ 记一条判据：**版本树是环境的一部分，不是只读事实**。见到这种红先比
+  `treeStampBefore.mtimeMs` 与上一次全绿那次是不是同一个值。
+
+### 验收（本轮实跑）
+
+| 命令 | 读数 |
+|---|---|
+| `npm run test:smoke` | exit 0，114 段链全过（199 个 ✅） |
+| `npm run check:loop` | exit 0 |
+| `node scripts/cross-kernel/type-surface.ts` | 十代 host `+new = 0`、client `+new = 0`；`0.2.3-alpha.4` 的 FACE B 因 `react` 不在该树 seed 表而记未判定 |
+| `node scripts/cross-kernel/gate-matrix.ts` | `0.2.3-alpha.4` **GREEN**（`engines.dsh` 单独决定）；EXIT 2 = 两个老代次没有 evaluator |
+| `npm run verify:kernels` | **绿 10 / 红 0 / 未判定 0** |
+| `npm run verify:overlay-slot` | 10 代全提供该槽 |
+| 门禁可证伪 | 把 `engines.dsh` 的 `0.2.3` 那一段删掉 ⇒ 该代自己的 evaluator 返回 unmet requirement（实测打印出来），加回去 ⇒ `undefined`（met） |
+
+
 ## [0.13.0-beta.0] - 2026-12-09
 
 ### 发布摘要
