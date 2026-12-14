@@ -187,6 +187,38 @@ run('表外的 origin（含空串）一律放行 —— 枚举表不是「非空
   }
 });
 
+// ── ④c 内核 0.3.0 真加了第三个值（Gitea #241）：'rewind' 必须被放行 ──────────────
+//
+// #239 把判据写成枚举表而不是「origin 非空即跳过」时，预言的正是这一刻：
+// 「内核明天加第三个值时，前者先多花一次调用（用户最多觉得建议多了），后者静默少给建议、
+//   而日志里还写着一条看似合理的归因」。0.3.0-rc.1 真的加了（Gitea #241 实测）：
+//
+//   dsh-session/lib/types/types.d.ts:116   export type SessionOrigin = 'subagent' | 'side' | 'rewind';
+//   dsh-session/lib/index.js:362           校验只认这三值，其余抛
+//
+// 而 `rewind` 与另两个**不同构**——它是**侧栏行**，不是派生会话：
+//
+//   dsh-client-ui-workspace/src/client/tree.ts:255   sessionVisible 只把 subagent/side 判 false
+//   dsh-api-session-controller/src/list.ts:181       注释原话「… a rewind child is one」
+//   dsh-session/src/types.ts:128                    「A `rewind` child is listed and used like an
+//                                                     ordinary Session」
+//
+// ⇒ 放行的方向是对的：有人可能正在看着这条会话，那次模型调用买得到可见结果。
+//   把它收进 ABSENT_ORIGINS 才是错的（那会让一条侧栏行静默不出建议）。
+// 另注：`@deepseek-ai/dsh-client-ui-rewind` 这个 bundle 在 0.3.0-alpha.1 被移除
+// （`dsh/docs/upgrade-guide/v0.3.0-alpha.1/client-ui-rewind-removed/`），0.3.0-rc.1 树里
+// **没有任何包再创建** origin:'rewind' 的会话 ⇒ 该值今天只存在于历史会话上，
+// 所以这一格断言的是「表外值放行」这条判据，不是「rewind 会话很常见」。
+
+run("内核 0.3.0 新增的 'rewind' 必须放行（它是侧栏行，不是派生会话）", () => {
+  const verdict = decideAudience({ origin: 'rewind', cwd: '/srv/x', rules: [] });
+  assert.equal(verdict.action, 'proceed',
+    "'rewind' 是侧栏行（tree.ts:255 只挡 subagent/side；list.ts:181 原话 a rewind child is one）⇒ 必须放行");
+  assert.equal(verdict.reason, 'audience-open');
+  // 留痕口径：放行分支不产出 audience= 字段（只有跳过才打）。
+  assert.equal(audienceTraceFields(verdict), '');
+});
+
 run('cwd 缺席时不因目录被跳过（判不了就不跳，宁可多花一次也不静默失效）', () => {
   const verdict = decideAudience({ origin: undefined, cwd: undefined, rules: parseExcludeRules(BROADCAST) });
   assert.equal(verdict.action, 'proceed');

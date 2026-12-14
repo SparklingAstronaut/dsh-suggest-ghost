@@ -1,10 +1,12 @@
-# 逐格验证台账：10 个代次 × 5 个验证面
+# 逐格验证台账：11 个代次 × 5 个验证面
 
 面向读者的支持声明在 [README 的「支持的 DSH 内核」](../README.md#支持的-dsh-内核)。这篇记的是**验证本身**：每一代跑过哪几面、哪几面在这台机器上判不了、以及为什么总体判定不含设置面。
 
-最近一次全量复跑：2026-12-11（登记 `0.2.3-alpha.4` 时），明细 `../scripts/cross-kernel/out/across-kernels-2026-12-11T09-10-01-402Z.json`，逐代踩坑见 [`../scripts/cross-kernel/FINDINGS.md`](../scripts/cross-kernel/FINDINGS.md) §22 / §23。总体 **绿 10 / 红 0 / 未判定 0**（门禁分面另有 2 个未判定：0.1.2-rc.1 与 0.1.5-rc.3 的 `dsh-app-boot` 不导出 `evaluatePluginCompatibility`，那两代根本没有准入闸）。
+最近一次全量复跑：2026-12-14（登记 `0.3.0-rc.1` 时，Gitea #241），明细 `../scripts/cross-kernel/out/across-kernels-2026-12-14T01-55-03-986Z.json`，逐代踩坑见 [`../scripts/cross-kernel/FINDINGS.md`](../scripts/cross-kernel/FINDINGS.md) §25。总体 **绿 11 / 红 0 / 未判定 0**（门禁分面另有 2 个未判定：0.1.2-rc.1 与 0.1.5-rc.3 的 `dsh-app-boot` 不导出 `evaluatePluginCompatibility`，那两代根本没有准入闸）。
 
-上一次全量复跑：2026-11-26，明细 `../scripts/cross-kernel/out/across-kernels-2026-11-26T09-10-45-659Z.json`，当时是 9 代 **绿 9 / 红 0 / 未判定 0**。
+上一次全量复跑：2026-12-11（登记 `0.2.3-alpha.4` 时），明细 `../scripts/cross-kernel/out/across-kernels-2026-12-11T09-10-01-402Z.json`，当时是 10 代 **绿 10 / 红 0 / 未判定 0**。**本轮已逐项核对前十代的读数未被量具改动影响**（`found` / `shapes` / `applyRan` / `loaderMounted` / `registrationCount` / `verdict` 六项全等，见 FINDINGS §25.3）。
+
+再上一次：2026-11-26，明细 `../scripts/cross-kernel/out/across-kernels-2026-11-26T09-10-45-659Z.json`，当时是 9 代 **绿 9 / 红 0 / 未判定 0**。
 
 | DSH 内核 | 准入门禁 | 装配 + 投影注册 | 类型面 | UI 面（真 GUI 有截图） | 设置面（改键能不能写进去） |
 |---|---|---|---|---|---|
@@ -18,6 +20,7 @@
 | `0.2.2-rc.1` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ⏳ 未补跑（登记时只跑四面，见 `generations.ts` 该条 notes） | 🟡 同上 |
 | `0.2.2-rc.5` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ✅ FINDINGS §22.8（`docs/cross-kernel-shots/0.2.2-rc.5-ui-ghost.png`，真宿主 + 真 Chromium 那一帧） | 🟡 同上，写面另有真实例读数（见下） |
 | `0.2.3-alpha.4` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ⏳ 未判定（登记时只跑四面，见 `generations.ts` 该条 notes） | 🟡 同上 |
+| `0.3.0-rc.1` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ⏳ 未判定（登记时只跑四面，见 `generations.ts` 该条 notes） | 🟡 同上 |
 
 ## 设置面那一列的 🟡 是量具边界，不是插件缺陷
 
@@ -41,15 +44,16 @@ $ npm run verify:overlay-slot
   0.2.2-rc.1     ✅ 提供该槽 命中 5 个文件
   0.2.2-rc.5     ✅ 提供该槽 命中 5 个文件
   0.2.3-alpha.4  ✅ 提供该槽 命中 6 个文件
-合计：10 代次 | 提供 10 | 不提供 0 | 未判定 0
+  0.3.0-rc.1     ✅ 提供该槽 命中 7 个文件
+合计：11 代次 | 提供 11 | 不提供 0 | 未判定 0
 ```
 
 判据是**在被测代次的已安装树里找那个槽名的声明处**（只读文件，不装包、不跑内核）：
 找得到 = 提供；找不到 = 不提供；树没装 = 未判定（不是通过）。声明处是
 `@deepseek-ai/dsh-client-ui-input-trigger/lib/client.js`。
 
-这一列的价值是**守卫**而不是补洞（2026-12-11 补跑 `0.2.3-alpha.4`：10 代全提供）：补它之前我猜"某代次可能不提供该槽 ⇒ 失败提示静默不出现"，
-实测九个代次全提供，那个洞今天不存在。将来哪一版内核把它去掉，这里会 ❌，
+这一列的价值是**守卫**而不是补洞（2026-12-14 补跑 `0.3.0-rc.1`：11 代全提供）：补它之前我猜"某代次可能不提供该槽 ⇒ 失败提示静默不出现"，
+实测十一个代次全提供，那个洞今天不存在。将来哪一版内核把它去掉，这里会 ❌，
 而不是让用户对着一个不显示的提示行猜。
 
 因此**总体判定只由装配面 + 投影面决定**，设置面单列一列报出去：把它计入总体会让 9 代全部从绿变"未判定"，那等于用一把测不到的尺子覆盖掉已有的信号。
@@ -66,11 +70,13 @@ $ npm run verify:overlay-slot
 ## 复跑
 
 ```bash
-npm run verify:kernels        # 十代回归；代次清单只有一处事实来源：scripts/cross-kernel/generations.ts
+npm run verify:kernels        # 十一代回归；代次清单只有一处事实来源：scripts/cross-kernel/generations.ts
 node scripts/cross-kernel/type-surface.ts   # 类型面
 ```
 
 新增一根内核时的动作顺序：登记进 `generations.ts` → 复跑 → 只有安装面需要补 peer 枚举项（准入面不需要，理由见两套口径那节）。`0.2.2-rc.1` 与 `0.2.2-rc.5` 都没有补枚举项，只登记 + 重跑就全绿；
-`0.2.3-alpha.4` 是**例外**：它跨了一个 minor，安装面（npm/pnpm 不带 `includePrerelease`）对 `^0.2.2-alpha.2` 判假，所以 peer 补了 `^0.2.3-alpha.4`、`engines.dsh` 补了 `>=0.2.3-alpha.4 <0.2.4-0`（见 [cross-kernel-support.md](./cross-kernel-support.md) 的两套口径）。
+`0.2.3-alpha.4` 与 `0.3.0-rc.1` 都是**例外**：各自跨了一个 minor，安装面（npm/pnpm 不带 `includePrerelease`）对上一根的 `^` 枚举判假，所以 peer 各补了 `^0.2.3-alpha.4` / `^0.3.0-rc.1`、`engines.dsh` 各补了一条 tuple 条款（见 [cross-kernel-support.md](./cross-kernel-support.md) 的两套口径）。
 
-逐轮踩坑见 [`../scripts/cross-kernel/FINDINGS.md`](../scripts/cross-kernel/FINDINGS.md)；本轮（登记 `0.2.3-alpha.4`）是 §24，其中 §24.4 / §24.5 两条与插件代码无关，却分别制造了一个**假红**与一个**既有红**。
+⚠️ 补 `engines.dsh` 时**追加新条款**，不要把上一根的 `<0.2.4-0` 改成 `<0.4.0-0`：后者会让 `0.2.4` ~ `0.2.99` 这些**从未发布也从未验过**的版本一起被放行（实测 `0.2.4` 在旧写法下 peer 判真而 engines 判假，两者本就不齐——追加条款不扩大这个缺口，改上界会）。
+
+逐轮踩坑见 [`../scripts/cross-kernel/FINDINGS.md`](../scripts/cross-kernel/FINDINGS.md)；本轮（登记 `0.3.0-rc.1`）是 §25，其中 §25.2 又是一条**量具欠新内核**的假红（`sessionProjections.registrations` → `viewCells` 改名），§24.4 / §24.5 是上一轮的同族两条。

@@ -222,19 +222,43 @@ try {
   });
   if (!ctx.agents) throw new Error('没有 ctx.agents（AgentRegistry 未装配）');
 
+  // 注册表字段名**逐代不同**（Gitea #241 实测）：0.1.x ~ 0.2.3 叫 registrations
+  // （dsh-session-projection/lib/index.js:54 / :61），0.3.0 起改名 viewCells（:74）。
+  // 两者都是 private 字段（类型面 private readonly registrations / viewCells），
+  // 内核只是换了名字，语义与值形状不变（Map<key, {def, cells, refs}>）。
+  // ⚠️ 本段在 String.raw 模板里，**不许写反引号**（上面 220 行那条警告说的是同一件事，
+  // 本次又踩了一次：三个反引号把模板提前闭合 ⇒ 整脚本 ERR_INVALID_TYPESCRIPT_SYNTAX）。
+  // 与上面 profileContext 那两个键同一条理由：**量具欠新内核时多给一个读法**，
+  // 换十一代共用同一段 worker；只读旧名会让 0.3.0 整代假红，而插件其实没问题。
   const svc = ctx.get?.('sessionProjections') ?? null;
-  const regs = svc?.registrations;
+  const regs = svc?.registrations ?? svc?.viewCells ?? null;
+  const regsField = svc?.registrations instanceof Map ? 'registrations'
+    : (svc?.viewCells instanceof Map ? 'viewCells' : 'none');
   const unit = regs instanceof Map ? regs.get(projectionKey) : undefined;
   const def = unit?.def ?? null;
   if (def) {
     const hasTopView = typeof def.view === 'function';
     const hasWireView = typeof def.wire?.view === 'function';
     const hasSchema = !!def.schema;
-    const hasStateSchema = !!def.stateSchema;
-    result.registered = { key: projectionKey, found: true, registrationCount: regs.size };
+    // stateSchema 的**落脚点**也逐代不同：0.2.3 及以前它在投影注册表的 def 上
+    // （acquire 的 erased 带 stateSchema/init/apply）；0.3.0 起投影注册表只 erase
+    // {key, wire, stateVersion}，状态定义改由 ctx.sessionData 持有
+    // （lib/index.js:151 的 this.ctx.sessionData.register(definition) ⇒
+    //  dsh-session-data/lib/index.js:83-90 的 entries.get(key).def.stateSchema）。
+    // ⇒ 两处都查，并把**查在哪一处**记进产物：只查一处会让另一代假红或假绿。
+    const dataSvc = ctx.get?.('sessionData') ?? null;
+    const dataEntries = dataSvc?.states?.entries;
+    const dataDef = dataEntries instanceof Map ? dataEntries.get(projectionKey)?.def : undefined;
+    const stateSchemaAt = def.stateSchema !== undefined ? 'projection'
+      : (dataDef?.stateSchema !== undefined ? 'sessionData' : 'absent');
+    const hasStateSchema = stateSchemaAt !== 'absent';
+    result.registered = {
+      key: projectionKey, found: true, registrationCount: regs.size,
+      registryField: regsField, stateSchemaAt,
+    };
     result.shapes = {
       hasTopView, hasWireView, hasSchema, hasStateSchema,
-      stateVersion: def.stateVersion ?? null,
+      stateVersion: def.stateVersion ?? dataDef?.stateVersion ?? null,
       modernShape: hasStateSchema && hasWireView && !hasTopView,
       legacyShape: hasSchema && hasTopView && !hasStateSchema,
     };
@@ -242,7 +266,10 @@ try {
     result.registered = {
       key: projectionKey, found: false,
       registrationCount: regs instanceof Map ? regs.size : null,
-      reason: regs instanceof Map ? 'registrations 里没有该 key' : 'sessionProjections.registrations 不是 Map（可能未组合）',
+      registryField: regsField,
+      reason: regs instanceof Map
+        ? 'registrations/viewCells 里没有该 key'
+        : 'sessionProjections.registrations 与 .viewCells 都不是 Map（可能未组合）',
     };
   }
   // ── 判据 4：设置面（本单新增：五个键位里三个是新 volatile 配置项）──────────
@@ -539,6 +566,11 @@ async function runOne(version) {
     // 注册表在 `svc.registrations`，是 **Map<key, {def, cells, refs}>**——不是
     // `svc.get(key)`。第一版用 `reg.get(...)` 永远 undefined，7 代全报"未注册"；
     // 那是判据错，不是插件错。这里读 `registrations.get(PROJECTION_KEY).def` 验**形状**。
+    //
+    // ⚠️ 2026-12-14（Gitea #241）补：这张表在 **0.3.0 改名成 `viewCells`**，worker 现在
+    // 两个名字都读并把命中记进 `registered.registryField`；`stateSchema` 的落脚点也逐代
+    // 不同（0.3.0 起在 `ctx.sessionData` 上），记进 `registered.stateSchemaAt`。
+    // 只读旧名 ⇒ 0.3.0 整代假红（第一次跑就是这样，见 FINDINGS §25）。
     let registered = WORKER.registered ?? { key: PROJECTION_KEY, found: false, reason: 'worker 未回报' };
     let shapes = WORKER.shapes ?? null;
 
