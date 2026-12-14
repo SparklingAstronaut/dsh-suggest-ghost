@@ -13,7 +13,7 @@ import {
 } from '@deepseek-ai/dsh-llm';
 import type { FinishReason, GenerateOptions, Message, StreamChunk } from '@deepseek-ai/dsh-llm';
 import type { Session } from '@deepseek-ai/dsh-session';
-import { deriveEventMessage } from '@deepseek-ai/dsh-session/surface';
+import { deriveEventMessage } from '@deepseek-ai/dsh-session';
 import { deadline, MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout';
 import { PROJECTION_KEY } from './domain.js';
 import type { SuggestGhostSuggested } from './domain.js';
