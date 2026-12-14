@@ -20,6 +20,14 @@ All notable changes to this project will be documented in this file.
   修法是一行软链重指，但 **HMR 不够、必须整进程重启**（动态 import 在旧进程里已被缓存，
   实测热重载后栈仍指向旧 npx 目录）。
 
+- **`0.3.0-rc.1` 的 UI 面补测通过：幽灵真的上屏**（FINDINGS §26.6）。用本仓已有的
+  `scripts/cross-kernel/gui-round.ts`（真沙箱实例 + 真 Chromium + 真模型回合）补测，
+  读数 `shown=true` / `display=block` / 18 字符正文，截图
+  `docs/cross-kernel-shots/0.3.0-rc.1-ui-ghost.png`。⇒ 台账的 UI 面那一列从 ⏳ 未判定改成 ✅。
+  ⚠️ 第一次跑是 **FAIL 而原因在驱动器不在插件**（工作区选择器没关掉，三轮问题全打进列表），
+  第二次跑同一命令就 PASS；且宿主日志那 10 行判据全是 0 而 verdict 是 PASS——
+  那些行都是 debug 级、沙箱跑在默认 warn ⇒ 决定性判据在浏览器侧。
+
 - **`stream-register-failed` 现在带栈**（与 §24.4 给设置写面补 `settings.writeStack` 同一条理由）。
   只凭那句 message 认不出成因——`cannot get property "root" without inject` 在 30 个包里都能发生；
   是栈把它指向 `dsh-typert-protocol` 的 `provideInvocationAccessor`，才顺着解析路径发现陈旧软链。

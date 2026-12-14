@@ -2551,13 +2551,46 @@ devkit 的宿主侧热重载，插件确实重新 `apply()` 了（`stream-regist
   `failed to import: ENOENT … node_modules/.pnpm/@deepseek-ai+schemastery@3…`
   ——另一条**陈旧 `.pnpm` 路径**，与 §26.2 同族（环境产物过期，不是代码）。
 
-### 26.6 未判定
+### 26.6 UI 面补测：**幽灵真的上屏了**（第一版写的是"未判定"，当晚被自己的脚本推翻）
 
-- **幽灵有没有真的上屏**：本轮在真 GUI 里发了一问一答（新会话、回合已结束、草稿为空），
-  overlay 在场但 `data-shown="0"`。客户端收到的建议格属于 `session-73747fd1`
-  （2026-12-10 的 apbot_server 会话），而开着的是新会话 ⇒ 落在 §1c 的第 3 种成因
-  「归属不符」上，**但也可能**是模型返回了空正文（第 1 种）。
-  两者的留痕（`suggestion generated` / `suggestion dropped (empty or filtered)`）都是
-  **debug 级**，而真宿主跑在默认 `warn` ⇒ **这一格记未判定，不记绿也不记红**。
-   判定它的成本很低：带 `DSH_SUGGEST_GHOST_TRACE=debug` 重启一次宿主
-  （那次重启同时会把 §26.4 的软链修好生效）。
+第一次在真宿主里判不了，是因为真宿主跑在默认 `warn`，而
+`suggestion generated` / `suggestion dropped (empty or filtered)` 都是 **debug** 级
+⇒ "生成了但没上屏"与"压根没生成"在日志里同形。当晚改用本仓已有的
+`scripts/cross-kernel/gui-round.ts`（单代次 UI 驱动器：真沙箱实例 + 真 Chromium + 真模型回合）
+在 `0.3.0-rc.1` 上补测，**判定 PASS**：
+
+```
+"ghost": { "exists": true, "shown": true, "display": "block", "visible": true,
+           "chars": 18, "sample": "再给一条 netstat 的等价命令" }
+verdict: PASS
+```
+
+截图：`docs/cross-kernel-shots/0.3.0-rc.1-ui-ghost.png`（composer 区域，浅灰幽灵 + Tab 键提示）。
+
+⇒ **`docs/verification.md` 的 UI 面那一列从 ⏳ 未判定改成 ✅**，
+`0.3.0-rc.1` 与 `0.2.2-rc.5` 同为"六面里有截图的那一代"。
+
+⚠️ **三条读法上的坑，都真实踩了，写下来省下一次**：
+
+1. **第一次跑是 FAIL，而 FAIL 的原因在驱动器不在插件**：工作区选择器没关掉
+   （`pickerClosed.composerReady=false`、`dialogGone=false`、`phase="inert"`），
+   三轮问题全打进了选择器列表（`probeAfterType.draft=0`、`aeAria="选择工作区"`）。
+   这正是 skill §1b 点名的"失败率最高、也最容易被误判"的那一步。
+   **第二次跑同一命令就 PASS 了**（沙箱已热、工作区已设）⇒ 判 FAIL 之前先问
+   "是插件没出，还是驱动器没走到 composer"。
+2. **宿主日志那 10 行判据全是 0，而 verdict 是 PASS**。`suggestion generated` /
+   `push landed` 都是 debug 级，沙箱跑在默认 `warn` ⇒ 那些 0 与"没发生"同形。
+   ⇒ 又一次"用计数为 0 当级别证据"（§6 第四次踩同一条的那族）。
+   **决定性判据在浏览器侧**：`shown=true` + `display=block` + 18 字符正文。
+3. **流式通道在沙箱里同样是死的**（`stream unavailable … no active Remote method
+   exports this endpoint`），而幽灵**照常整块上屏**——这与 §26.1 的降级语义一致：
+   通道死 ⇒ 退回整块到达，不是不出现。⇒ 别把"幽灵上屏"读成"流式也好了"。
+
+### 26.7 仍未判定的
+
+- **设置写面**在 `0.3.0-rc.1` 上仍未判定（跨内核 harness 的固有限制：合成启动里没有
+  "该命名空间的可配置 bundle 条目"，`dsh-settings/lib/index.js:501-504` 直接拒）。
+  真实例读数只有 `0.2.2-rc.5` 那一根（FINDINGS §23 / PR !186）。
+- **逐帧提前量**（`streamingDelivery: true` 下幽灵逐段变长）在 `0.3.0-rc.1` 上未判定：
+  通道要等 §26.4 的软链修好在**新进程**里生效后才测得到。
+- **`0.3.0` 正式版**发布后仍要另登一条重跑（本代是 `next` dist-tag）。

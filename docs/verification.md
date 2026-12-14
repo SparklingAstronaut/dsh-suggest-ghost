@@ -20,7 +20,7 @@
 | `0.2.2-rc.1` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ⏳ 未补跑（登记时只跑四面，见 `generations.ts` 该条 notes） | 🟡 同上 |
 | `0.2.2-rc.5` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ✅ FINDINGS §22.8（`docs/cross-kernel-shots/0.2.2-rc.5-ui-ghost.png`，真宿主 + 真 Chromium 那一帧） | 🟡 同上，写面另有真实例读数（见下） |
 | `0.2.3-alpha.4` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ⏳ 未判定（登记时只跑四面，见 `generations.ts` 该条 notes） | 🟡 同上 |
-| `0.3.0-rc.1` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ⏳ 未判定（登记时只跑四面，见 `generations.ts` 该条 notes） | 🟡 同上 |
+| `0.3.0-rc.1` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ✅ FINDINGS §26.6（`docs/cross-kernel-shots/0.3.0-rc.1-ui-ghost.png`，真沙箱实例 + 真 Chromium + 真模型回合，`shown=true` / 18 字符） | 🟡 同上 |
 
 ## 设置面那一列的 🟡 是量具边界，不是插件缺陷
 
