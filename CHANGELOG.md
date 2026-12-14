@@ -6,6 +6,25 @@ All notable changes to this project will be documented in this file.
 
 ### 新增
 
+- **DSH 升到 `0.3.0-rc.1` 之后的真宿主核查**：插件装得上、出得了建议，但**流式投递那一路是死的**，
+  死因是一条 **2026-10-29 留下的陈旧软链**（FINDINGS §26）。
+  `@deepseek-ai/dsh-typert-protocol` 不在本包任何依赖字段里（#110 的硬约束），运行时靠**解析**拿包；
+  真宿主里插件是 `link:` 进 profile 的 ⇒ 解析命中仓库自己的 `node_modules`，
+  而那条软链一直指着 dsh `0.2.1-rc.5` 的 npx 安装。那一份的 `provideInvocationAccessor`
+  读**字符串** `ctx.root`，cordis 的 `ReflectService` 对未声明 inject 的属性直接抛
+  `cannot get property "root" without inject`；`0.3.0-rc.1` 那一份改读
+  `ctx[Context.root]`（**symbol**）⇒ 不抛。用户开着 `streamingDelivery: true`
+  ⇒ 这是**用户可见的静默降级**（幽灵退回整块到达）。
+  ⚠️ **十代矩阵从未看见过它**：`verify-across-kernels.ts` 拷插件副本时不拷 `node_modules`
+  ⇒ 每一代都解析到自己树里那份协议包。"矩阵绿"与"真宿主好"问的是**两个解析根**。
+  修法是一行软链重指，但 **HMR 不够、必须整进程重启**（动态 import 在旧进程里已被缓存，
+  实测热重载后栈仍指向旧 npx 目录）。
+
+- **`stream-register-failed` 现在带栈**（与 §24.4 给设置写面补 `settings.writeStack` 同一条理由）。
+  只凭那句 message 认不出成因——`cannot get property "root" without inject` 在 30 个包里都能发生；
+  是栈把它指向 `dsh-typert-protocol` 的 `provideInvocationAccessor`，才顺着解析路径发现陈旧软链。
+  取 4 帧：这条留痕每次 apply 最多一行，栈太长会把日志冲掉。
+
 - **内核 `0.3.0` 线进入支持范围（从 `0.3.0-rc.1` 起）**（Gitea #241）。
   `engines.dsh` 追加 `>=0.3.0-rc.1 <0.4.0-0`，六个 `@deepseek-ai/dsh-*` peer 各追加
   `^0.3.0-rc.1`；代次表登记第 11 代，`src/kernel-compat.ts` 三个探针各补一格

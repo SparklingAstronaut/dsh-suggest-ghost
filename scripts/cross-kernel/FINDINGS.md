@@ -2448,3 +2448,116 @@ const regsField = svc?.registrations instanceof Map ? 'registrations'
 ⇒ 反过来说清代价：engines 会长一直长下去。哪天它长到难读，正确的动作不是"精简历史"，
 而是**按元组折叠**（例如把同一 `[major.minor]` 的连续条款合成一条），那是另一轮的判断。
 FINDINGS 与代次表是历史，engines 是声明——**别让声明的整洁要求去改历史**。
+
+---
+
+## 26. DSH 升到 `0.3.0-rc.1` 之后的真宿主核查：一个**十代矩阵从未看见过**的死通道（2026-12-14）
+
+### 26.1 结论
+
+用户把宿主升到 `0.3.0-rc.1`（registry 的 `latest` 也切到了它）之后核查真宿主。
+插件**装得上、出得了建议**，但**流式投递那一路是死的**，而且死因不在内核、不在插件代码，
+在**一条 2026-10-29 留下的陈旧软链**上。
+
+| 面 | 读数 |
+|---|---|
+| 准入 | 不在 `disabling profile plugin` / `skipping profile bundle` 两张表里 ⇒ 装载通过 |
+| client | `dsh-suggest-ghost/client.js` 在宿主的插件 bundle 列表里；`#dsh-suggest-ghost-overlay` 与 `style[data-plugin-css="dsh-suggest-ghost"]` 都在 DOM 上 |
+| host 出建议 | `cordis.patch.yml` 的 `_push.rev` 从 **41281 → 41299**，载荷带 `frame:1, final:true` 的真建议 |
+| client 收建议 | `push-cell: reason=suggestion-cell-changed … applies=76`（debug 级，从浏览器 console 取的） |
+| **流式通道** | ❌ **死**：宿主 `stream-register-failed`，客户端 `stream unavailable … no active Remote method exports this endpoint` |
+
+⚠️ 用户配置里 `streamingDelivery: true` ⇒ 这条死通道是**用户可见的静默降级**
+（幽灵退回整块到达），不是"反正没人用"。
+
+### 26.2 死因：陈旧软链 + cordis 4.2 的字符串属性门
+
+给 `traceFault('stream-register-failed', …)` 补了栈留痕之后，成因一次就定位了
+（本条的另一半产出，见 §26.4）：
+
+```
+cannot get property "root" without inject
+  at provideInvocationAccessor (…/1e7f6d9597241db0/node_modules/@deepseek-ai/dsh-typert-protocol/lib/index.js:360:24)
+  at bindTypertRemote            (…/lib/index.js:331:23)
+  at new TypertRemoteService     (…/lib/index.js:…)
+```
+
+注意那个 npx 目录：**`1e7f6d9597241db0` 是 dsh `0.2.1-rc.5` 的安装**，而宿主跑的是
+`b86ed90107c62dab`（`0.3.0-rc.1`）。链路是：
+
+1. 本插件要 `import '@deepseek-ai/dsh-typert-protocol'`，而它**不在任何依赖字段里**
+   （#110 的硬约束：≤0.2.0 的准入门禁是 peers-only，写进 `peerDependencies` 会被当硬要求 ⇒
+   插件从 0.1.7-rc.1 / 0.2.0-rc.2 上整个消失）。⇒ 运行时靠**解析**拿包。
+2. 真宿主里插件是 `link:` 进 profile 的 ⇒ Node 从**仓库真实路径**往上找 ⇒
+   命中 `node_modules/@deepseek-ai/dsh-typert-protocol`。
+3. 那条软链是 **2026-10-29 16:12** 建的，指向 `1e7f6d9597241db0`（dsh 0.2.1-rc.5）。
+4. **0.2.1-rc.5 那份**的 `provideInvocationAccessor` 读 `ctx.root`（**字符串**属性）；
+   cordis 的 `ReflectService` get trap 对"非 special、未注册"的属性抛
+   `cannot get property "X" without inject`。`root` 三关都不过
+   （`isSpecialProperty`：symbol / 保留词 / 纯数字 / `_` 前缀，`root` 一个都不是）。
+5. **0.3.0-rc.1 那份**改读 `ctx[Context.root]`，而 `Context.root = Symbol.for("cordis.root")`
+   是 **symbol** ⇒ 第一关就过 ⇒ 不抛。
+
+⇒ 逐代核对（`grep -c 'ctx\.root'`）：
+
+| 代次 | `dsh-typert-protocol` | 读字符串 `ctx.root` |
+|---|---|---|
+| 0.2.1-rc.5 | 0.2.1-rc.5 | **是**（2 处） |
+| 0.2.2-rc.5 | 0.2.2-rc.5 | **是**（2 处） |
+| 0.2.3-alpha.4 | 0.2.3-alpha.4 | 否 |
+| 0.3.0-rc.1 | 0.3.0-rc.1 | 否（改读 symbol） |
+
+### 26.3 为什么十代矩阵**从未看见过**它
+
+`verify-across-kernels.ts:511-512` 把插件拷成实体副本时只拷
+`package.json` / `cordis.patch.yml` / `icon.svg` / `lib` / `locale` / `assets` / `docs`
+——**不拷 `node_modules`**。⇒ 副本里的动态 import 落到**被测那一代自己的树**上，
+每一代都解析到自己那份协议包，于是十代全绿。
+
+而真宿主解析的是**仓库那份 `node_modules`**，那里挂着一条 **10 月 29 日**留下的软链。
+⇒ **"矩阵绿"与"真宿主好"问的是两个解析根**。这与 §22.10 是同族问题的另一面：
+那一轮记的是"沙箱副本没挂 node_modules ⇒ 流式在沙箱里从没注册上"，
+这一轮记的是"**挂了，但挂的是三个月前那一代**"。
+
+⇒ 判据：**凡靠"解析"而不是依赖字段拿到的包，都要把"解析到的是哪一份"打出来**。
+本次的自证手段就是 `createRequire(<lib 里的文件>).resolve(...)` + 读那份的 `package.json` 版本。
+
+### 26.4 修法与它的一个反直觉之处
+
+修法本身是一行：把软链指向**运行中内核**那一份。
+
+```bash
+ln -sfn ~/.npm/_npx/b86ed90107c62dab/node_modules/@deepseek-ai/dsh-typert-protocol \
+        <repo>/node_modules/@deepseek-ai/dsh-typert-protocol
+```
+
+⚠️ **反直觉之处：HMR 不够，必须整进程重启。** 实测改完软链后 `touch lib/index.js` 触发
+devkit 的宿主侧热重载，插件确实重新 `apply()` 了（`stream-register-failed` 的计数从 `#2`
+回到 `#1`，证明是新的 apply），**但栈仍然指向旧的 npx 目录**——
+动态 `import()` 在那个进程里已经解析过、被缓存住了。⇒ 判"修好没有"只认**新进程**的日志。
+
+⚠️ 第二条教训（与 §24.4 同族，这是第二次）：`traceFault` 只打 message 时，
+`cannot get property "root" without inject` 这句话在 30 个包里都能发生。
+§24.4 给设置写面补了 `settings.writeStack`，这次给流式注册补了同款栈留痕
+（4 帧，`src/index.ts` 的 catch 里）。**没有它，这一轮定位不出成因。**
+
+### 26.5 顺带核到的两件（不是本插件的，但同一次升级暴露）
+
+- **两个插件被这次升级挡在门外**，日志里各有明确的拒绝理由：
+  `@deepseek-ai/dsh-webhook@0.2.2-rc.5`（8 个 peer 逐字钉死 `0.2.2-rc.5`）与
+  `dsh-gitea-dispatch@0.1.0`（`engines.dsh: ">=0.2.2-rc.1 <0.3.0-0"`）。
+  两者都是**声明面落后**，不是代码坏。
+- `dsh-group-status` 在热重载时报
+  `failed to import: ENOENT … node_modules/.pnpm/@deepseek-ai+schemastery@3…`
+  ——另一条**陈旧 `.pnpm` 路径**，与 §26.2 同族（环境产物过期，不是代码）。
+
+### 26.6 未判定
+
+- **幽灵有没有真的上屏**：本轮在真 GUI 里发了一问一答（新会话、回合已结束、草稿为空），
+  overlay 在场但 `data-shown="0"`。客户端收到的建议格属于 `session-73747fd1`
+  （2026-12-10 的 apbot_server 会话），而开着的是新会话 ⇒ 落在 §1c 的第 3 种成因
+  「归属不符」上，**但也可能**是模型返回了空正文（第 1 种）。
+  两者的留痕（`suggestion generated` / `suggestion dropped (empty or filtered)`）都是
+  **debug 级**，而真宿主跑在默认 `warn` ⇒ **这一格记未判定，不记绿也不记红**。
+   判定它的成本很低：带 `DSH_SUGGEST_GHOST_TRACE=debug` 重启一次宿主
+  （那次重启同时会把 §26.4 的软链修好生效）。
