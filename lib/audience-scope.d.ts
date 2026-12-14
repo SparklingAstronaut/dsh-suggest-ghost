@@ -59,6 +59,32 @@ export declare const EXCLUDE_CWD_MAX_CHARS = 10000;
  *
  * 与本仓在 peer 枚举上的取向一致：**如实枚举，不用 `*` 把「没验过」说成「支持」**。
  *
+ * ## 那个预言已经兑现了一次（2026-12-14 实测，Gitea #241）
+ *
+ * 内核 0.3.0 线真给 `SessionOrigin` 加了**第三个值**：
+ *
+ * ```ts
+ * // 0.2.3-alpha.4  lib/types/types.d.ts:108  export type SessionOrigin = 'subagent' | 'side';
+ * // 0.3.0-rc.1     lib/types/types.d.ts:116  export type SessionOrigin = 'subagent' | 'side' | 'rewind';
+ * ```
+ *
+ * 而 `rewind` 与表里那两个**不同构**——它是**侧栏行**，不是派生会话：
+ *
+ * - `dsh-client-ui-workspace/src/client/tree.ts:255` 的 `sessionVisible` 只把
+ *   `subagent` / `side` 判 `false`；
+ * - `dsh-api-session-controller/src/list.ts:181` 的注释原话：「Subagent children and side
+ *   conversations are not sidebar rows, so they take no result slot; **a rewind child is one**」；
+ * - `dsh-session/src/types.ts:128`：「A `rewind` child is listed and used like an ordinary Session」。
+ *
+ * ⇒ **`ABSENT_ORIGINS` 不收它**，放行是对的：输入框前面可能有人，那次调用买得到可见结果。
+ * 换成「非空即跳过」的写法，这一类会被静默跳过，而日志里还写着一条看似合理的 `audience=…`。
+ * 断言在 `scripts/audience-scope-smoke.ts` 的 ④c 格。
+ *
+ * ⚠️ 别把这条读成「rewind 会话很多」：`@deepseek-ai/dsh-client-ui-rewind` 这个 bundle 在
+ * 0.3.0-alpha.1 被**移除**（`dsh/docs/upgrade-guide/v0.3.0-alpha.1/client-ui-rewind-removed/`），
+ * 0.3.0-rc.1 树里没有任何包再创建 `origin: 'rewind'` 的会话
+ * （`grep -RIn "origin: 'rewind'"` 零命中）⇒ 该值今天只存在于历史会话上。
+ *
  * ## 两个值在产品面上同构（2026-12-11 实测，树 `~/dsh-versions/0.2.3-alpha.4`）
  *
  * - 都不是侧栏行：`dsh-client-ui-workspace/src/client/tree.ts:255` 的 `sessionVisible`
@@ -154,7 +180,8 @@ export declare function matchExcludeRule(cwd: string | undefined, rules: readonl
 export interface AudienceInput {
     /**
      * `session.header.origin`；`'subagent'` = 子代理会话，`'side'` = 侧边会话
-     * （内核 0.2.3 起 `SessionOrigin = 'subagent' | 'side'`，见 {@link ABSENT_ORIGINS}）。
+     * （内核 0.2.3 起 `SessionOrigin = 'subagent' | 'side'`，0.3.0 起再加 `'rewind'`
+     * ——它是侧栏行、**不在** {@link ABSENT_ORIGINS} 里，见上面「那个预言已经兑现了一次」）。
      */
     readonly origin: string | undefined;
     /** `session.header.cwd`；缺席 = 判不了目录（此时只可能因派生会话被跳过）。 */

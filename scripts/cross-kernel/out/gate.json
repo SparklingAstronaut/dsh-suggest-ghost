@@ -1,26 +1,26 @@
 {
   "task": "task-1 (T-GATE)",
-  "generatedAt": "2026-12-11T09:10:01.701Z",
-  "nonce": "gate-33f40b96",
-  "pluginRoot": "/home/wujue/workspace/dsh-plugins/dsh-suggest-ghost/wt/238-239",
+  "generatedAt": "2026-12-14T01:55:04.301Z",
+  "nonce": "gate-3300032a",
+  "pluginRoot": "/home/wujue/workspace/dsh-plugins/dsh-suggest-ghost/wt/kernel-030-adapt",
   "plugin": {
     "name": "dsh-suggest-ghost",
     "version": "0.13.0-beta.0",
-    "enginesDsh": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0",
+    "enginesDsh": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0 || >=0.3.0-rc.1 <0.4.0-0",
     "dshPeers": {
-      "@deepseek-ai/dsh-llm": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
-      "@deepseek-ai/dsh-session": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
-      "@deepseek-ai/dsh-session-projection": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
-      "@deepseek-ai/dsh-settings": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
-      "@deepseek-ai/dsh-storage-domain": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
-      "@deepseek-ai/dsh-timeout": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4"
+      "@deepseek-ai/dsh-llm": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
+      "@deepseek-ai/dsh-session": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
+      "@deepseek-ai/dsh-session-projection": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
+      "@deepseek-ai/dsh-settings": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
+      "@deepseek-ai/dsh-storage-domain": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
+      "@deepseek-ai/dsh-timeout": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1"
     }
   },
   "referencePlugin": null,
   "kernelRoot": "/home/wujue/dsh-versions",
   "dshHomeRedirected": {
-    "DSH_HOME": "/tmp/gate-33f40b96-Ue4lsN",
-    "tempHome": "/tmp/gate-33f40b96-Ue4lsN"
+    "DSH_HOME": "/tmp/gate-3300032a-FVI6wc",
+    "tempHome": "/tmp/gate-3300032a-FVI6wc"
   },
   "outOfBoundsCheck": {
     "scanned": "/home/wujue/.dsh",
@@ -44,33 +44,33 @@
       "verdictReason": "dsh-app-boot@0.1.2-rc.1 present but does not define evaluatePluginCompatibility; this generation runs no plugin admission gate",
       "declaredSupported": {
         "viaEnginesDsh": true,
-        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0",
+        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0 || >=0.3.0-rc.1 <0.4.0-0",
         "semanticsNote": "declared support is computed from the real manifest engines.dsh range; the peer ranges are recorded separately below",
         "viaPeers": true
       },
       "declaredPeers": {
         "@deepseek-ai/dsh-llm": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session-projection": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-settings": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-storage-domain": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-timeout": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         }
       },
@@ -119,33 +119,33 @@
       "verdictReason": "dsh-app-boot@0.1.5-rc.3 present but does not define evaluatePluginCompatibility; this generation runs no plugin admission gate",
       "declaredSupported": {
         "viaEnginesDsh": true,
-        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0",
+        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0 || >=0.3.0-rc.1 <0.4.0-0",
         "semanticsNote": "declared support is computed from the real manifest engines.dsh range; the peer ranges are recorded separately below",
         "viaPeers": true
       },
       "declaredPeers": {
         "@deepseek-ai/dsh-llm": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session-projection": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-settings": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-storage-domain": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-timeout": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         }
       },
@@ -235,33 +235,33 @@
       "verdictReason": null,
       "declaredSupported": {
         "viaEnginesDsh": true,
-        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0",
+        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0 || >=0.3.0-rc.1 <0.4.0-0",
         "semanticsNote": "declared support is computed from the real manifest engines.dsh range; the peer ranges are recorded separately below",
         "viaPeers": true
       },
       "declaredPeers": {
         "@deepseek-ai/dsh-llm": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session-projection": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-settings": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-storage-domain": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-timeout": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         }
       },
@@ -362,33 +362,33 @@
       "verdictReason": null,
       "declaredSupported": {
         "viaEnginesDsh": true,
-        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0",
+        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0 || >=0.3.0-rc.1 <0.4.0-0",
         "semanticsNote": "declared support is computed from the real manifest engines.dsh range; the peer ranges are recorded separately below",
         "viaPeers": true
       },
       "declaredPeers": {
         "@deepseek-ai/dsh-llm": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session-projection": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-settings": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-storage-domain": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-timeout": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         }
       },
@@ -489,33 +489,33 @@
       "verdictReason": null,
       "declaredSupported": {
         "viaEnginesDsh": true,
-        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0",
+        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0 || >=0.3.0-rc.1 <0.4.0-0",
         "semanticsNote": "declared support is computed from the real manifest engines.dsh range; the peer ranges are recorded separately below",
         "viaPeers": true
       },
       "declaredPeers": {
         "@deepseek-ai/dsh-llm": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session-projection": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-settings": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-storage-domain": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-timeout": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         }
       },
@@ -624,33 +624,33 @@
       "verdictReason": null,
       "declaredSupported": {
         "viaEnginesDsh": true,
-        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0",
+        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0 || >=0.3.0-rc.1 <0.4.0-0",
         "semanticsNote": "declared support is computed from the real manifest engines.dsh range; the peer ranges are recorded separately below",
         "viaPeers": true
       },
       "declaredPeers": {
         "@deepseek-ai/dsh-llm": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session-projection": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-settings": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-storage-domain": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-timeout": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         }
       },
@@ -759,33 +759,33 @@
       "verdictReason": null,
       "declaredSupported": {
         "viaEnginesDsh": true,
-        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0",
+        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0 || >=0.3.0-rc.1 <0.4.0-0",
         "semanticsNote": "declared support is computed from the real manifest engines.dsh range; the peer ranges are recorded separately below",
         "viaPeers": true
       },
       "declaredPeers": {
         "@deepseek-ai/dsh-llm": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session-projection": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-settings": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-storage-domain": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-timeout": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         }
       },
@@ -894,33 +894,33 @@
       "verdictReason": null,
       "declaredSupported": {
         "viaEnginesDsh": true,
-        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0",
+        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0 || >=0.3.0-rc.1 <0.4.0-0",
         "semanticsNote": "declared support is computed from the real manifest engines.dsh range; the peer ranges are recorded separately below",
         "viaPeers": true
       },
       "declaredPeers": {
         "@deepseek-ai/dsh-llm": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session-projection": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-settings": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-storage-domain": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-timeout": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         }
       },
@@ -1029,33 +1029,33 @@
       "verdictReason": null,
       "declaredSupported": {
         "viaEnginesDsh": true,
-        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0",
+        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0 || >=0.3.0-rc.1 <0.4.0-0",
         "semanticsNote": "declared support is computed from the real manifest engines.dsh range; the peer ranges are recorded separately below",
         "viaPeers": true
       },
       "declaredPeers": {
         "@deepseek-ai/dsh-llm": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session-projection": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-settings": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-storage-domain": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-timeout": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         }
       },
@@ -1164,33 +1164,168 @@
       "verdictReason": null,
       "declaredSupported": {
         "viaEnginesDsh": true,
-        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0",
+        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0 || >=0.3.0-rc.1 <0.4.0-0",
         "semanticsNote": "declared support is computed from the real manifest engines.dsh range; the peer ranges are recorded separately below",
         "viaPeers": true
       },
       "declaredPeers": {
         "@deepseek-ai/dsh-llm": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-session-projection": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-settings": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-storage-domain": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         },
         "@deepseek-ai/dsh-timeout": {
-          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4",
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
+          "matches": true
+        }
+      },
+      "declarationCrossCheck": {
+        "enginesDshCovers": true,
+        "peersMatchSemantically": true,
+        "peerEnumerationListsThisGenerationLiteral": true,
+        "agree": true
+      },
+      "peerPackageAvailability": {
+        "@deepseek-ai/dsh-llm": {
+          "presentInKernelTree": true
+        },
+        "@deepseek-ai/dsh-session": {
+          "presentInKernelTree": true
+        },
+        "@deepseek-ai/dsh-session-projection": {
+          "presentInKernelTree": true
+        },
+        "@deepseek-ai/dsh-settings": {
+          "presentInKernelTree": true
+        },
+        "@deepseek-ai/dsh-storage-domain": {
+          "presentInKernelTree": true
+        },
+        "@deepseek-ai/dsh-timeout": {
+          "presentInKernelTree": true
+        }
+      },
+      "peerPackagesMissing": [],
+      "declaredSupportedAny": true,
+      "gateExecuted": true,
+      "metUnder": {
+        "engines.dsh": true,
+        "peers": null
+      },
+      "semanticsApplicability": {
+        "executed": "engines.dsh",
+        "ignored": [
+          "peers"
+        ],
+        "note": "engines.dsh exists on the real manifest, so this generation decides on it ALONE; dsh peers are never consulted. mutantPeerUnmetWithEngines=met is the direct proof (a bogus ^9.0.0 remote-access peer is ignored)."
+      }
+    },
+    {
+      "generation": "0.3.0-rc.1",
+      "kernelRoot": "/home/wujue/dsh-versions/0.3.0-rc.1",
+      "evaluatorPresent": true,
+      "semantics": "engines.dsh-alone",
+      "indexFile": "/home/wujue/dsh-versions/0.3.0-rc.1/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js",
+      "appBootVersion": "0.3.0-rc.1",
+      "evaluatorLine": 8022,
+      "readsEnginesDsh": true,
+      "probes": {
+        "real": {
+          "ok": "met",
+          "raw": null
+        },
+        "mutantEnginesUnmet": {
+          "ok": "unmet",
+          "raw": {
+            "name": "dsh-suggest-ghost",
+            "version": "0.13.0-beta.0",
+            "runtimeVersion": "0.3.0-rc.1",
+            "requirements": {
+              "engines.dsh": ">=9.0.0"
+            },
+            "exempted": false
+          }
+        },
+        "mutantPeerUnmetWithEngines": {
+          "ok": "met",
+          "raw": null
+        },
+        "mutantEnginesRemoved": {
+          "ok": "met",
+          "raw": null
+        },
+        "mutantEnginesRemovedPeerUnmet": {
+          "ok": "unmet",
+          "raw": {
+            "name": "dsh-suggest-ghost",
+            "version": "0.13.0-beta.0",
+            "runtimeVersion": "0.3.0-rc.1",
+            "requirements": {
+              "@deepseek-ai/dsh-api-remote-access": "^9.0.0"
+            },
+            "exempted": false
+          }
+        },
+        "mutantEnginesUnmetExempted": {
+          "ok": "unmet",
+          "raw": {
+            "name": "dsh-suggest-ghost",
+            "version": "0.13.0-beta.0",
+            "runtimeVersion": "0.3.0-rc.1",
+            "requirements": {
+              "engines.dsh": ">=9.0.0"
+            },
+            "exempted": true
+          }
+        }
+      },
+      "errors": [],
+      "verdict": "GREEN",
+      "verdictReason": null,
+      "declaredSupported": {
+        "viaEnginesDsh": true,
+        "enginesDshRange": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0 || >=0.3.0-rc.1 <0.4.0-0",
+        "semanticsNote": "declared support is computed from the real manifest engines.dsh range; the peer ranges are recorded separately below",
+        "viaPeers": true
+      },
+      "declaredPeers": {
+        "@deepseek-ai/dsh-llm": {
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
+          "matches": true
+        },
+        "@deepseek-ai/dsh-session": {
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
+          "matches": true
+        },
+        "@deepseek-ai/dsh-session-projection": {
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
+          "matches": true
+        },
+        "@deepseek-ai/dsh-settings": {
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
+          "matches": true
+        },
+        "@deepseek-ai/dsh-storage-domain": {
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
+          "matches": true
+        },
+        "@deepseek-ai/dsh-timeout": {
+          "range": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
           "matches": true
         }
       },

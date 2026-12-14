@@ -6,7 +6,27 @@ All notable changes to this project will be documented in this file.
 
 ### 新增
 
-- **内核 `0.2.3` 线进入支持范围（从 `0.2.3-alpha.4` 起）**（Gitea #238 / #239）。
+- **内核 `0.3.0` 线进入支持范围（从 `0.3.0-rc.1` 起）**（Gitea #241）。
+  `engines.dsh` 追加 `>=0.3.0-rc.1 <0.4.0-0`，六个 `@deepseek-ai/dsh-*` peer 各追加
+  `^0.3.0-rc.1`；代次表登记第 11 代，`src/kernel-compat.ts` 三个探针各补一格
+  （3 探针 × 11 代 = 33 格，形状闸 `kernel-compat-shape-smoke` 逐格对齐，
+  8 条注入自证全部变红）。
+  **代码面零适配**，这是本条与 #238/#239 那轮最大的不同：#240 已经把 0.2.3 线适配完，
+  而 0.2.3 线被上游**整体改名跳过**——只发过 `alpha.1`~`alpha.4`（11-22 → 12-05），
+  没有 rc、没有正式版，直接改叫 `0.3.0`（`0.3.0-alpha.1` 12-11 → `0.3.0-rc.1` 12-12）。
+  于是 #240 追加的那段 `>=0.2.3-alpha.4 <0.2.4-0` 虽然如实覆盖了 0.2.3 线，
+  却**挡不住 0.3.0**（实测 `0.3.0-alpha.1` / `0.3.0-rc.1` 对改前的 engines 都是 false）
+  ⇒ 缺的只有**声明面**。
+  ⚠️ 这一代是 **rc**：registry 的 `next` dist-tag 是它，`latest` 仍是 `0.2.2-rc.5`。
+  登记它**不构成**对 `0.3.0` 正式版的承诺；`0.3.0-alpha.1` 也**不在**范围内
+  （下界是 `rc.1`，它是被 `rc.1` 取代的那一根）。
+  真 GUI 面与设置写面**未判定**（与 `0.2.2-rc.1` / `0.2.3-alpha.4` 同口径）。
+  **#241 的决策点已定：`>=0.2.3-alpha.4 <0.2.4-0` 那一段保留**，不精简。
+  三条依据（FINDINGS §25.8）：台账"入表即保留"的惯例（删一代要走六步清单）；
+  那棵树还在 `~/dsh-versions/` 上、本轮仍是 GREEN 的第 10 代；
+  且保留**没有**放行任何没验过的版本——`0.2.4` 在 engines 上判假。
+
+- **侧边会话也计入「无人在场」**（Gitea #239）。内核 0.2.3 把 `SessionHeader.origin`- **内核 `0.2.3` 线进入支持范围（从 `0.2.3-alpha.4` 起）**（Gitea #238 / #239）。
   `engines.dsh` 追加 `>=0.2.3-alpha.4 <0.2.4-0`，六个 `@deepseek-ai/dsh-*` peer 各追加
   `^0.2.3-alpha.4`；代次表登记第 10 代，`src/kernel-compat.ts` 三个探针各补一格
   （3 探针 × 10 代 = 30 格，形状闸 `kernel-compat-shape-smoke` 逐格对齐）。
@@ -33,6 +53,43 @@ All notable changes to this project will be documented in this file.
   ⇒ 那种形态下为它生成的建议会因归属不符（`src/client/index.ts:2415`）被丢掉。
 
 ### 修复
+
+- **跨内核 harness 又欠新内核：`sessionProjections.registrations` → `viewCells`**
+  （FINDINGS §25.2）。登记 `0.3.0-rc.1` 后第一次跑，该代判 **RED**，而插件没问题：
+  内核 0.3.0 把那张注册表从 `registrations` 改名成 `viewCells`
+  （`dsh-session-projection/lib/index.js:54`/`:61` → `:74`，两代都是 **private** 字段，
+  语义与值形状不变）。harness 只读旧名 ⇒ 整代假红。
+  **还有第二处，更隐蔽**：`acquire()` 存进注册表的 `def` 在 0.3.0 上不再带
+  `stateSchema` / `init` / `apply`——状态定义改由 `ctx.sessionData` 持有
+  （`lib/index.js:151` → `dsh-session-data/lib/index.js:83-90`）。只改字段名的话，
+  `hasStateSchema` 会变假、`modernShape` 跟着变假，那一格从"假红"变成**假绿里的假阴**，
+  比红更难发现。
+  修法与 §24.4 同一条：**两个读法都给，并把命中记进产物**
+  （`registered.registryField` = `registrations` | `viewCells`，
+  `registered.stateSchemaAt` = `projection` | `sessionData` | `absent`）。
+  修完该代 GREEN，读数 `{viewCells, sessionData, modernShape: true, stateVersion: 2}`
+  与 `0.2.3-alpha.4` 的 `{registrations, projection, modernShape: true, stateVersion: 2}`
+  **结论相同、出处不同**。
+  ⚠️ **这是同一条教训的第二次**：§24.4 说的是"整代突然 RED 而插件没动时，先去看 worker
+  **拼**的对象"，这次要改的是 worker **读**的对象 ⇒ 判据扩成"先列一遍 worker 读与写的
+  每一个内核字段名，逐个在被测树里 grep 确认它还在"。
+  ⚠️ 量具改动必须自证没动别人的结论：2026-12-11 与本轮两份全量产物逐代比
+  `found` / `shapes` / `applyRan` / `loaderMounted` / `registrationCount` / `verdict`
+  六项，**前十代逐项相同**（FINDINGS §25.3）。
+
+- **`SessionOrigin` 的第三个值 `'rewind'` 明确**不**入「无人在场」表**（Gitea #241）。
+  内核 0.3.0 把它从 `'subagent' | 'side'` 扩成三值
+  （`dsh-session/lib/types/types.d.ts:116`，校验在 `lib/index.js:362`），
+  而 #239 把判据写成**枚举表**时预言的正是这一刻：「内核明天加第三个值时，前者先多花
+  一次调用，后者静默少给建议、而日志里还写着一条看似合理的归因」。
+  实测 `rewind` 与表里那两个**不同构**——它是**侧栏行**：
+  `dsh-client-ui-workspace/src/client/tree.ts:255` 的 `sessionVisible` 只把
+  `subagent`/`side` 判 false，`dsh-api-session-controller/src/list.ts:181` 的注释原话
+  「… a rewind child is **one**」⇒ **放行是对的**，收进表里才是错的。
+  断言加在 `scripts/audience-scope-smoke.ts` 的 ④c 格。
+  ⚠️ 别把这条读成「rewind 会话很多」：`@deepseek-ai/dsh-client-ui-rewind` 这个 bundle
+  在 0.3.0-alpha.1 被**移除**，0.3.0-rc.1 树里没有任何包再创建该值的会话
+  ⇒ 它今天只存在于历史会话上。这一格断言的是**判据**，不是"这类会话常见"。
 
 - **`deriveEventMessage` 改从 `dsh-session` 主入口引**（Gitea #238）。0.2.3 线把
   `@deepseek-ai/dsh-session` 的 `./surface` 与 `./fork` 两个子路径从 `exports` 里删掉了，
@@ -72,17 +129,20 @@ All notable changes to this project will be documented in this file.
   ⇒ 记一条判据：**版本树是环境的一部分，不是只读事实**。见到这种红先比
   `treeStampBefore.mtimeMs` 与上一次全绿那次是不是同一个值。
 
-### 验收（本轮实跑）
+### 验收（本轮实跑，2026-12-14 登记 `0.3.0-rc.1`；上一轮 2026-12-11 的读数被本表取代）
 
 | 命令 | 读数 |
 |---|---|
 | `npm run test:smoke` | exit 0，114 段链全过（199 个 ✅） |
-| `npm run check:loop` | exit 0 |
-| `node scripts/cross-kernel/type-surface.ts` | 十代 host `+new = 0`、client `+new = 0`；`0.2.3-alpha.4` 的 FACE B 因 `react` 不在该树 seed 表而记未判定 |
-| `node scripts/cross-kernel/gate-matrix.ts` | `0.2.3-alpha.4` **GREEN**（`engines.dsh` 单独决定）；EXIT 2 = 两个老代次没有 evaluator |
-| `npm run verify:kernels` | **绿 10 / 红 0 / 未判定 0** |
-| `npm run verify:overlay-slot` | 10 代全提供该槽 |
-| 门禁可证伪 | 把 `engines.dsh` 的 `0.2.3` 那一段删掉 ⇒ 该代自己的 evaluator 返回 unmet requirement（实测打印出来），加回去 ⇒ `undefined`（met） |
+| `npm run test:e2e` | exit 0（`audience-scope-e2e` 的 C2 仍是 NOT-COVERED，原因见下） |
+| `node scripts/cross-kernel/type-surface.ts` | 十一代 host `+new = 0`、client `+new = 0`；`0.2.3-alpha.4` 与 `0.3.0-rc.1` 的 FACE B 因宿主 web-frontend 产物不可用而记未判定（`red = []`） |
+| `node scripts/cross-kernel/gate-matrix.ts` | `0.3.0-rc.1` **GREEN**（`engines.dsh` 单独决定）；EXIT 2 = 两个老代次没有 evaluator |
+| `npm run verify:kernels` | **绿 11 / 红 0 / 未判定 0**（门禁分面另有 2 个未判定） |
+| `npm run verify:overlay-slot` | 11 代全提供该槽（`0.3.0-rc.1` 命中 7 个文件） |
+| `node scripts/kernel-compat-shape-smoke.ts` | 3 探针 × 11 代 = 33 格逐格对齐；`--self-test` 的 8 条注入全部变红 |
+| 量具改动自证 | 前十代的 `found`/`shapes`/`applyRan`/`loaderMounted`/`registrationCount`/`verdict` 六项与 2026-12-11 全量产物**逐项相同** |
+| 门禁可证伪 | 上一轮做过：删掉 `engines.dsh` 的 `0.2.3` 段 ⇒ 该代 evaluator 返回 unmet requirement，加回去 ⇒ `undefined`（met）。本轮同一条由 `gate-matrix` 的对照突变体继续守 |
+| `audience-scope-e2e` 的 C2 | **NOT-COVERED**，原文：「本代 SessionStore 拒绝 `origin='side'`（session header origin must be "subagent"）」——dev 线仍钉 `0.2.0-rc.2`，**别把它读成通过** |
 
 
 ## [0.13.0-beta.0] - 2026-12-09

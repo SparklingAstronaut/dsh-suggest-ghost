@@ -2253,3 +2253,198 @@ c.provide('profileContext', { …, overlays: [] });   // ← 只给旧名
 - **dev 线仍钉 `0.2.0-rc.2`**，落后代次表末代 5 格。C2 那格要等 dev 线升上去才测得到；
   升线会换掉 esbuild 内联进 `lib/client.js` 的那份 client 包，属于独立一轮（skill §4）。
 - `scripts/audience-scope-e2e.ts` 的 C2 现在是 NOT-COVERED；**别把它读成通过**。
+
+---
+
+## 25. 登记 `0.3.0-rc.1`：一根**被改名跳过**的线、一次**量具又欠新内核**、以及 #239 那条预言的第一次兑现（2026-12-14，Gitea #241）
+
+### 25.1 结论
+
+代次表从 10 代到 11 代。`0.3.0-rc.1` 四面（准入 / 装配+投影 / 类型 / 投影注册）**全绿**，
+UI 面与设置写面**未判定**（与 `0.2.2-rc.1` / `0.2.3-alpha.4` 同口径）。
+全量复跑：**绿 11 / 红 0 / 未判定 0**，门禁分面 2 个未判定（0.1.2-rc.1 与 0.1.5-rc.3 没有 evaluator）。
+产物：`out/across-kernels-2026-12-14T01-55-03-986Z.json`（全量）、
+`out/across-kernels-2026-12-14T01-53-01-876Z.json`（§25.2 修完 harness 后的本代单跑）、
+`out/across-kernels-2026-12-14T01-45-42-174Z.json`（§25.2 修之前，那一代的 **RED** 现场）、
+`out/gate.json`、`out/type.json`。
+
+这一轮的形状与 #240 那轮**相反**：上一轮是"新代次上有两处破坏要适配"，
+这一轮是**代码面零适配**——#240 已经把 0.2.3 线适配完了，而 0.2.3 线被上游整体改名跳过，
+于是缺的只有声明面。真正的工作量落在**量具**上（§25.2）。
+
+### 25.2 量具又欠新内核：`sessionProjections.registrations` → `viewCells`（一个**假红**）
+
+登记 `0.3.0-rc.1` 后第一次跑，该代判 **RED**，notes 是
+「投影单元 suggestGhost 未在 sessionProjections 上注册（sessionProjections.registrations 不是 Map（可能未组合））」。
+与 §24.4 同族，但这次改的不是 harness 手工拼的对象，而是**被测服务自己的字段名**：
+
+| 代次 | `dsh-session-projection` 的注册表字段 | 行号 |
+|---|---|---|
+| `0.2.2-rc.5` | `registrations = new Map()` | `lib/index.js:54` |
+| `0.2.3-alpha.4` | `registrations = new Map()` | `lib/index.js:61` |
+| `0.3.0-rc.1` | **`viewCells = new Map()`** | `lib/index.js:74` |
+
+两者都是 **private** 字段（类型面 `private readonly registrations` / `private readonly viewCells`，
+`lib/types/index.d.ts:183` / `:204`），语义与值形状不变（`Map<key, {def, cells, refs}>`）——
+内核只是换了名字。harness 只读旧名 ⇒ `regs` 是 `undefined` ⇒ `regs instanceof Map` 为假 ⇒ 整代假红。
+
+**同时还有第二处**，而且它更隐蔽：`acquire()` 存进注册表的 `def` 也变了。
+
+```js
+// 0.2.3-alpha.4  lib/index.js:124-136   erased 带 stateSchema / init / apply / wire / stateVersion
+// 0.3.0-rc.1     lib/index.js:124-131   erased 只剩 key / wire / stateVersion
+//                                       状态定义改走 this.ctx.sessionData.register(definition)（:151）
+//                                       ⇒ dsh-session-data/lib/index.js:83-90 的 entries.get(key).def.stateSchema
+```
+
+⇒ 只改字段名还不够：`hasStateSchema = !!def.stateSchema` 在 rc.1 上会是 `false`，
+`modernShape` 跟着变假——**那一格会从"假红"变成"假绿里的假阴"**，比红更难发现。
+
+修法与 §24.4 同一条：**两个读法都给，并把命中记进产物**，让下一个人不必再猜读数来自哪一处：
+
+```js
+const regs = svc?.registrations ?? svc?.viewCells ?? null;
+const regsField = svc?.registrations instanceof Map ? 'registrations'
+  : (svc?.viewCells instanceof Map ? 'viewCells' : 'none');
+// stateSchema 同样两处都查，记进 stateSchemaAt: 'projection' | 'sessionData' | 'absent'
+```
+
+修完该代立刻 GREEN，读数为
+`{registryField: 'viewCells', stateSchemaAt: 'sessionData', modernShape: true, stateVersion: 2}`
+——与 `0.2.3-alpha.4` 的 `{registrations, projection, modernShape: true, stateVersion: 2}`
+**结论相同、出处不同**，这正是"同一个判据在两代上落在不同对象上"的如实记录。
+
+⚠️ **代价：踩了同一条坑的第二次。** §24.4 的教训原文是
+「以后凡是"整代突然 RED 而插件没动"，先去看 worker 拼的那几个对象」。
+这次要改的**不是** worker 拼的对象，而是 worker **读**的对象——同一条教训的下一格。
+⇒ 把判据改成：**整代突然 RED 而插件没动时，先列一遍 worker 读与写的每一个内核字段名**，
+逐个在被测树里 grep 确认它还在。
+
+⇒ 另一条自证（防"修了个没人读的东西"）：`registered.registryField` 与 `registered.stateSchemaAt`
+**进了产物 JSON**。前十代十一次全是 `registrations` / `projection`，只有 `0.3.0-rc.1` 是
+`viewCells` / `sessionData` ⇒ 这两个字段不是装饰，它们正好把这次改名钉住了。
+
+### 25.3 前十代的读数**逐项未变**（量具改动必须自证这件事）
+
+改了 worker 就要证明它没动别人的结论。同一套判据，2026-12-11 的全量产物 vs 本轮的全量产物，
+逐代比 `found` / `shapes` / `applyRan` / `loaderMounted` / `registrationCount` / `verdict` 六项：
+
+```
+✅ 前十代逐项相同（shapes/applyRan/loaderMounted/registrationCount/verdict 全等）
+```
+
+`registrationCount` 也逐代递增且自洽（16 → 17 → 18 → 18 → 19 → 20 → 23 → 23 → 24 → 28 → 29），
+它是"这一代装了多少个投影单元"的计数，与本插件无关，但**变了就说明树被动过**。
+
+### 25.4 #239 的预言兑现了第一次：`SessionOrigin` 加了第三个值，而**放行是对的方向**
+
+`ABSENT_ORIGINS` 写成枚举表（而不是「origin 非空即跳过」）时，#239 留了一段预言：
+
+> 内核明天加第三个值时，前者先多花一次调用（用户最多觉得建议多了），
+> 后者静默少给建议、而日志里还写着一条看似合理的 `audience=…`。
+
+0.3.0-rc.1 真加了：
+
+```ts
+// 0.2.3-alpha.4  lib/types/types.d.ts:108  export type SessionOrigin = 'subagent' | 'side';
+// 0.3.0-rc.1     lib/types/types.d.ts:116  export type SessionOrigin = 'subagent' | 'side' | 'rewind';
+// 校验：lib/index.js:362  只认这三值，其余抛
+```
+
+而 `rewind` 与表里那两个**不同构**——它是**侧栏行**：
+
+- `dsh-client-ui-workspace/src/client/tree.ts:255` 的 `sessionVisible` 只把 `subagent` / `side` 判 `false`；
+- `dsh-api-session-controller/src/list.ts:181` 的注释原话：「Subagent children and side
+  conversations are not sidebar rows, so they take no result slot; **a rewind child is one**」；
+- `dsh-session/src/types.ts:128`：「A `rewind` child is listed and used like an ordinary Session」。
+
+⇒ **`ABSENT_ORIGINS` 不收它**。放行是对的：输入框前面可能有人，那次调用买得到可见结果。
+换成「非空即跳」，这一类会被静默跳过，而日志里还写着一条看似合理的归因。
+断言加在 `scripts/audience-scope-smoke.ts` 的 ④c 格（实测变绿）。
+
+⚠️ 别把这条读成「rewind 会话很多」：`@deepseek-ai/dsh-client-ui-rewind` 这个 bundle 在
+0.3.0-alpha.1 被**移除**（`dsh/docs/upgrade-guide/v0.3.0-alpha.1/client-ui-rewind-removed/`），
+0.3.0-rc.1 树里**没有任何包再创建** `origin: 'rewind'` 的会话
+（`grep -RIn "origin: 'rewind'"` 零命中，`grep -R` 跟随软链，见 §6 那条遍历纪律）
+⇒ 该值今天只存在于历史会话上。这一格断言的是**判据**，不是"这类会话常见"。
+
+### 25.5 三处取证坐标**整体下移 2 行**（照抄上一代的行号就会指错）
+
+`dsh-settings/lib/types/index.d.ts` 在 `0.3.0-rc.1` 上多了一处注释扩写（`:86` → `:86-88`，
+"config editor can save form edits to an existing home-patch override instead"），
+于是它后面每个成员的行号都 +2：
+
+| 成员 | `0.2.3-alpha.4` | `0.3.0-rc.1` |
+|---|---|---|
+| `SettingsForms`（类声明） | `:62` | `:62` |
+| `configure(` | `:80` | `:80` |
+| `prepareDocument()` | `:91` | **`:93`** |
+| `describe(options?)` | `:96` | **`:98`** |
+| `update(ns, …)` | `:102` | **`:104`** |
+| `replace(ns, …)` | `:108` | **`:110`** |
+| `mutate(ns, …)` | `:114` | **`:116`** |
+
+⇒ `kernel-compat.ts` 三个探针的 `0.3.0-rc.1` 格全部按 rc.1 的行号重写，
+`canRegisterSettingsNamespace` 与 `namespaceRowsOf` 的 `evidence` 各补一行把这个位移写明。
+形状闸的 D 条（`basis: 'measured'` 必须带 `文件:行`）在这里起了作用：
+写「同上一代」这种概括过不了闸。
+
+### 25.6 声明面：为什么是**追加条款**而不是改上界
+
+`engines.dsh` 追加 `|| >=0.3.0-rc.1 <0.4.0-0`，六个 `@deepseek-ai/dsh-*` peer 各追加 `|| ^0.3.0-rc.1`。
+#241 明确反对"只把 `<0.2.4-0` 改成 `<0.4.0-0`"，实测支持这个判断：
+
+| 版本 | 追加条款后 engines（默认 / includePrerelease） | peer（默认 / includePrerelease） |
+|---|---|---|
+| `0.2.3-alpha.4` | true / true | true / true |
+| `0.3.0-alpha.1` | **false / false** | **false / false** |
+| `0.3.0-rc.1` | true / true | true / true |
+| `0.3.0`（假想正式版） | true / true | true / true |
+| `0.2.4`（假想） | **false / false** | true / true |
+| `0.4.0-rc.1`（假想） | false / false | false / false |
+
+两条读法：
+
+1. **`0.3.0-alpha.1` 两种口径都判假** —— 它是被 `rc.1` 取代的那一根，本就不该在范围内。
+   README 的边界一节补了这一条（原来只写了 `0.2.3-alpha.1~3` 低于下界）。
+2. **`0.2.4` 那一行暴露了一处**既有**的不齐**：peer 的 `^0.2.3-alpha.4` 展开是
+   `>=0.2.3-alpha.4 <0.3.0-0`，**含** `0.2.4`（判真）；而 engines 的 `<0.2.4-0` **不含**（判假）。
+   ⇒ 一个假想的 `0.2.4` 今天就已经**被 peer 放行、被 engines 拒绝**，两份声明本来就不齐。
+   追加条款不改变这一点；把 engines 上界改大成 `<0.4.0-0` 才会把它变成"两份都放行"——
+   等于悄悄放行了一根没发布也没验过的版本。**不齐是既有事实，改上界是扩大它。**
+
+⚠️ 顺带记一条**安装期的 EBADENGINE**（不影响结论，但别读成"已验证 Node 版本满足"）：
+`@deepseek-ai/dsh@0.3.0-rc.1` 的 `engines.node` 是 `^24.22.3 || >=26.13.1`，
+本机是 `v24.22.0`，npm 只 warn、树装全了（666 包）；
+而本仓 `engines.node` 写的是 `^22.19 || >=24`。**两边口径不一致**，记在这里待判。
+
+### 25.7 未判定 / 下一步
+
+- **UI 面与设置写面在 `0.3.0-rc.1` 上未判定**（沙箱真宿主 + 真 Chromium 那一轮没跑）。
+- **`0.3.0` 正式版**发布后要另登一条重跑：本代是 `next` dist-tag（`latest` 仍是 `0.2.2-rc.5`），
+  登记它**不构成**对正式版的承诺。
+- **dev 线仍钉 `0.2.0-rc.2`**，落后代次表末代 **6** 格。`audience-scope-e2e` 的 C2 格
+  因此仍是 NOT-COVERED（本轮实测原文：「本代 SessionStore 拒绝 origin='side'
+  （session header origin must be "subagent"）」）——**别把它读成通过**。
+  升线现在多买到一格：dev 升到 0.3.0 后 C2（`side`）与新的 `rewind` 格都能真跑。
+- **`0.2.3` 那一段保留不保留**（#241 的决策点）：取**保留**。理由写进 PR 与 issue 评论，
+  见 §25.8。
+
+### 25.8 决策点：`>=0.2.3-alpha.4 <0.2.4-0` 保留
+
+#241 给了两个选项（保留 / 精简掉），并说"请在 issue 里明确这个选择，别让它悬着"。
+取**保留**，三条依据：
+
+1. **台账惯例是"入表即保留"**。`KERNEL_GENERATIONS` 里每一代都带着自己的验证记录，
+   删一代是标准动作、要走六步清单（skill：engines 下界 / 每个 peer 的逐代枚举 / 代次表条目
+   **原地留一行删除理由** / 台账现状声明 / CHANGELOG 硬约束证据 / 失败截图保留）。
+   为"上游改了名"走这六步，换来的只是 engines 短一行。
+2. **它不是死条款**。`0.2.3-alpha.4` 那棵树**还在** `~/dsh-versions/` 上，本轮全量复跑
+   它仍是 GREEN 的第 10 代；删了条款而留着树，就是"验过却不再声明"。
+3. **历史验证记录不该因为上游改名而抹掉**——这正是 #241 自己倾向的那一条，
+   而它同时指出保留"无害"：`0.2.4` ~ `0.2.99` 在 engines 上判假（§25.6 的表），
+   所以保留这一段**没有**放行任何没验过的版本。
+
+⇒ 反过来说清代价：engines 会长一直长下去。哪天它长到难读，正确的动作不是"精简历史"，
+而是**按元组折叠**（例如把同一 `[major.minor]` 的连续条款合成一条），那是另一轮的判断。
+FINDINGS 与代次表是历史，engines 是声明——**别让声明的整洁要求去改历史**。

@@ -290,6 +290,59 @@ export const KERNEL_GENERATIONS = [
       '**不构成对 0.2.3 正式版的承诺**，正式版发布后要另登一条重跑才有结论。' +
       '真 GUI 面与设置面**未跑**（登记时只跑装配/门禁/类型/投影四面），别把绿读成六面齐。',
   },
+  {
+    // Gitea #241（内核 0.3.0 换线准备）登记。
+    //
+    // 登这一代的理由与前面几条都不同：**不是**代码在它上面编译失败，也不是用户正在跑它，
+    // 而是**上一条已适配的那根线被上游整体改名跳过了**。0.2.3 线只发了 4 个 alpha
+    // （alpha.1~alpha.4，11-22 → 12-05）就没有 rc、没有正式版，直接改叫 0.3.0
+    // （0.3.0-alpha.1 12-11 → 0.3.0-rc.1 12-12，只隔一天）。于是 #240 追加的那段
+    // `>=0.2.3-alpha.4 <0.2.4-0` 虽然如实覆盖了 0.2.3 线，却**挡不住 0.3.0**：
+    // 实测 `0.3.0-alpha.1` / `0.3.0-rc.1` 对改前的 engines.dsh 都是 false。
+    // ⇒ 缺的是**声明面把 0.3.0 放进来**，加在这一代上重跑四面；代码面 #240 已经适配完。
+    //
+    // ⚠️ 树是 2026-12-14 现场 `npm install` 出来的（照 0.2.3-alpha.4 那棵的依赖清单，
+    // 11 个包逐个钉 0.3.0-rc.1），不是从别处拷的。安装期有一条 **EBADENGINE**：
+    // `@deepseek-ai/dsh@0.3.0-rc.1` 要 `node ^24.22.3 || >=26.13.1`，本机是 v24.22.0。
+    // 它只是 warn、树装全了（666 包），**但本仓 `engines.node` 写的是 `^22.19 || >=24`**
+    // ——两边口径不一致这件事记在这里，别把它读成"已验证 Node 版本满足"。
+    id: '0.3.0-rc.1',
+    peerRange: '^0.3.0-rc.1',
+    bootModel: 'app-boot',
+    hasAppBoot: true,
+    hasDshBase: true,
+    observedEntries: 390,
+    notes:
+      '2026-12-14 现场安装并逐包核对：`@deepseek-ai` 共 390 项，其中 **379 个 `dsh*` 包全部为 ' +
+      '0.3.0-rc.1，混版 0**（其余 11 项为非同族包：cordis / cordis-plugin-* / cosmokit / ' +
+      'schemastery / libreoffice-kit* / node-addon-system*，各按自己的版本线走）。' +
+      'dsh / dsh-app-boot 两个被测包**均为 0.3.0-rc.1**，`.bin/dsh` 软链在位。' +
+      '本代 dsh-app-boot **有** `evaluatePluginCompatibility`（1 处命中）且**有** ' +
+      '`unmetRequirements`（1 处命中）⇒ 准入口径是 `engines.dsh` 单独决定，门禁面可判。' +
+      '两处已核的延续面：① `dsh-session` 的 `exports` 与 0.2.3-alpha.4 **逐字相同**' +
+      '（`.` / `./types` / `./src/*` / `./package.json`，`./surface`、`./fork` 仍无）⇒ #238 的' +
+      '「改引主入口」在 rc.1 上继续成立；② `dsh-settings` 的 `SettingsForms`（`:62`）仍**无** ' +
+      '`register`，实例方法行号相对 alpha.4 **整体下移 2 行**（`configure:80` ' +
+      '`prepareDocument:93` `describe:98` `update:104` `replace:110` `mutate:116`）⇒ ' +
+      '探针 1/3 的取证坐标按 rc.1 重写，别照抄 alpha.4 的行号。' +
+      '⚠️ **一处新的代次差异，本插件判据已经覆盖、但取证要重打**：`SessionOrigin` 从 ' +
+      '`\'subagent\' | \'side\'` 扩成**三值** `\'subagent\' | \'side\' | \'rewind\'`' +
+      '（`dsh-session/lib/types/types.d.ts:116`；校验在 `lib/index.js:362`）。' +
+      '而 `rewind` 与另两个**不同构**——它是**侧栏行**：' +
+      '`dsh-client-ui-workspace/src/client/tree.ts:255` 的 `sessionVisible` 只把 ' +
+      '`subagent`/`side` 判 false，`dsh-api-session-controller/src/list.ts:181` 的注释原话' +
+      '「Subagent children and side conversations are not sidebar rows, so they take no ' +
+      'result slot; **a rewind child is one**」。⇒ `ABSENT_ORIGINS` **不该**收它：' +
+      '#239 选枚举表而不是「非空即跳」时预言的「新值先放行 ⇒ 多花一次调用」正好在这里兑现，' +
+      '而且放行的方向是对的（有人可能正在看这条会话）。' +
+      '另注：`@deepseek-ai/dsh-client-ui-rewind` 这个 bundle 在 0.3.0-alpha.1 被**移除**' +
+      '（`dsh/docs/upgrade-guide/v0.3.0-alpha.1/client-ui-rewind-removed/`），本树里' +
+      '**没有任何包再创建** `origin: \'rewind\'` 的会话（`grep -RIn "origin: \'rewind\'"` 零命中）' +
+      '⇒ 该值今天只存在于历史会话上。' +
+      '本代是 **rc**（registry 的 `next` dist-tag；`latest` 仍是 0.2.2-rc.5）：' +
+      '**不构成对 0.3.0 正式版的承诺**，正式版发布后要另登一条重跑才有结论。' +
+      '真 GUI 面与设置面**未跑**（与 0.2.2-rc.1 / 0.2.3-alpha.4 同口径），别把绿读成六面齐。',
+  },
 ];
 
 /** 只要 id 的纯字符串数组（顺序与 KERNEL_GENERATIONS 一致，供 --versions 校验与遍历用）。 */
