@@ -1,8 +1,10 @@
-# 逐格验证台账：11 个代次 × 5 个验证面
+# 逐格验证台账：12 个代次 × 5 个验证面
 
 面向读者的支持声明在 [README 的「支持的 DSH 内核」](../README.md#支持的-dsh-内核)。这篇记的是**验证本身**：每一代跑过哪几面、哪几面在这台机器上判不了、以及为什么总体判定不含设置面。
 
-最近一次全量复跑：2026-12-14（登记 `0.3.0-rc.1` 时，Gitea #241），明细 `../scripts/cross-kernel/out/across-kernels-2026-12-14T01-55-03-986Z.json`，逐代踩坑见 [`../scripts/cross-kernel/FINDINGS.md`](../scripts/cross-kernel/FINDINGS.md) §25。总体 **绿 11 / 红 0 / 未判定 0**（门禁分面另有 2 个未判定：0.1.2-rc.1 与 0.1.5-rc.3 的 `dsh-app-boot` 不导出 `evaluatePluginCompatibility`，那两代根本没有准入闸）。
+最近一次全量复跑：2026-12-15（登记 `0.3.0-rc.2` 时，Gitea #241 续），明细 `../scripts/cross-kernel/out/across-kernels-2026-12-15T01-32-04-454Z.json`，逐代踩坑见 [`../scripts/cross-kernel/FINDINGS.md`](../scripts/cross-kernel/FINDINGS.md) §27。总体 **绿 12 / 红 0 / 未判定 0**（门禁分面另有 2 个未判定：0.1.2-rc.1 与 0.1.5-rc.3 的 `dsh-app-boot` 不导出 `evaluatePluginCompatibility`，那两代根本没有准入闸）。**前十代的读数已逐项核对未被本轮改动影响**（六项全等，见 FINDINGS §27.3）。
+
+上一次全量复跑：2026-12-14（登记 `0.3.0-rc.1` 时，Gitea #241），明细 `../scripts/cross-kernel/out/across-kernels-2026-12-14T01-55-03-986Z.json`，当时是 11 代 **绿 11 / 红 0 / 未判定 0**。
 
 上一次全量复跑：2026-12-11（登记 `0.2.3-alpha.4` 时），明细 `../scripts/cross-kernel/out/across-kernels-2026-12-11T09-10-01-402Z.json`，当时是 10 代 **绿 10 / 红 0 / 未判定 0**。**本轮已逐项核对前十代的读数未被量具改动影响**（`found` / `shapes` / `applyRan` / `loaderMounted` / `registrationCount` / `verdict` 六项全等，见 FINDINGS §25.3）。
 
@@ -21,10 +23,28 @@
 | `0.2.2-rc.5` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ✅ FINDINGS §22.8（`docs/cross-kernel-shots/0.2.2-rc.5-ui-ghost.png`，真宿主 + 真 Chromium 那一帧） | 🟡 同上，写面另有真实例读数（见下） |
 | `0.2.3-alpha.4` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ⏳ 未判定（登记时只跑四面，见 `generations.ts` 该条 notes） | 🟡 同上 |
 | `0.3.0-rc.1` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ✅ FINDINGS §26.6（`docs/cross-kernel-shots/0.3.0-rc.1-ui-ghost.png`，真沙箱实例 + 真 Chromium + 真模型回合，`shown=true` / 18 字符） | 🟡 同上 |
+| `0.3.0-rc.2` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ✅ FINDINGS §27.2（`docs/cross-kernel-shots/0.3.0-rc.2-ui-ghost.png`，真沙箱实例 + 真 Chromium + 真模型回合） | 🟡 同上 |
 
 ## 设置面那一列的 🟡 是量具边界，不是插件缺陷
 
 跨内核回归把插件装成实体副本 + patch 条目，而内核的 `settings.write()` 要求 profile 里存在「该命名空间的可配置 bundle 条目」（`dsh-settings/lib/index.js:501-504`）。这个合成启动里没有，所以写面在这里根本测不了——连既有的 `_ops` / `acceptKey` 写也一样，不是本单引入的缺口。
+
+## 流式逐帧（`streamingDelivery`）怎么判，以及 `0.3.0-rc.2` 的一根读数
+
+这一面**不在上面那张表里**：表里五面回答的是"装得上吗、画得出来吗"，
+而流式回答的是"建议是整块到达还是逐段到达"。判据只在**浏览器侧**，两路互相独立：
+
+- console 留痕 `stream open` / `stream frame=N final=… chars=…`；
+- DOM 侧 `#dsh-suggest-ghost-overlay` 的 `dataset.streamFrames`，与上面逐格对齐。
+
+⚠️ **宿主日志判不了这一面**：`stream channel registered` / `stream turn closed` 都是
+debug 级，默认阈值 `warn` 会吞掉 ⇒ 日志里 0 行与"没走流式"同形（FINDINGS §26.8）。
+
+`0.3.0-rc.2` 真实例读数（2026-12-15，FINDINGS §26.8）：
+`frame=1 final=0 chars=2` → **121ms 后** `frame=2 final=1 chars=4`，两帧分开到达、
+DOM 与 console 四列全等；宿主端点探针对照（`ghostStream/nope` 回 `invocation-unavailable`
+而 `ghostStream/suggest` 不回）证明端点真被解析到。
+⇒ 通道活着：§26 那条陈旧软链的修法在宿主重启后生效。
 
 ## 第六列：输入区浮层槽位（2026-12-03 补）
 
@@ -45,15 +65,16 @@ $ npm run verify:overlay-slot
   0.2.2-rc.5     ✅ 提供该槽 命中 5 个文件
   0.2.3-alpha.4  ✅ 提供该槽 命中 6 个文件
   0.3.0-rc.1     ✅ 提供该槽 命中 7 个文件
-合计：11 代次 | 提供 11 | 不提供 0 | 未判定 0
+  0.3.0-rc.2     ✅ 提供该槽 命中 7 个文件
+合计：12 代次 | 提供 12 | 不提供 0 | 未判定 0
 ```
 
 判据是**在被测代次的已安装树里找那个槽名的声明处**（只读文件，不装包、不跑内核）：
 找得到 = 提供；找不到 = 不提供；树没装 = 未判定（不是通过）。声明处是
 `@deepseek-ai/dsh-client-ui-input-trigger/lib/client.js`。
 
-这一列的价值是**守卫**而不是补洞（2026-12-14 补跑 `0.3.0-rc.1`：11 代全提供）：补它之前我猜"某代次可能不提供该槽 ⇒ 失败提示静默不出现"，
-实测十一个代次全提供，那个洞今天不存在。将来哪一版内核把它去掉，这里会 ❌，
+这一列的价值是**守卫**而不是补洞（2026-12-15 补跑 `0.3.0-rc.2`：12 代全提供）：补它之前我猜"某代次可能不提供该槽 ⇒ 失败提示静默不出现"，
+实测十二个代次全提供，那个洞今天不存在。将来哪一版内核把它去掉，这里会 ❌，
 而不是让用户对着一个不显示的提示行猜。
 
 因此**总体判定只由装配面 + 投影面决定**，设置面单列一列报出去：把它计入总体会让 9 代全部从绿变"未判定"，那等于用一把测不到的尺子覆盖掉已有的信号。
@@ -70,7 +91,7 @@ $ npm run verify:overlay-slot
 ## 复跑
 
 ```bash
-npm run verify:kernels        # 十一代回归；代次清单只有一处事实来源：scripts/cross-kernel/generations.ts
+npm run verify:kernels        # 十二代回归；代次清单只有一处事实来源：scripts/cross-kernel/generations.ts
 node scripts/cross-kernel/type-surface.ts   # 类型面
 ```
 

@@ -2591,6 +2591,116 @@ verdict: PASS
 - **设置写面**在 `0.3.0-rc.1` 上仍未判定（跨内核 harness 的固有限制：合成启动里没有
   "该命名空间的可配置 bundle 条目"，`dsh-settings/lib/index.js:501-504` 直接拒）。
   真实例读数只有 `0.2.2-rc.5` 那一根（FINDINGS §23 / PR !186）。
-- **逐帧提前量**（`streamingDelivery: true` 下幽灵逐段变长）在 `0.3.0-rc.1` 上未判定：
-  通道要等 §26.4 的软链修好在**新进程**里生效后才测得到。
+- ~~**逐帧提前量**（`streamingDelivery: true` 下幽灵逐段变长）在 `0.3.0-rc.1` 上未判定：
+  通道要等 §26.4 的软链修好在**新进程**里生效后才测得到。~~
+  **已销（2026-12-15）**：用户重启 DSH 后 npx 原地升到 `0.3.0-rc.2`，修法生效，
+  真实例上测出逐帧——见 §26.8。
 - **`0.3.0` 正式版**发布后仍要另登一条重跑（本代是 `next` dist-tag）。
+
+### 26.8 流式通道在 `0.3.0-rc.2` 的真实例上判掉了：逐帧真的到了（2026-12-15）
+
+§26.4 的软链修法要等**整进程重启**才生效（HMR 会重新 `apply()`，但动态 import 在旧进程里
+已被缓存）。用户当晚重启了 DSH，npx 把同一棵安装**原地升到了 `0.3.0-rc.2`**
+（`dsh` 与 `dsh-typert-protocol` 都是 rc.2）⇒ 重启即生效。
+在真实例（`http://127.0.0.1:3080`，profile `web`，dsh `0.3.0-rc.2`）上取**两路互相独立**的证据。
+
+**一、宿主侧端点探针**（直接连 `/api/remote.mux`，按真实协议发 `open`）：
+
+| 请求 | 结果 |
+|---|---|
+| `ghostStream/suggest` args `{sessionId: ''}` | 立刻回 `end` 帧 ⇒ 端点被解析到 `GhostStreamService.suggest`，并在守卫处正常返回 |
+| `ghostStream/nope` | `gateway/invocation-unavailable` |
+| `noSuchService/whatever` | `gateway/invocation-unavailable` |
+
+后两条是**对照**：若 §26.2 那条陈旧软链还在，`ghostStream/suggest` 会掉进同一个
+`invocation-unavailable`。它没有掉进去。客户端侧也打出 `stream namespace bound`，
+说明 `$mount` + `ctx.inject(remote.ghostStream)` 都成功。
+
+**二、客户端侧真回合的逐帧**（开临时会话、发一句只回数字的问题、等回合结束边沿后读两路）：
+
+```
+stream open session=session-c929
+stream frame=1 final=0 chars=2 turn=1 t=138271
+stream frame=2 final=1 chars=4 turn=1 t=138393
+```
+
+- 幽灵文字先出现 2 字（`final=0`），**121ms 后**补齐到 4 字终帧（`final=1`）
+  ⇒ 是**两次分开到达**，不是整块落一次。
+- DOM 侧 `overlay.dataset.streamFrames` 与上面两行**逐格对齐**
+  （`frame` / `final` / `chars` / `t` 四列全等），`dataset.shown=1`，屏上正文 4 字。
+- 形状与 `scripts/stream-frames-dom-e2e.ts` 的判据 1 同构：DOM 能独立重建，且与 console 留痕对齐。
+- 证据快照：会话 `session-43d11722` 的 `stream-channel-verdict.json`（临时产物）。
+
+⇒ **§26.7 的「逐帧提前量」那一格销掉**：通道活着、逐帧真的到了。
+⚠️ 那个 121ms 是"2 字 → 4 字"这一根的量级，**不是性能结论**，别读成吞吐或延迟上界。
+
+⚠️ **一条读法坑，值得单记**：`~/.dsh/dsh-web.log` 里现在**一条 stream 行都没有**
+（全库只有 2 行 `deferred-push-nested`）。这**不是**通道死了——
+`stream channel registered` / `stream turn closed` 都走 `traceOps`（debug），
+默认阈值 `warn` 会吞掉，而该实例环境里没有 `DSH_SUGGEST_GHOST_TRACE`。
+⇒ **"日志里没痕迹"在这里不能当"没走流式"**；要查这类问题得看浏览器侧，
+或打上 `DSH_SUGGEST_GHOST_TRACE=debug` 再跑一轮。
+（与 §6 那族"用计数为 0 当级别证据"同源，这是它的流式版。）
+
+另记一条**预期行为**，别当故障：这轮 `stream open` 之前先有一次
+`stream closed note=draft-changed`——往 composer 填字正好撞上输入订阅的撤帧逻辑。
+
+---
+
+## 27. 登记 `0.3.0-rc.2`：换一根同元组的 rc，只花"登记 + 重跑"（2026-12-15，Gitea #241 续）
+
+### 27.1 为什么这一代**不需要动任何声明**
+
+#241 那轮按"逐 tuple 显式条款"追加的 `>=0.3.0-rc.1 <0.4.0-0`（`engines.dsh`）与
+`^0.3.0-rc.1`（六个 `@deepseek-ai/dsh-*` peer，展开即同一区间）在**两种 semver 口径下**
+都覆盖 `0.3.0-rc.2`（2026-12-15 实测：`satisfies('0.3.0-rc.2', …)` 默认与
+`includePrerelease` 都为真）。⇒ 换一根同元组的 rc 只花"登记 + 重跑"，不花"改声明"。
+
+这正是 #241 那条决策（**追加条款**而不是把 `<0.2.4-0` 改成 `<0.4.0-0`）买到的东西：
+若当初把上界写成 `<0.3.0-0`，rc.2 会被挡在门外，还得再改一次声明、再走一次合并闸。
+反过来说清代价：`0.2.4` ~ `0.2.99` 这些**从未发布也从未验过**的版本在 engines 上判假、
+在 peer 上判真（§25.6 的那张表），这个不齐是**既有**的，追加条款没有扩大它。
+
+### 27.2 版本树、四面与 UI 面
+
+树是 2026-12-15 现场 `npm install` 出来的（照 rc.1 那棵的依赖清单，11 个包逐个钉
+`0.3.0-rc.2`）：`@deepseek-ai` 共 **389** 项，其中 **378 个 `dsh*` 包全部 0.3.0-rc.2、混版 0**。
+安装期同样有 EBADENGINE（`dsh@0.3.0-rc.2` 要 `node ^24.22.3 || >=26.13.1`，本机 v24.22.0），
+只 warn、树装全。
+
+| 面 | 读数 |
+|---|---|
+| 准入（gate-matrix） | `0.3.0-rc.2` **GREEN**，语义 = `engines.dsh` 单独决定（该代 app-boot 有 `evaluatePluginCompatibility` 与 `unmetRequirements`） |
+| 装配 + 投影（verify:kernels） | **绿 12 / 红 0 / 未判定 0**；门禁分面红 0 / 未判定 2（0.1.2-rc.1 与 0.1.5-rc.3 没有 evaluator，既有） |
+| 类型（type-surface） | 十二代 host `+new = 0`、client `+new = 0`，`red = []`；`0.2.3-alpha.4` / `0.3.0-rc.1` / `0.3.0-rc.2` 三代的 **FACE B** 因宿主 web-frontend 产物不可用记未判定（既有形态，非本代引入） |
+| 投影注册 | `registryField=viewCells`、`stateSchemaAt=sessionData`、`modernShape=true`、`stateVersion=2` —— 与 rc.1 同形（§25.2 那套双读法在这里正好用上） |
+| UI（gui-round） | **verdict PASS**：`shown=true` / `display=block` / 24 字符；截图 `docs/cross-kernel-shots/0.3.0-rc.2-ui-ghost.png` |
+| 槽位（overlay-slot） | 12 代全提供 `conversation.input.overlay` |
+| 形状闸 | 3 探针 × 12 代 = **36 格**逐格对齐；`--self-test` 的 8 条注入全部变红 |
+
+**三个探针在 rc.2 上与 rc.1 逐格同形**（2026-12-15 实测）：
+`dsh-settings/lib/types/index.d.ts` 与 rc.1 的那份 **diff 为空**；
+`dsh-session-projection/lib/index.js` 的 `register` 在 `:100`、`Object.assign(dispose, …)` 在 `:114`；
+`SessionOrigin` 仍是三值、`dsh-session` 的 exports 仍是 `.` / `./types` / `./src/*` / `./package.json`。
+⇒ rc.2 的三格取证**照 rc.1 抄、只换树路径**，并在 `kernel-compat.ts` 的 evidence 里写明"与 rc.1 同形"。
+
+⚠️ **UI 面又是"第一次 FAIL、第二次 PASS"**，与 §26.6 的坑 1 同形：第一次跑工作区选择器没关掉
+（`composerReady=false` / `dialogGone=false` / `phase="inert"`，三轮问题全打进选择器列表），
+**第二次跑同一条命令就 PASS**。⇒ 这条已经是**连续第二次**了：判 FAIL 之前先问
+"是插件没出，还是驱动器没走到 composer"。别把它记成插件缺陷。
+
+### 27.3 前十代逐项未变（量具/台账改动的自证）
+
+与 §25.3 同一条自证：2026-12-14 与本轮两份全量产物逐代比
+`found` / `shapes` / `applyRan` / `loaderMounted` / `registrationCount` / `verdict` 六项，
+**前十代逐项相同**。`registrationCount` 逐代递增且自洽（… 28 → 29 → **29**；
+rc.1 与 rc.2 同为 29 是合理的：同一根线上的两个 rc，投影单元数不该变）。
+
+### 27.4 未判定
+
+- **设置写面**在 `0.3.0-rc.2` 上仍未判定（跨内核 harness 的固有限制，见 §26.7）。
+  真实例读数只有 `0.2.2-rc.5` 那一根。
+- **`0.3.0` 正式版**发布后仍要另登一条重跑：本代是 `next`（且 `latest` 也已是它），
+  登记 rc **不构成**对正式版的承诺。
+- 三个被这次升级挡在门外的插件（`dsh-cost-meter` / `webhook-runtime` / `webhook-github`）
+  是**它们的声明面**落后于 rc.2，不是本插件的事（§26 同族）。

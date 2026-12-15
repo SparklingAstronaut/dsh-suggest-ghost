@@ -343,6 +343,41 @@ export const KERNEL_GENERATIONS = [
       '**不构成对 0.3.0 正式版的承诺**，正式版发布后要另登一条重跑才有结论。' +
       '真 GUI 面与设置面**未跑**（与 0.2.2-rc.1 / 0.2.3-alpha.4 同口径），别把绿读成六面齐。',
   },
+  {
+    // Gitea #241 续（2026-12-15）：用户把宿主重启到 0.3.0-rc.2 后登记。
+    //
+    // 登这一代**不需要动任何声明**：#241 那轮按"逐 tuple 显式条款"追加的
+    // `>=0.3.0-rc.1 <0.4.0-0`（engines）与 `^0.3.0-rc.1`（六个 peer，展开即
+    // `>=0.3.0-rc.1 <0.4.0-0`）在两种 semver 口径下都覆盖 rc.2（实测）。
+    // 这正是那条决策买到的东西：换一根同元组的 rc 只花"登记 + 重跑"，不花"改声明"。
+    //
+    // ⚠️ 树是 2026-12-15 现场 `npm install` 出来的（照 rc.1 那棵的依赖清单，
+    // 11 个包逐个钉 0.3.0-rc.2），不是从别处拷的。安装期同样有 EBADENGINE
+    // （dsh@0.3.0-rc.2 要 node ^24.22.3 || >=26.13.1，本机 v24.22.0），只 warn、树装全。
+    id: '0.3.0-rc.2',
+    peerRange: '^0.3.0-rc.1',
+    bootModel: 'app-boot',
+    hasAppBoot: true,
+    hasDshBase: true,
+    observedEntries: 389,
+    notes:
+      '2026-12-15 现场安装并逐包核对：`@deepseek-ai` 共 389 项，其中 **378 个 `dsh*` 包全部为 ' +
+      '0.3.0-rc.2，混版 0**（其余 11 项为非同族包：cordis / cordis-plugin-* / cosmokit / ' +
+      'schemastery / libreoffice-kit* / node-addon-system*，各按自己的版本线走）。' +
+      '本代 dsh-app-boot **有** `evaluatePluginCompatibility`（1 处）且**有** `unmetRequirements`' +
+      '（1 处）⇒ 准入口径是 `engines.dsh` 单独决定。' +
+      '**与 rc.1 在三个探针上逐格同形**（2026-12-15 实测）：' +
+      '① `dsh-settings/lib/types/index.d.ts` 与 rc.1 的那份 **diff 为空**' +
+      '（SettingsForms `:62`、六个实例方法 `:80/:93/:98/:104/:110/:116`，无 register）；' +
+      '② `dsh-session-projection/lib/index.js` 的 `register` 在 `:100`、' +
+      '`Object.assign(dispose, {then,catch,finally})` 在 `:114`，与 rc.1 同形；' +
+      '③ `SessionOrigin` 仍是三值 `\'subagent\' | \'side\' | \'rewind\'`' +
+      '（`dsh-session/lib/types/types.d.ts:116`），`dsh-session` 的 exports 仍是 ' +
+      '`.` / `./types` / `./src/*` / `./package.json`。' +
+      '⇒ 取证坐标与 rc.1 完全一致，`kernel-compat.ts` 的 rc.2 三格照 rc.1 抄、只换树路径。' +
+      '本代是 **rc**（registry 的 `latest` 与 `next` 都是它）：' +
+      '**不构成对 0.3.0 正式版的承诺**，正式版发布后要另登一条重跑才有结论。',
+  },
 ];
 
 /** 只要 id 的纯字符串数组（顺序与 KERNEL_GENERATIONS 一致，供 --versions 校验与遍历用）。 */
