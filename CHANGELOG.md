@@ -19,7 +19,18 @@ All notable changes to this project will be documented in this file.
   ⚠️ UI 面又是"第一次 FAIL、第二次 PASS"，与 FINDINGS §26.6 坑 1 同形：
   第一次 FAIL 的原因在驱动器（工作区选择器没关掉），不在插件。
 
-- **内核 `0.2.3` 线进入支持范围（从 `0.2.3-alpha.4` 起）**（Gitea #238 / #239）。- **DSH 升到 `0.3.0-rc.1` 之后的真宿主核查**：插件装得上、出得了建议，但**流式投递那一路是死的**，
+- **内核 `0.2.3` 线进入支持范围（从 `0.2.3-alpha.4` 起）**（Gitea #238 / #239）。
+  `engines.dsh` 追加 `>=0.2.3-alpha.4 <0.2.4-0`，六个 `@deepseek-ai/dsh-*` peer 各追加
+  `^0.2.3-alpha.4`；代次表登记第 10 代，`src/kernel-compat.ts` 三个探针各补一格
+  （3 探针 × 10 代 = 30 格，形状闸 `kernel-compat-shape-smoke` 逐格对齐）。
+  ⚠️ 这一代是 **alpha**：registry 的 `alpha` dist-tag 是它，`latest` 仍是 `0.2.2-rc.5`。
+  登记它**不构成**对 `0.2.3` 正式版的承诺，正式版发布后要另登一条重跑才算数。
+  真 GUI 面与设置写面**未判定**（登记时只跑四面，与 `0.2.2-rc.1` 同口径）。
+  为什么这一次要补 peer 枚举项、而 `0.2.2-rc.1` / `0.2.2-rc.5` 不用：那两代与
+  `^0.2.2-alpha.2` 同属 `[0,2,2]` 元组，本代跨到了 `[0,2,3]`，安装面
+  （npm/pnpm 解 peer，不带 `includePrerelease`）对旧枚举判假。
+
+- **DSH 升到 `0.3.0-rc.1` 之后的真宿主核查**：插件装得上、出得了建议，但**流式投递那一路是死的**，
   死因是一条 **2026-10-29 留下的陈旧软链**（FINDINGS §26）。
   `@deepseek-ai/dsh-typert-protocol` 不在本包任何依赖字段里（#110 的硬约束），运行时靠**解析**拿包；
   真宿主里插件是 `link:` 进 profile 的 ⇒ 解析命中仓库自己的 `node_modules`，
@@ -65,17 +76,6 @@ All notable changes to this project will be documented in this file.
   三条依据（FINDINGS §25.8）：台账"入表即保留"的惯例（删一代要走六步清单）；
   那棵树还在 `~/dsh-versions/` 上、本轮仍是 GREEN 的第 10 代；
   且保留**没有**放行任何没验过的版本——`0.2.4` 在 engines 上判假。
-
-- **侧边会话也计入「无人在场」**（Gitea #239）。内核 0.2.3 把 `SessionHeader.origin`- **内核 `0.2.3` 线进入支持范围（从 `0.2.3-alpha.4` 起）**（Gitea #238 / #239）。
-  `engines.dsh` 追加 `>=0.2.3-alpha.4 <0.2.4-0`，六个 `@deepseek-ai/dsh-*` peer 各追加
-  `^0.2.3-alpha.4`；代次表登记第 10 代，`src/kernel-compat.ts` 三个探针各补一格
-  （3 探针 × 10 代 = 30 格，形状闸 `kernel-compat-shape-smoke` 逐格对齐）。
-  ⚠️ 这一代是 **alpha**：registry 的 `alpha` dist-tag 是它，`latest` 仍是 `0.2.2-rc.5`。
-  登记它**不构成**对 `0.2.3` 正式版的承诺，正式版发布后要另登一条重跑才算数。
-  真 GUI 面与设置写面**未判定**（登记时只跑四面，与 `0.2.2-rc.1` 同口径）。
-  为什么这一次要补 peer 枚举项、而 `0.2.2-rc.1` / `0.2.2-rc.5` 不用：那两代与
-  `^0.2.2-alpha.2` 同属 `[0,2,2]` 元组，本代跨到了 `[0,2,3]`，安装面
-  （npm/pnpm 解 peer，不带 `includePrerelease`）对旧枚举判假。
 
 - **侧边会话也计入「无人在场」**（Gitea #239）。内核 0.2.3 把 `SessionHeader.origin`
   从 `'subagent'` 扩成 `'subagent' | 'side'`（`dsh-session/lib/types/types.d.ts:108`），
@@ -184,7 +184,6 @@ All notable changes to this project will be documented in this file.
 | 量具改动自证 | 前十代的 `found`/`shapes`/`applyRan`/`loaderMounted`/`registrationCount`/`verdict` 六项与 2026-12-11 全量产物**逐项相同** |
 | 门禁可证伪 | 上一轮做过：删掉 `engines.dsh` 的 `0.2.3` 段 ⇒ 该代 evaluator 返回 unmet requirement，加回去 ⇒ `undefined`（met）。本轮同一条由 `gate-matrix` 的对照突变体继续守 |
 | `audience-scope-e2e` 的 C2 | **NOT-COVERED**，原文：「本代 SessionStore 拒绝 `origin='side'`（session header origin must be "subagent"）」——dev 线仍钉 `0.2.0-rc.2`，**别把它读成通过** |
-
 
 ## [0.13.0-beta.0] - 2026-12-09
 
