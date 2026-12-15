@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 发布摘要
+
+- **fix** **设置卡的模型目录在新内核上拿不到了**（收编 GitHub #15）。宿主从 `0.2.3-alpha.4` 起把远端方法整条换了命名空间（`session/modelCatalog` → `models/catalog`），旧名在新内核里 grep 计数为 0；原先接线只注 `remote.session`，在已声明支持的三代内核上目录是空的。现在两个端点都认。
+- **fix** **官方目录比 HTTP 目录晚到时，卡片不再停在 HTTP 那份**。官方目录原先只在挂载时取一次，晚到就永远错过；现在晚到的官方目录照样顶替。
+- **chore** **软上限普查登记 + 把顶段声明钉住的闸**（Gitea #246）。市场普查（top-120）确认顶段 `<0.4.0-0` 是主流口径；新增 `declaration-ceiling-smoke` 接进 `test:smoke` 链，钉住顶段不再被顺手收窄——内核出 0.3.x 补丁线时插件不会整行消失。
+
 ### 新增
 
 - **软上限普查登记 + 0.4.0 换线动作清单**（Gitea #246）。市场普查（top-120 下载量的 npm 插件
@@ -56,6 +62,17 @@ All notable changes to this project will be documented in this file.
   第一版按文档写 `.set.map(...)` 当场 `Cannot read properties of undefined`。
   改成走一遍捞字符串并排序（同一区间内比较符顺序不算差异）。
 
+
+### English
+
+- **The settings card's model catalog came up empty on new kernels** (adapted from GitHub #15). Since `0.2.3-alpha.4` the host renamed the remote method wholesale (`session/modelCatalog` → `models/catalog`; the old name has zero hits in the new kernel), and the wiring only registered `remote.session` — so the catalog was empty on three generations this plugin already claims to support. Both endpoints are recognised now.
+- **A late-arriving official catalog now replaces the HTTP one** instead of the card sticking with whatever the HTTP catalog fetched at mount time.
+- **Ceiling survey registered, plus a gate that pins the top clause** (Gitea #246). The top-120 npm-plugin survey confirms `<0.4.0-0` is the mainstream ceiling; the new `declaration-ceiling-smoke` runs in the `test:smoke` chain so the top clause can no longer be narrowed by accident — the plugin won't vanish when the kernel ships 0.3.x patches.
+
+- **[@idealclover](https://github.com/idealclover)** proposed and implemented the model-catalog two-endpoint fix (GitHub #15); both fixes and the real-host readings come from that PR, with authorship kept on cherry-pick.
+### 致谢
+
+- **[@idealclover](https://github.com/idealclover)**：本版的模型目录双端点修复由其提出并提交（GitHub #15），收编时作者保留；两条修复与真宿主读数都出自这份 PR。
 
 ## [0.13.0] - 2026-12-15
 
