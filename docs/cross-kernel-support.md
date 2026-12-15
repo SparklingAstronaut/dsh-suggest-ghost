@@ -118,6 +118,62 @@ with dsh 0.2.0-rc.2: peerDependencies {…}
   `SettingsDescribeMirror`。本插件同款订阅，只在 host 真推 `_push` 时才发
   `describe()`，另在首读与 `connection/reset` 时各读一次。
 
+## 软上限普查与换线动作清单（2026-12-15，Gitea #246）
+
+### 普查：市场上大多数插件的顶段已经松到 0.4 线前
+
+对市场索引下载量 top-120 的 npm 插件实抓 listed 版本 manifest 的 `engines.dsh`
+（2026-12-15 的普查，出处是 Gitea #241 的续单 #246；**本仓只复核自己这一份**，市场数字照抄）：
+
+| 形态 | 家数 |
+|---|---|
+| 不写 `engines.dsh` | 49 |
+| 单松上界 `<0.4.0-0` | 34 |
+| 只有下界 | 16 |
+| 停在 0.2 / 0.3 线 | 13（其中 10 家在当代内核 `0.3.0-rc.2` 上门禁不过） |
+| 零散 | 8 |
+
+当代内核（`0.3.0-rc.2`）的门禁判定：**pass 61 / fail 10 / 未声明 49**。
+
+org `dsh-plugins` 内：dsh-later 的顶段曾是 `<0.3.1-0`
+（[dsh-later #257](http://192.168.4.77:3000/dsh-plugins/dsh-later/issues/257)），**已合并**（其 #258）
+⇒ 如今 org 五仓的顶段**全部**是 `>=0.3.0-rc.1 <0.4.0-0`。
+
+### 本仓复核：两侧实际都松到 0.4 线前，无需改范围
+
+- `engines.dsh` 的末段：`>=0.3.0-rc.1 <0.4.0-0`。
+- peer：**6 枚** kernel-scoped 的 `@deepseek-ai/dsh-*`（`dsh-llm` / `dsh-session` /
+  `dsh-session-projection` / `dsh-settings` / `dsh-storage-domain` / `dsh-timeout`）
+  均为 caret 并集，尾段 `^0.3.0-rc.1`；semver 下展开即 `>=0.3.0-rc.1 <0.4.0-0`。
+  ⚠️ **单子写的是 7 枚，实测 6 枚**：`peerDependencies` 里以 `^0.3.0-rc.1` 收尾的就这 6 条；
+  另 4 枚（`cordis` / `cosmokit` / `schemastery` / `zod`）不是代次并集，不在此列。
+
+⇒ **结论：无需改范围。** 本条只做登记备查 + 挂下面这份换线动作清单。
+
+### 换线动作清单（0.4.0 来临时）
+
+顶段一旦换成 `<0.5.0-0`，`scripts/declaration-ceiling-smoke.ts` 会**先红**（它把当前顶段钉住了），
+红就是提醒走这份清单：
+
+1. 装新代次的版本树到 `~/dsh-versions/<id>`（11 包逐个钉版，照上一代那棵的依赖清单）；
+2. `scripts/cross-kernel/generations.ts` 追加条目 + `src/kernel-compat.ts` 三探针各补一格；
+3. `engines.dsh` **追加**一段 tuple 条款、6 枚 dsh peer 各**追加**一段 caret——
+   追加，不改上一段的上界（#241 的判据：改上界会把从未发布也从未验过的版本一起放行）；
+4. 跑四面：`npm run verify:kernels` 全量、`gate-matrix`、`type-surface`、`verify:overlay-slot`，
+   加 `kernel-compat-shape-smoke`（含 `--self-test`）；
+5. UI 面 `gui-round --gen <新代>`——**第一次 FAIL 先问"是插件没出，还是驱动器没走到 composer"**
+   （FINDINGS §26.6 / §27.2 连续两次同形）；
+6. 自证：上一代起的所有代次，六项读数（`found` / `shapes` / `applyRan` / `loaderMounted` /
+   `registrationCount` / `verdict`）逐项未变；
+7. `CHANGELOG` + README ×2 + `docs/verification.md` 的表加一行；
+8. 发版决策照 `RELEASE-OPS.md` §3.1 的阈值。
+
+### 已知取舍（本次不动）
+
+caret 并集在**同 minor 内会放行未验证的 rc**：`^0.3.0-rc.1` 对 `0.3.0-rc.9` 判真（实测），
+而 peer 是 ≤0.2.0 内核唯一的门（见上面"两套口径"那节）。此松是既定风格；
+换线时若决定收紧，**另开 issue**，不在本条里顺手改。
+
 ## 复现方式
 
 为待测内核建隔离 profile（`$DSH_HOME` 指向临时目录，`node_modules` 用 `cp -al` 硬链接对应内核树，避免向上解析撞到另一代的树），先 `dsh --profile <p> --dump-config` 校验 manifest 组装 —— **这一步在 0.2.0 上就会暴露 peer 门禁的拒绝**，再 `dsh --profile <p> "say hi"` 与 `dsh --profile <p> -- --no-open --port <p>` 观察插件加载。headless 启动停在 `MISSING_CREDENTIAL`（临时 home 无凭据），该点在插件加载之后。

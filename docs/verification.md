@@ -100,4 +100,8 @@ node scripts/cross-kernel/type-surface.ts   # 类型面
 
 ⚠️ 补 `engines.dsh` 时**追加新条款**，不要把上一根的 `<0.2.4-0` 改成 `<0.4.0-0`：后者会让 `0.2.4` ~ `0.2.99` 这些**从未发布也从未验过**的版本一起被放行（实测 `0.2.4` 在旧写法下 peer 判真而 engines 判假，两者本就不齐——追加条款不扩大这个缺口，改上界会）。
 
+顶段上界（`<0.4.0-0`）的普查登记与 **0.4.0 换线动作清单**在
+[cross-kernel-support.md](./cross-kernel-support.md#软上限普查与换线动作清单2026-12-15gitea-246)；
+`scripts/declaration-ceiling-smoke.ts` 把当前顶段钉住，换线时它会先红。
+
 逐轮踩坑见 [`../scripts/cross-kernel/FINDINGS.md`](../scripts/cross-kernel/FINDINGS.md)；本轮（登记 `0.3.0-rc.1`）是 §25，其中 §25.2 又是一条**量具欠新内核**的假红（`sessionProjections.registrations` → `viewCells` 改名），§24.4 / §24.5 是上一轮的同族两条。
