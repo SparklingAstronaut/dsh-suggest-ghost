@@ -2644,3 +2644,63 @@ stream frame=2 final=1 chars=4 turn=1 t=138393
 
 另记一条**预期行为**，别当故障：这轮 `stream open` 之前先有一次
 `stream closed note=draft-changed`——往 composer 填字正好撞上输入订阅的撤帧逻辑。
+
+---
+
+## 27. 登记 `0.3.0-rc.2`：换一根同元组的 rc，只花"登记 + 重跑"（2026-12-15，Gitea #241 续）
+
+### 27.1 为什么这一代**不需要动任何声明**
+
+#241 那轮按"逐 tuple 显式条款"追加的 `>=0.3.0-rc.1 <0.4.0-0`（`engines.dsh`）与
+`^0.3.0-rc.1`（六个 `@deepseek-ai/dsh-*` peer，展开即同一区间）在**两种 semver 口径下**
+都覆盖 `0.3.0-rc.2`（2026-12-15 实测：`satisfies('0.3.0-rc.2', …)` 默认与
+`includePrerelease` 都为真）。⇒ 换一根同元组的 rc 只花"登记 + 重跑"，不花"改声明"。
+
+这正是 #241 那条决策（**追加条款**而不是把 `<0.2.4-0` 改成 `<0.4.0-0`）买到的东西：
+若当初把上界写成 `<0.3.0-0`，rc.2 会被挡在门外，还得再改一次声明、再走一次合并闸。
+反过来说清代价：`0.2.4` ~ `0.2.99` 这些**从未发布也从未验过**的版本在 engines 上判假、
+在 peer 上判真（§25.6 的那张表），这个不齐是**既有**的，追加条款没有扩大它。
+
+### 27.2 版本树、四面与 UI 面
+
+树是 2026-12-15 现场 `npm install` 出来的（照 rc.1 那棵的依赖清单，11 个包逐个钉
+`0.3.0-rc.2`）：`@deepseek-ai` 共 **389** 项，其中 **378 个 `dsh*` 包全部 0.3.0-rc.2、混版 0**。
+安装期同样有 EBADENGINE（`dsh@0.3.0-rc.2` 要 `node ^24.22.3 || >=26.13.1`，本机 v24.22.0），
+只 warn、树装全。
+
+| 面 | 读数 |
+|---|---|
+| 准入（gate-matrix） | `0.3.0-rc.2` **GREEN**，语义 = `engines.dsh` 单独决定（该代 app-boot 有 `evaluatePluginCompatibility` 与 `unmetRequirements`） |
+| 装配 + 投影（verify:kernels） | **绿 12 / 红 0 / 未判定 0**；门禁分面红 0 / 未判定 2（0.1.2-rc.1 与 0.1.5-rc.3 没有 evaluator，既有） |
+| 类型（type-surface） | 十二代 host `+new = 0`、client `+new = 0`，`red = []`；`0.2.3-alpha.4` / `0.3.0-rc.1` / `0.3.0-rc.2` 三代的 **FACE B** 因宿主 web-frontend 产物不可用记未判定（既有形态，非本代引入） |
+| 投影注册 | `registryField=viewCells`、`stateSchemaAt=sessionData`、`modernShape=true`、`stateVersion=2` —— 与 rc.1 同形（§25.2 那套双读法在这里正好用上） |
+| UI（gui-round） | **verdict PASS**：`shown=true` / `display=block` / 24 字符；截图 `docs/cross-kernel-shots/0.3.0-rc.2-ui-ghost.png` |
+| 槽位（overlay-slot） | 12 代全提供 `conversation.input.overlay` |
+| 形状闸 | 3 探针 × 12 代 = **36 格**逐格对齐；`--self-test` 的 8 条注入全部变红 |
+
+**三个探针在 rc.2 上与 rc.1 逐格同形**（2026-12-15 实测）：
+`dsh-settings/lib/types/index.d.ts` 与 rc.1 的那份 **diff 为空**；
+`dsh-session-projection/lib/index.js` 的 `register` 在 `:100`、`Object.assign(dispose, …)` 在 `:114`；
+`SessionOrigin` 仍是三值、`dsh-session` 的 exports 仍是 `.` / `./types` / `./src/*` / `./package.json`。
+⇒ rc.2 的三格取证**照 rc.1 抄、只换树路径**，并在 `kernel-compat.ts` 的 evidence 里写明"与 rc.1 同形"。
+
+⚠️ **UI 面又是"第一次 FAIL、第二次 PASS"**，与 §26.6 的坑 1 同形：第一次跑工作区选择器没关掉
+（`composerReady=false` / `dialogGone=false` / `phase="inert"`，三轮问题全打进选择器列表），
+**第二次跑同一条命令就 PASS**。⇒ 这条已经是**连续第二次**了：判 FAIL 之前先问
+"是插件没出，还是驱动器没走到 composer"。别把它记成插件缺陷。
+
+### 27.3 前十代逐项未变（量具/台账改动的自证）
+
+与 §25.3 同一条自证：2026-12-14 与本轮两份全量产物逐代比
+`found` / `shapes` / `applyRan` / `loaderMounted` / `registrationCount` / `verdict` 六项，
+**前十代逐项相同**。`registrationCount` 逐代递增且自洽（… 28 → 29 → **29**；
+rc.1 与 rc.2 同为 29 是合理的：同一根线上的两个 rc，投影单元数不该变）。
+
+### 27.4 未判定
+
+- **设置写面**在 `0.3.0-rc.2` 上仍未判定（跨内核 harness 的固有限制，见 §26.7）。
+  真实例读数只有 `0.2.2-rc.5` 那一根。
+- **`0.3.0` 正式版**发布后仍要另登一条重跑：本代是 `next`（且 `latest` 也已是它），
+  登记 rc **不构成**对正式版的承诺。
+- 三个被这次升级挡在门外的插件（`dsh-cost-meter` / `webhook-runtime` / `webhook-github`）
+  是**它们的声明面**落后于 rc.2，不是本插件的事（§26 同族）。

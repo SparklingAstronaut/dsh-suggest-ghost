@@ -6,7 +6,20 @@ All notable changes to this project will be documented in this file.
 
 ### 新增
 
-- **DSH 升到 `0.3.0-rc.1` 之后的真宿主核查**：插件装得上、出得了建议，但**流式投递那一路是死的**，
+- **内核 `0.3.0-rc.2` 进入支持范围**（Gitea #241 续）。代次表登记第 12 代，
+  `src/kernel-compat.ts` 三个探针各补一格（3 × 12 = 36 格）。
+  **声明面一行没动**：#241 那轮按"逐 tuple 显式条款"追加的 `>=0.3.0-rc.1 <0.4.0-0` 与
+  `^0.3.0-rc.1` 在两种 semver 口径下都已覆盖 rc.2（实测）——换一根同元组的 rc
+  只花"登记 + 重跑"，不花"改声明"。这正是那条决策（追加条款而不改上界）买到的东西。
+  四面全绿 + UI 面有真 GUI 截图（`docs/cross-kernel-shots/0.3.0-rc.2-ui-ghost.png`）：
+  `verify:kernels` **绿 12 / 红 0 / 未判定 0**、gate-matrix GREEN、type-surface 十二代
+  host/client `+new = 0`、overlay-slot 12 代全提供、形状闸 36 格对齐且 8 条注入全红。
+  ⚠️ rc.2 与 rc.1 在三个探针上**逐格同形**（settings 类型 diff 为空、projection 行号相同、
+  `SessionOrigin` 仍三值）⇒ 三格取证照 rc.1 抄、只换树路径。
+  ⚠️ UI 面又是"第一次 FAIL、第二次 PASS"，与 FINDINGS §26.6 坑 1 同形：
+  第一次 FAIL 的原因在驱动器（工作区选择器没关掉），不在插件。
+
+- **内核 `0.2.3` 线进入支持范围（从 `0.2.3-alpha.4` 起）**（Gitea #238 / #239）。- **DSH 升到 `0.3.0-rc.1` 之后的真宿主核查**：插件装得上、出得了建议，但**流式投递那一路是死的**，
   死因是一条 **2026-10-29 留下的陈旧软链**（FINDINGS §26）。
   `@deepseek-ai/dsh-typert-protocol` 不在本包任何依赖字段里（#110 的硬约束），运行时靠**解析**拿包；
   真宿主里插件是 `link:` 进 profile 的 ⇒ 解析命中仓库自己的 `node_modules`，
@@ -156,7 +169,7 @@ All notable changes to this project will be documented in this file.
   ⇒ 记一条判据：**版本树是环境的一部分，不是只读事实**。见到这种红先比
   `treeStampBefore.mtimeMs` 与上一次全绿那次是不是同一个值。
 
-### 验收（本轮实跑，2026-12-14 登记 `0.3.0-rc.1`；上一轮 2026-12-11 的读数被本表取代）
+### 验收（本轮实跑，2026-12-15 登记 `0.3.0-rc.2`；2026-12-14 那轮的读数被本表取代）
 
 | 命令 | 读数 |
 |---|---|
@@ -164,9 +177,10 @@ All notable changes to this project will be documented in this file.
 | `npm run test:e2e` | exit 0（`audience-scope-e2e` 的 C2 仍是 NOT-COVERED，原因见下） |
 | `node scripts/cross-kernel/type-surface.ts` | 十一代 host `+new = 0`、client `+new = 0`；`0.2.3-alpha.4` 与 `0.3.0-rc.1` 的 FACE B 因宿主 web-frontend 产物不可用而记未判定（`red = []`） |
 | `node scripts/cross-kernel/gate-matrix.ts` | `0.3.0-rc.1` **GREEN**（`engines.dsh` 单独决定）；EXIT 2 = 两个老代次没有 evaluator |
-| `npm run verify:kernels` | **绿 11 / 红 0 / 未判定 0**（门禁分面另有 2 个未判定） |
-| `npm run verify:overlay-slot` | 11 代全提供该槽（`0.3.0-rc.1` 命中 7 个文件） |
-| `node scripts/kernel-compat-shape-smoke.ts` | 3 探针 × 11 代 = 33 格逐格对齐；`--self-test` 的 8 条注入全部变红 |
+| `npm run verify:kernels` | **绿 12 / 红 0 / 未判定 0**（门禁分面另有 2 个未判定） |
+| `npm run verify:overlay-slot` | 12 代全提供该槽（`0.3.0-rc.2` 命中 7 个文件） |
+| `node scripts/kernel-compat-shape-smoke.ts` | 3 探针 × 12 代 = 36 格逐格对齐；`--self-test` 的 8 条注入全部变红 |
+| `node scripts/cross-kernel/gui-round.ts --gen 0.3.0-rc.2` | **verdict PASS**：`shown=true` / 24 字符；截图 `docs/cross-kernel-shots/0.3.0-rc.2-ui-ghost.png`（822×232 / 17615 B，含正文） |
 | 量具改动自证 | 前十代的 `found`/`shapes`/`applyRan`/`loaderMounted`/`registrationCount`/`verdict` 六项与 2026-12-11 全量产物**逐项相同** |
 | 门禁可证伪 | 上一轮做过：删掉 `engines.dsh` 的 `0.2.3` 段 ⇒ 该代 evaluator 返回 unmet requirement，加回去 ⇒ `undefined`（met）。本轮同一条由 `gate-matrix` 的对照突变体继续守 |
 | `audience-scope-e2e` 的 C2 | **NOT-COVERED**，原文：「本代 SessionStore 拒绝 `origin='side'`（session header origin must be "subagent"）」——dev 线仍钉 `0.2.0-rc.2`，**别把它读成通过** |
