@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-15
+
 ### 发布摘要
 
 - **fix** **设置卡的模型目录在新内核上拿不到了**（收编 GitHub #15）。宿主从 `0.2.3-alpha.4` 起把远端方法整条换了命名空间（`session/modelCatalog` → `models/catalog`），旧名在新内核里 grep 计数为 0；原先接线只注 `remote.session`，在已声明支持的三代内核上目录是空的。现在两个端点都认。
