@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-15
+
 ### 发布摘要
 
 - **feat** **内核 `0.3.0` 线进入支持范围**（从 `0.3.0-rc.1` 起，登记到 `0.3.0-rc.2`）（Gitea #241）。此前 `engines.dsh` 的尾条款止于 `0.2.2-rc.5`，而内核已把 `latest` 指到 `0.3.0-rc.1` —— 不补这段声明，插件在新内核上会被直接 skip。
