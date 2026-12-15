@@ -26,6 +26,23 @@
 
 跨内核回归把插件装成实体副本 + patch 条目，而内核的 `settings.write()` 要求 profile 里存在「该命名空间的可配置 bundle 条目」（`dsh-settings/lib/index.js:501-504`）。这个合成启动里没有，所以写面在这里根本测不了——连既有的 `_ops` / `acceptKey` 写也一样，不是本单引入的缺口。
 
+## 流式逐帧（`streamingDelivery`）怎么判，以及 `0.3.0-rc.2` 的一根读数
+
+这一面**不在上面那张表里**：表里五面回答的是"装得上吗、画得出来吗"，
+而流式回答的是"建议是整块到达还是逐段到达"。判据只在**浏览器侧**，两路互相独立：
+
+- console 留痕 `stream open` / `stream frame=N final=… chars=…`；
+- DOM 侧 `#dsh-suggest-ghost-overlay` 的 `dataset.streamFrames`，与上面逐格对齐。
+
+⚠️ **宿主日志判不了这一面**：`stream channel registered` / `stream turn closed` 都是
+debug 级，默认阈值 `warn` 会吞掉 ⇒ 日志里 0 行与"没走流式"同形（FINDINGS §26.8）。
+
+`0.3.0-rc.2` 真实例读数（2026-12-15，FINDINGS §26.8）：
+`frame=1 final=0 chars=2` → **121ms 后** `frame=2 final=1 chars=4`，两帧分开到达、
+DOM 与 console 四列全等；宿主端点探针对照（`ghostStream/nope` 回 `invocation-unavailable`
+而 `ghostStream/suggest` 不回）证明端点真被解析到。
+⇒ 通道活着：§26 那条陈旧软链的修法在宿主重启后生效。
+
 ## 第六列：输入区浮层槽位（2026-12-03 补）
 
 键位提示与失败提示都注册在宿主槽位 `conversation.input.overlay` 上，客户端外层只有一个能力

@@ -2591,6 +2591,56 @@ verdict: PASS
 - **设置写面**在 `0.3.0-rc.1` 上仍未判定（跨内核 harness 的固有限制：合成启动里没有
   "该命名空间的可配置 bundle 条目"，`dsh-settings/lib/index.js:501-504` 直接拒）。
   真实例读数只有 `0.2.2-rc.5` 那一根（FINDINGS §23 / PR !186）。
-- **逐帧提前量**（`streamingDelivery: true` 下幽灵逐段变长）在 `0.3.0-rc.1` 上未判定：
-  通道要等 §26.4 的软链修好在**新进程**里生效后才测得到。
+- ~~**逐帧提前量**（`streamingDelivery: true` 下幽灵逐段变长）在 `0.3.0-rc.1` 上未判定：
+  通道要等 §26.4 的软链修好在**新进程**里生效后才测得到。~~
+  **已销（2026-12-15）**：用户重启 DSH 后 npx 原地升到 `0.3.0-rc.2`，修法生效，
+  真实例上测出逐帧——见 §26.8。
 - **`0.3.0` 正式版**发布后仍要另登一条重跑（本代是 `next` dist-tag）。
+
+### 26.8 流式通道在 `0.3.0-rc.2` 的真实例上判掉了：逐帧真的到了（2026-12-15）
+
+§26.4 的软链修法要等**整进程重启**才生效（HMR 会重新 `apply()`，但动态 import 在旧进程里
+已被缓存）。用户当晚重启了 DSH，npx 把同一棵安装**原地升到了 `0.3.0-rc.2`**
+（`dsh` 与 `dsh-typert-protocol` 都是 rc.2）⇒ 重启即生效。
+在真实例（`http://127.0.0.1:3080`，profile `web`，dsh `0.3.0-rc.2`）上取**两路互相独立**的证据。
+
+**一、宿主侧端点探针**（直接连 `/api/remote.mux`，按真实协议发 `open`）：
+
+| 请求 | 结果 |
+|---|---|
+| `ghostStream/suggest` args `{sessionId: ''}` | 立刻回 `end` 帧 ⇒ 端点被解析到 `GhostStreamService.suggest`，并在守卫处正常返回 |
+| `ghostStream/nope` | `gateway/invocation-unavailable` |
+| `noSuchService/whatever` | `gateway/invocation-unavailable` |
+
+后两条是**对照**：若 §26.2 那条陈旧软链还在，`ghostStream/suggest` 会掉进同一个
+`invocation-unavailable`。它没有掉进去。客户端侧也打出 `stream namespace bound`，
+说明 `$mount` + `ctx.inject(remote.ghostStream)` 都成功。
+
+**二、客户端侧真回合的逐帧**（开临时会话、发一句只回数字的问题、等回合结束边沿后读两路）：
+
+```
+stream open session=session-c929
+stream frame=1 final=0 chars=2 turn=1 t=138271
+stream frame=2 final=1 chars=4 turn=1 t=138393
+```
+
+- 幽灵文字先出现 2 字（`final=0`），**121ms 后**补齐到 4 字终帧（`final=1`）
+  ⇒ 是**两次分开到达**，不是整块落一次。
+- DOM 侧 `overlay.dataset.streamFrames` 与上面两行**逐格对齐**
+  （`frame` / `final` / `chars` / `t` 四列全等），`dataset.shown=1`，屏上正文 4 字。
+- 形状与 `scripts/stream-frames-dom-e2e.ts` 的判据 1 同构：DOM 能独立重建，且与 console 留痕对齐。
+- 证据快照：会话 `session-43d11722` 的 `stream-channel-verdict.json`（临时产物）。
+
+⇒ **§26.7 的「逐帧提前量」那一格销掉**：通道活着、逐帧真的到了。
+⚠️ 那个 121ms 是"2 字 → 4 字"这一根的量级，**不是性能结论**，别读成吞吐或延迟上界。
+
+⚠️ **一条读法坑，值得单记**：`~/.dsh/dsh-web.log` 里现在**一条 stream 行都没有**
+（全库只有 2 行 `deferred-push-nested`）。这**不是**通道死了——
+`stream channel registered` / `stream turn closed` 都走 `traceOps`（debug），
+默认阈值 `warn` 会吞掉，而该实例环境里没有 `DSH_SUGGEST_GHOST_TRACE`。
+⇒ **"日志里没痕迹"在这里不能当"没走流式"**；要查这类问题得看浏览器侧，
+或打上 `DSH_SUGGEST_GHOST_TRACE=debug` 再跑一轮。
+（与 §6 那族"用计数为 0 当级别证据"同源，这是它的流式版。）
+
+另记一条**预期行为**，别当故障：这轮 `stream open` 之前先有一次
+`stream closed note=draft-changed`——往 composer 填字正好撞上输入订阅的撤帧逻辑。
