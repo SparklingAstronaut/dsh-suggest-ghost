@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 发布摘要
+
+- **feat** **内核 `0.3.0` 线进入支持范围**（从 `0.3.0-rc.1` 起，登记到 `0.3.0-rc.2`）（Gitea #241）。此前 `engines.dsh` 的尾条款止于 `0.2.2-rc.5`，而内核已把 `latest` 指到 `0.3.0-rc.1` —— 不补这段声明，插件在新内核上会被直接 skip。
+- **feat** **内核 `0.2.3` 线进入支持范围**（从 `0.2.3-alpha.4` 起）（Gitea #238 / #239）。这条线跨了元组（`[0,2,3]`），安装面不带 `includePrerelease`，所以六个 `dsh-*` peer 各补了一个枚举项，不能只改 `engines.dsh`。
+- **fix** **`streamingDelivery` 的静默降级修掉了**。真宿主里 `@deepseek-ai/dsh-typert-protocol` 经解析命中了仓库里一条 2026-10-29 留下的软链（指着 `0.2.1-rc.5` 的 npx 安装），在 0.3.0 上抛 `cannot get property "root" without inject`，幽灵退回整块到达。⚠️ 修法是一行软链重指，**必须整进程重启**，HMR 不够。
+- **fix** **侧边会话也计入「无人在场」**（Gitea #239）。`SessionHeader.origin` 扩成 `'subagent' | 'side'` 后，受众判据只认前者会让侧边会话照发一次模型调用。判据改成枚举表，留痕打 origin 原值以便区分。
+
 ### 新增
 
 - **内核 `0.3.0-rc.2` 进入支持范围**（Gitea #241 续）。代次表登记第 12 代，
@@ -184,6 +191,13 @@ All notable changes to this project will be documented in this file.
 | 量具改动自证 | 前十代的 `found`/`shapes`/`applyRan`/`loaderMounted`/`registrationCount`/`verdict` 六项与 2026-12-11 全量产物**逐项相同** |
 | 门禁可证伪 | 上一轮做过：删掉 `engines.dsh` 的 `0.2.3` 段 ⇒ 该代 evaluator 返回 unmet requirement，加回去 ⇒ `undefined`（met）。本轮同一条由 `gate-matrix` 的对照突变体继续守 |
 | `audience-scope-e2e` 的 C2 | **NOT-COVERED**，原文：「本代 SessionStore 拒绝 `origin='side'`（session header origin must be "subagent"）」——dev 线仍钉 `0.2.0-rc.2`，**别把它读成通过** |
+
+### English
+
+- **Support for the kernel's `0.3.0` line** (from `0.3.0-rc.1`, registered through `0.3.0-rc.2`) (Gitea #241). The `engines.dsh` tail previously stopped at `0.2.2-rc.5` while the kernel had already moved `latest` to `0.3.0-rc.1` — without this clause the plugin is skipped outright on the new kernel.
+- **Support for the kernel's `0.2.3` line** (from `0.2.3-alpha.4`) (Gitea #238 / #239). That line crosses a tuple boundary (`[0,2,3]`) and install-time peer resolution runs without `includePrerelease`, so each of the six `dsh-*` peers needed a new enumeration entry — changing `engines.dsh` alone is not enough.
+- **The `streamingDelivery` silent degradation is fixed.** In a real host, `@deepseek-ai/dsh-typert-protocol` resolved through a stale symlink left in the repo on 2026-10-29 (pointing at the `0.2.1-rc.5` npx install), which throws `cannot get property "root" without inject` on 0.3.0 and makes the ghost arrive as one block. The fix is a one-line symlink retarget, and **it needs a full process restart** — HMR is not enough.
+- **Side sessions now count as "nobody present"** (Gitea #239). After `SessionHeader.origin` widened to `'subagent' | 'side'`, an audience check that only recognised the former still made one model call for side sessions. The check is now an enumeration table, and traces record the raw origin so the two kinds stay distinguishable.
 
 ## [0.13.0-beta.0] - 2026-12-09
 
