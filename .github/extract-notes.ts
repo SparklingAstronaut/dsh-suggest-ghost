@@ -814,7 +814,10 @@ if (MODE === 'dsh') {
     // 中文 10 条 / 英文 6 条，英文半看着像「缩水版」）。只告警不阻断 —— 条目按
     // 类型分小节，合并写也是合理的，人不该被机器拦着。
     const cnCount = orderedTypes.reduce((n, t) => n + groups.get(t).length, 0);
-    const enCount = (english.match(/^-\s/gm) ?? []).length;
+    // 致谢行（`- **[@user](...)`）不是变更条目，不计入条数对等
+    const enCount = english
+      .split('\n')
+      .filter((l) => /^-\s/.test(l) && !/^-\s+\*\*\[@/.test(l)).length;
     if (cnCount && enCount && cnCount !== enCount) {
       console.error(
         `⚠ 中英条数不等：中文 ${cnCount} 条 / 英文 ${enCount} 条 —— ` +
