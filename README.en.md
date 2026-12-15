@@ -180,6 +180,8 @@ Both images are the real render of this card on a real host (DSH 0.2.2-rc.1), an
 
 Declared in `package.json` as `engines.dsh`: `>=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0 || >=0.3.0-rc.1 <0.4.0-0`; Node needs `^22.19 || >=24`.
 
+The host model catalog's **remote endpoint was renamed at `0.2.3-alpha.4`** (`remote.session.modelCatalog()` → `remote.models.catalog()`; the old name is fully removed on newer kernels). This plugin supports both and picks the endpoint by capability probe, never by version number. Per-generation evidence lives in `src/kernel-compat.ts`.
+
 Three boundaries:
 
 - **`0.1.1-rc.2` is not supported.** Its front end does not provide the settings service this plugin depends on, so it would install and never activate.

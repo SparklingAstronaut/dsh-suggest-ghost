@@ -180,6 +180,8 @@ dsh plugin --profile web add .
 
 声明在 `package.json` 的 `engines.dsh`：`>=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0 || >=0.3.0-rc.1 <0.4.0-0`；Node 需要 `^22.19 || >=24`。
 
+宿主模型目录的**远端端点在 `0.2.3-alpha.4` 换过名**（`remote.session.modelCatalog()` → `remote.models.catalog()`，旧名在新内核里已彻底移除）。本插件两代都认：按能力探测取端点，不认版本号。逐代取证登记在 `src/kernel-compat.ts`。
+
 三条边界：
 
 - **`0.1.1-rc.2` 不支持。** 它的前端没有本插件依赖的那个设置服务，装上也不会激活。

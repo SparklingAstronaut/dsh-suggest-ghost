@@ -238,6 +238,47 @@ export declare function projectionRegisterMode(registration: unknown): Projectio
  * @param described - `describe()` 的返回值（或 `readDescribe()` 的回退值），形状不可信。
  */
 export declare function namespaceRowsOf(described: unknown): readonly unknown[];
+/** {@link modelCatalogFaceOf} 的判定值域。 */
+export type ModelCatalogFace = 'remote.models.catalog' | 'remote.session.modelCatalog';
+/** 定出的面 + 它**已绑好 this** 的调用函数（调用方不再自己摸路径）。 */
+export interface ModelCatalogTarget {
+    readonly face: ModelCatalogFace;
+    readonly call: () => Promise<unknown>;
+}
+/**
+ * 这份远端根上，官方同源模型目录该从**哪个面**调；两个都没有 ⇒ `null`。
+ *
+ * ## 哪一代是什么形状
+ *
+ * 宿主把这条远端方法**整条换了命名空间**（不是加壳、不是留兼容别名）：
+ *
+ * - **0.1.2-rc.1 … 0.2.2-rc.5：`session/modelCatalog`**，service 是 `sessionController`，
+ *   声明在 `packages/api/session-controller/src/index.ts`（各代行号见下面格表，逐代上移）；
+ * - **0.2.3-alpha.4 起（含 0.3.0-rc.1 / rc.2）：`models/catalog`**，service 换成
+ *   `modelController`，声明在 `packages/api/settings-controller/src/models.ts:144`。
+ *   旧名在那三棵树里**一个字都没有**（`grep -c "session/modelCatalog"` = 0）。
+ *
+ * ⚠️ 断点落在 **0.2.3 系列内部**：同机的 `0.2.3-alpha.3` 仍是 `session/modelCatalog`
+ * （`session-controller/src/index.ts:322`），`0.2.3-alpha.4` 才是新名。所以「0.2.3 支持吗」
+ * 这种按系列问的问题无法回答，只能按 alpha/rc 粒度判 —— 这正是本模块不许用版本号分支的原因。
+ *
+ * **载荷两代同形**（两边都声明为 `ModelCatalog`）：
+ * `{ default, routableProviders, groups: [{ id, name, models: [{ id, name, description?, reasoning? }] }], failures }`
+ * —— 旧见 `dsh-api-session-controller/lib/types/types.d.ts:120-126`，
+ * 新建见 `dsh-api-settings-controller/lib/types/types.d.ts:85-91`。
+ * ⇒ 本探针只改**取数端点**，`mapOfficialGroups` 与设置卡片一律不动。
+ *
+ * ## 漏判的代价（GitHub #15，本仓真实洞）
+ *
+ * 接线原先只注了 `remote.session` ⇒ 在**已声明支持**的 0.2.3-alpha.4 / 0.3.0-rc.1 / rc.2 上
+ * 官方目录恒拿不到：详情页的 provider / model / 档位退回自建 HTTP 路由，每模型 reasoning
+ * 档位拿不到，且多依赖一条不经鉴权的路由。装配 / 投影 / 门禁 / 类型四面全绿，看不出来
+ * （就是本模块头「前五面全绿 ≠ 能用」那条教训的形状）。
+ *
+ * @param remoteRoot - `scope.get('remote')` 或 `remoteOf(ctx)` 的结果，形状不可信；
+ *                     可能还是 cordis 的门控 Proxy，所以**只探测、绝不抛错**。
+ */
+export declare function modelCatalogFaceOf(remoteRoot: unknown): ModelCatalogTarget | null;
 /**
  * 逐探针、逐代次的能力格表。
  *
