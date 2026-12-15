@@ -1,11 +1,11 @@
 {
   "task": "task-1 (T-GATE)",
-  "generatedAt": "2026-12-15T01:32:04.797Z",
-  "nonce": "gate-68c5c85e",
-  "pluginRoot": "/home/wujue/workspace/dsh-plugins/dsh-suggest-ghost/wt/kernel-030-rc2",
+  "generatedAt": "2026-12-15T11:52:50.795Z",
+  "nonce": "gate-858b6963",
+  "pluginRoot": "/home/wujue/workspace/dsh-plugins/wt/gh15-models-catalog",
   "plugin": {
     "name": "dsh-suggest-ghost",
-    "version": "0.13.0-beta.0",
+    "version": "0.13.0",
     "enginesDsh": ">=0.1.2-rc.1 <0.2.0-0 || >=0.2.0-rc.2 <0.2.2-0 || >=0.2.2-alpha.2 <0.2.3-0 || >=0.2.3-alpha.4 <0.2.4-0 || >=0.3.0-rc.1 <0.4.0-0",
     "dshPeers": {
       "@deepseek-ai/dsh-llm": "^0.1.2-rc.1 || ^0.1.5-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.2 || ^0.2.2-alpha.2 || ^0.2.3-alpha.4 || ^0.3.0-rc.1",
@@ -19,8 +19,8 @@
   "referencePlugin": null,
   "kernelRoot": "/home/wujue/dsh-versions",
   "dshHomeRedirected": {
-    "DSH_HOME": "/tmp/gate-68c5c85e-2N6lCU",
-    "tempHome": "/tmp/gate-68c5c85e-2N6lCU"
+    "DSH_HOME": "/tmp/gate-858b6963-fnv8hD",
+    "tempHome": "/tmp/gate-858b6963-fnv8hD"
   },
   "outOfBoundsCheck": {
     "scanned": "/home/wujue/.dsh",
@@ -201,7 +201,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.1.7-rc.1",
             "peers": {
               "@deepseek-ai/dsh-api-remote-access": "^9.0.0"
@@ -217,7 +217,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.1.7-rc.1",
             "peers": {
               "@deepseek-ai/dsh-api-remote-access": "^9.0.0"
@@ -328,7 +328,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.1.7-rc.2",
             "peers": {
               "@deepseek-ai/dsh-api-remote-access": "^9.0.0"
@@ -344,7 +344,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.1.7-rc.2",
             "peers": {
               "@deepseek-ai/dsh-api-remote-access": "^9.0.0"
@@ -455,7 +455,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.0-rc.2",
             "peers": {
               "@deepseek-ai/dsh-api-remote-access": "^9.0.0"
@@ -471,7 +471,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.0-rc.2",
             "peers": {
               "@deepseek-ai/dsh-api-remote-access": "^9.0.0"
@@ -578,7 +578,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.1-rc.2",
             "requirements": {
               "engines.dsh": ">=9.0.0"
@@ -598,7 +598,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.1-rc.2",
             "requirements": {
               "@deepseek-ai/dsh-api-remote-access": "^9.0.0"
@@ -610,7 +610,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.1-rc.2",
             "requirements": {
               "engines.dsh": ">=9.0.0"
@@ -713,7 +713,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.2-alpha.2",
             "requirements": {
               "engines.dsh": ">=9.0.0"
@@ -733,7 +733,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.2-alpha.2",
             "requirements": {
               "@deepseek-ai/dsh-api-remote-access": "^9.0.0"
@@ -745,7 +745,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.2-alpha.2",
             "requirements": {
               "engines.dsh": ">=9.0.0"
@@ -848,7 +848,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.2-rc.1",
             "requirements": {
               "engines.dsh": ">=9.0.0"
@@ -868,7 +868,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.2-rc.1",
             "requirements": {
               "@deepseek-ai/dsh-api-remote-access": "^9.0.0"
@@ -880,7 +880,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.2-rc.1",
             "requirements": {
               "engines.dsh": ">=9.0.0"
@@ -983,7 +983,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.2-rc.5",
             "requirements": {
               "engines.dsh": ">=9.0.0"
@@ -1003,7 +1003,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.2-rc.5",
             "requirements": {
               "@deepseek-ai/dsh-api-remote-access": "^9.0.0"
@@ -1015,7 +1015,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.2-rc.5",
             "requirements": {
               "engines.dsh": ">=9.0.0"
@@ -1118,7 +1118,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.3-alpha.4",
             "requirements": {
               "engines.dsh": ">=9.0.0"
@@ -1138,7 +1138,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.3-alpha.4",
             "requirements": {
               "@deepseek-ai/dsh-api-remote-access": "^9.0.0"
@@ -1150,7 +1150,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.2.3-alpha.4",
             "requirements": {
               "engines.dsh": ">=9.0.0"
@@ -1253,7 +1253,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.3.0-rc.1",
             "requirements": {
               "engines.dsh": ">=9.0.0"
@@ -1273,7 +1273,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.3.0-rc.1",
             "requirements": {
               "@deepseek-ai/dsh-api-remote-access": "^9.0.0"
@@ -1285,7 +1285,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.3.0-rc.1",
             "requirements": {
               "engines.dsh": ">=9.0.0"
@@ -1388,7 +1388,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.3.0-rc.2",
             "requirements": {
               "engines.dsh": ">=9.0.0"
@@ -1408,7 +1408,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.3.0-rc.2",
             "requirements": {
               "@deepseek-ai/dsh-api-remote-access": "^9.0.0"
@@ -1420,7 +1420,7 @@
           "ok": "unmet",
           "raw": {
             "name": "dsh-suggest-ghost",
-            "version": "0.13.0-beta.0",
+            "version": "0.13.0",
             "runtimeVersion": "0.3.0-rc.2",
             "requirements": {
               "engines.dsh": ">=9.0.0"
