@@ -4,6 +4,33 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 新增
+
+- **软上限普查登记 + 0.4.0 换线动作清单**（Gitea #246）。市场普查（top-120 下载量的 npm 插件
+  实抓 `engines.dsh`：49 不写 / 34 单松上界 `<0.4.0-0` / 16 只有下界 / 13 停在 0.2/0.3 线
+  （其中 10 家在当代内核上门禁不过）/ 8 零散；当代内核判定 pass 61 / fail 10 / 未声明 49）
+  与本仓复核指向同一结论：**engines 与 peer 两侧实际都松到 0.4 线前，无需改范围**。
+  登记进 `docs/cross-kernel-support.md`，并挂一份八步换线清单。
+  ⚠️ 复核纠正了单子的一处计数：kernel-scoped 的代次并集 peer 是 **6 枚**不是 7 枚
+  （`dsh-llm` / `dsh-session` / `dsh-session-projection` / `dsh-settings` /
+  `dsh-storage-domain` / `dsh-timeout`；另 4 枚 peer 不是代次并集，不在此列）。
+  ⚠️ dsh-later 的 [#257](http://192.168.4.77:3000/dsh-plugins/dsh-later/issues/257) **已合并**（其 #258）
+  ⇒ org 五仓的顶段现已**全部**是 `>=0.3.0-rc.1 <0.4.0-0`，单子里"除 dsh-later 外"的表述已过期。
+
+- **`declaration-ceiling-smoke`**：把顶段声明钉住的闸（接进 `test:smoke` 链）。三条断言：
+  ① `engines.dsh` 末段上界 == `<0.4.0-0`——这是**有意会被打破**的换线信号，报错文案直接指向清单；
+  ② 6 枚 peer 的尾段 caret 与 engines 末段**比较符集合逐字相同**（安装口径与准入口径不许说两句话）；
+  ③ 代次表末代在三处都判真、且其 `peerRange` 逐字等于某枚 peer 的尾段（台账与声明不许各写一份）。
+  `--self-test` 的三条注入各对应一条断言、全部变红，另加反向对照（原样注入全绿）。
+
+### 修复
+
+- **闸里不再信 `semver.toComparators` 的文档形状**（FINDINGS §28.5）。本仓与内核树各装着一份
+  semver（7.8.5 / 7.8.6，实测两边同形），它返回 `[["<op><ver>","<op><ver>"]]`——**没有 `.set`**。
+  第一版按文档写 `.set.map(...)` 当场 `Cannot read properties of undefined`。
+  改成走一遍捞字符串并排序（同一区间内比较符顺序不算差异）。
+
+
 ## [0.13.0] - 2026-12-15
 
 ### 发布摘要
