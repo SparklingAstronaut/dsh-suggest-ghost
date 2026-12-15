@@ -114,6 +114,9 @@ import {
   DEFAULT_PENDING_STYLE,
 } from './pending-indicator.js';
 import type { PendingStyleSettings } from './pending-indicator.js';
+// 跨代次能力探测的**唯一落脚点**（Gitea #231 F 项）。本文件只用模型目录那一条；
+// 零运行时依赖，esbuild 会把它内联进 lib/client.js。
+import { modelCatalogFaceOf, type ModelCatalogFace } from '../kernel-compat.js';
 // 在途状态机：本地点亮、本地熄灭，不依赖 `_push` 的时序（实测它会在终点前只亮 1~2 秒）。
 import { shouldFollowHostFalse, startPending, tickPending } from './pending-clock.js';
 import type { PendingState } from './pending-clock.js';
@@ -155,19 +158,124 @@ function mapOfficialGroups(groups: readonly RawModelCatalogGroup[] | undefined):
   return out;
 }
 
-/** 官方目录缓存；加载完成前为 null。 */
-let officialGroups: OfficialModelGroup[] | null = null;
-/** 目录规模诊断（直接显示在卡片上，省得用户去开 Console）：`groups/models/withReasoning`。 */
-let officialCatalogDiag: string | null = null;
-/** 正在加载中（防重复请求）。 */
-let officialCatalogInflight: Promise<void> | null = null;
-/** 官方目录读取器；未挂上时为 null。 */
-let officialCatalogReader: (() => readonly OfficialModelGroup[] | null) | null = null;
-/** 触发一次加载（卡片读不到时会催一次）。 */
-let officialCatalogLoader: (() => void) | null = null;
+/** 宿主模型目录的一发请求（两代两个名字，**载荷同形**，见 kernel-compat 的 `modelCatalogFaceOf`）。 */
+type ModelCatalogRequest = () => Promise<{ ok?: boolean; value?: { groups?: readonly RawModelCatalogGroup[] } }>;
 
-/** 目录加载/刷新后通知卡片重渲染（`store.subscribe` 的转发器）；未挂上时为 null。 */
-let officialCatalogListener: (() => void) | null = null;
+/** {@link bindModelCatalog} 给设置卡片的那三个能力（props 名与卡片侧逐字对齐）。 */
+interface ModelCatalogBinding {
+  readonly modelCatalog: () => readonly OfficialModelGroup[] | null;
+  readonly modelCatalogDiag: () => string | null;
+  readonly modelCatalogSubscribe: (listener: () => void) => () => void;
+}
+
+/**
+ * 绑「官方同源模型目录」，**同时兼容两代端点**（收编 GitHub #15）。
+ *
+ * 端点在哪一代换的、怎么证的：登记在 `src/kernel-compat.ts` 的探针
+ * {@link modelCatalogFaceOf}（12 代逐格 + 内核源坐标）。一句话版：
+ * **≤0.2.2-rc.5 只有 `remote.session.modelCatalog()`，0.2.3-alpha.4 起只有
+ * `remote.models.catalog()`**，而断点落在 0.2.3 系列**内部**（alpha.3 仍旧名）。
+ * 两代载荷同形 ⇒ 只换取数端点，`mapOfficialGroups` 与卡片侧一律不动。
+ *
+ * ## 为什么是两个独立的可注入面，而不是版本号分支
+ *
+ * 版本号判在组合代上必然判错（0.1.7-rc.1 那条教训），而本例更糟：断点在同一 minor 里。
+ * 所以这里靠 cordis 的**可选依赖**语义：`ctx.inject([面], cb)` 拿不到那个面就不执行回调，
+ * 插件照常跑。**绝不能**塞进模块级 `inject` —— 老内核缺该面会把整个插件 park 死（#116 的教训）。
+ *
+ * ## 为什么局部变量坚持叫 `officialCatalogDiag`
+ *
+ * `scripts/settings-copy-smoke.ts` 的放行表按 `officialCatalogDiag = ` 这条**文本**认
+ * 「这是工程读数、不是界面文案」。改名（哪怕是收口进闭包时的顺手简化）会让中文诊断串
+ * 当场变成硬编码文案红一条 —— 这条闸本来就是靠文本位置约束生效的，别绕它。
+ */
+function bindModelCatalog(ctx: Context): ModelCatalogBinding {
+  /** 官方目录缓存；加载完成前为 null。 */
+  let officialGroups: readonly OfficialModelGroup[] | null = null;
+  /** 目录规模诊断（直接显示在卡片上，省得用户去开 Console）：`groups/models/withReasoning`。 */
+  let officialCatalogDiag: string | null = null;
+  /** 在途那发请求**属于哪个端点**（防同一端点重复发；被顶掉时允许重发）。 */
+  let officialCatalogInflight: ModelCatalogFace | null = null;
+  /** 目录加载/刷新后通知卡片重渲染的转发器。 */
+  let officialCatalogListener: (() => void) | null = null;
+  /** 已绑到的端点；null = 两个面都还没有可用方法。 */
+  let target: { face: ModelCatalogFace; call: ModelCatalogRequest } | null = null;
+  /** 面挂上了、方法却不在的清单：只为把「未暴露」说准，别把没挂上说成没暴露。 */
+  const absent: string[] = [];
+
+  const load = (): void => {
+    if (target === null) return;
+    const face = target.face;
+    if (officialCatalogInflight === face) return;
+    const call = target.call;
+    officialCatalogInflight = face;
+    void (async () => {
+      try {
+        const response = await call();
+        // 期间端点被顶掉（先 session 后 models 那条注入顺序）⇒ 这一发是旧端点的答案，丢弃。
+        if (target?.face !== face) return;
+        if (response?.ok !== true) {
+          officialCatalogDiag = `宿主未返回目录（ok=${String(response?.ok)}）`;
+          console.info(`[dsh-suggest-ghost] modelCatalog: ${officialCatalogDiag}`);
+          return;
+        }
+        const groups = mapOfficialGroups(response.value?.groups);
+        officialGroups = groups;
+        const withReasoning = groups.reduce((n, g) => n + g.models.filter((m: OfficialModelGroup['models'][number]) => m.reasoning !== undefined).length, 0);
+        officialCatalogDiag = `${groups.length} 组 / ${groups.reduce((n, g) => n + g.models.length, 0)} 模型 / 其中 ${withReasoning} 个带档位`;
+        console.info(`[dsh-suggest-ghost] modelCatalog: ${officialCatalogDiag}`);
+        officialCatalogListener?.();
+      } catch (error: unknown) {
+        if (target?.face !== face) return;
+        // catch 分支也必须写诊断：此前只打 console ⇒ 界面上"什么都没有"，
+        // 于是分不清"没数据"和"调用抛错"（我们为此多绕了一轮）。
+        officialCatalogDiag = `调用失败：${String((error as Error)?.message ?? error).slice(0, 60)}`;
+        console.info(`[dsh-suggest-ghost] modelCatalog failed: ${officialCatalogDiag}`);
+      } finally {
+        if (officialCatalogInflight === face) officialCatalogInflight = null;
+      }
+    })();
+  };
+
+  /**
+   * 从一个远端根上定端点并绑住。两个注入回调**先后不可假设**，新名恒优先：
+   * 后到的 `remote.models` 顶掉先绑上的 `remote.session`（实测有内核两个面同时可注），
+   * 反过来不覆盖。顶掉时必须把上一发失败留下的诊断清掉，否则界面挂着旧端点的错话。
+   */
+  const bind = (remoteRoot: unknown, own: ModelCatalogFace): void => {
+    if (target?.face === 'remote.models.catalog') return;
+    const picked = modelCatalogFaceOf(remoteRoot);
+    if (picked === null) {
+      absent.push(own);
+      if (target === null) officialCatalogDiag = `该内核未暴露 ${absent.join(' / ')}`;
+      return;
+    }
+    if (target?.face === picked.face) return;
+    target = { face: picked.face, call: picked.call as ModelCatalogRequest };
+    officialCatalogDiag = null;
+    absent.length = 0;
+    load();
+  };
+
+  ctx.inject(['remote.models'], (scope) => bind(scope.get('remote') ?? remoteOf(ctx), 'remote.models.catalog'));
+  ctx.inject(['remote.session'], (scope) => bind(scope.get('remote') ?? remoteOf(ctx), 'remote.session.modelCatalog'));
+
+  ctx.effect(() => () => {
+    target = null;
+    officialGroups = null;
+    officialCatalogDiag = null;
+    officialCatalogListener = null;
+  });
+
+  return {
+    modelCatalog: () => (officialGroups !== null ? officialGroups : (load(), null)),
+    modelCatalogDiag: () => officialCatalogDiag,
+    modelCatalogSubscribe: (listener: () => void) => {
+      officialCatalogListener = listener;
+      return () => { if (officialCatalogListener === listener) officialCatalogListener = null; };
+    },
+  };
+}
 import type { PluginSettingsScope } from './settings-scope.js';
 import { resolveGhostLang, type GhostLang, type LocaleFaceLike } from './ghost-lang.js';
 import { KeyHintBarSlot, type KeyHintInput } from './key-hint-bar.js';
@@ -4027,6 +4135,10 @@ function applyBody(ctx: Context): void {
   // 注意：configForms 不在顶层 inject，用嵌套 ctx.inject 按需等待（与 later 插件一致）。
   // 必须在提前返回之前注册，否则 remote.settings 缺失时卡片不会显示。
   const ENTRY_ID = 'suggest-ghost';
+  // 官方同源模型目录：两个入口（详情页 / 设置页）**共用同一份绑定**，
+  // 端点按代次能力选（`remote.models.catalog` ↔ `remote.session.modelCatalog`），见函数头。
+  const catalog = bindModelCatalog(ctx);
+
   // 必须用 ctx.slots（不是 ctx.get('slots')），两者在 0.2.0 中是不同的对象。
   // later 插件直接用 ctx.slots.inject / ctx.slots.register 才能正确注册到宿主。
   // key 必须是**插件包名**（dsh-suggest-ghost）：宿主按
@@ -4057,12 +4169,7 @@ function applyBody(ctx: Context): void {
                     requestSessionCwd();
                     return settings.sessionCwd ?? null;
                   },
-                  modelCatalog: () => officialCatalogReader?.() ?? null,
-                  modelCatalogDiag: () => officialCatalogDiag,
-                  modelCatalogSubscribe: (listener: () => void) => {
-                    officialCatalogListener = listener;
-                    return () => { if (officialCatalogListener === listener) officialCatalogListener = null; };
-                  },
+                  ...catalog,
                 }),
               }, SuggestGhostCard),
             ),
@@ -4199,89 +4306,10 @@ function applyBody(ctx: Context): void {
                     requestSessionCwd();
                     return settings.sessionCwd ?? null;
                   },
-      modelCatalog: () => officialCatalogReader?.() ?? null,
-      modelCatalogDiag: () => officialCatalogDiag,
-      modelCatalogSubscribe: (listener: () => void) => { officialCatalogListener = listener; return () => { if (officialCatalogListener === listener) officialCatalogListener = null; }; },
+      ...catalog,
     }),
   }, SuggestGhostCard));
-  // ── 官方同源模型目录（#116 后续）：优先于自建 HTTP 目录 ─────────────────
-  //
-  // 数据在 `ctx.modelDirectories` 这个客户端服务里，**真正的读取点是 `catalog.store`**：
-  //   svc.catalog.store.getSnapshot() → { value: { groups: [{id,name,models:[{id,name,reasoning}]}] } | null }
-  // `groups[].id` 就是 provider 路由 id、`models[].id` 就是 model id（官方 `group.id === selection.provider`），
-  // `models[].reasoning` 带 efforts/defaultEffort。服务构造时已 `catalog.load()`，加载完成后 `store` 会变。
-  //
-  // ⚠️ 我第一版读的是 `service.value` —— 服务对象上**没有**这个属性，所以永远拿到 null
-  //    ⇒ 悄悄退化到自建路由 ⇒ 档位恒空。这是"按猜的接口写代码"的代价。
-    // ── 官方同源模型目录：直接调宿主 `remote.session.modelCatalog()` ────────────
-  //
-  // 官方模型选择器用的就是这条（`dsh-client-ui-model-selection` → `ctx.remote.session.modelCatalog()`），
-  // 返回 { ok, value: { groups: [{ id, name, models: [{ id, name, reasoning }] }] } }：
-  // groups[].id = provider 路由 id、models[].id = model id、models[].reasoning = { efforts, defaultEffort }。
-  //
-  // 为什么不注入 `ctx.modelDirectories`：那是另一个插件注册的客户端服务，在本卡的 fibre 里拿不到
-  // （注入回调根本不执行 ⇒ 连一行日志都没有，我为此白等一轮）。直调宿主方法少一层依赖、少一个失败模式。
-  {
-    // ⚠️ 必须**动态**注入 `remote.session` 这个能力面：
-    //   ① 我们模块级的 inject 里没有它（只有 remote.settings）⇒ `remote.session` 根本没挂上，
-    //      之前那条"直调"永远拿不到方法；官方 picker 的静态 inject 里有 "remote.session"。
-    //   ② 但不能加进模块级 inject —— 老内核可能没这个面，会**把整个插件 park 死**（#116 的教训）。
-    //      cordis 的 `ctx.inject([...], cb)` 是可选依赖，拿不到就不执行，插件照常跑。
-    ctx.inject(['remote.session'], (sessionScope) => {
-      const remoteRoot = (sessionScope.get('remote') ?? remoteOf(ctx)) as unknown as {
-        session?: { modelCatalog?: () => Promise<{ ok?: boolean; value?: { groups?: readonly RawModelCatalogGroup[] } }> };
-      };
-      const sessionFace = remoteRoot?.session;
-      const call = sessionFace?.modelCatalog;
-      officialCatalogLoader = (): void => {
-        if (officialCatalogInflight !== null) return;
-        if (typeof call !== 'function') {
-          officialCatalogDiag = '该版本未暴露 remote.session.modelCatalog';
-          console.info('[dsh-suggest-ghost] modelCatalog: remote.session.modelCatalog unavailable');
-          return;
-        }
-        officialCatalogInflight = (async () => {
-          try {
-            const response = await call.call(sessionFace);
-            if (response?.ok !== true) {
-              officialCatalogDiag = `宿主未返回目录（ok=${String(response?.ok)}）`;
-              console.info(`[dsh-suggest-ghost] modelCatalog: ${officialCatalogDiag}`);
-              return;
-            }
-            const groups = mapOfficialGroups(response.value?.groups);
-            officialGroups = groups;
-            const withReasoning = groups.reduce((n, g) => n + g.models.filter((m: OfficialModelGroup['models'][number]) => m.reasoning !== undefined).length, 0);
-            officialCatalogDiag = `${groups.length} 组 / ${groups.reduce((n, g) => n + g.models.length, 0)} 模型 / 其中 ${withReasoning} 个带档位`;
-            console.info(`[dsh-suggest-ghost] modelCatalog: ${officialCatalogDiag}`);
-            officialCatalogListener?.();
-          } catch (error: unknown) {
-            // catch 分支也必须写诊断：此前只打 console ⇒ 界面上"什么都没有"，
-            // 于是分不清"没数据"和"调用抛错"（我们为此多绕了一轮）。
-            officialCatalogDiag = `调用失败：${String((error as Error)?.message ?? error).slice(0, 60)}`;
-            console.info(`[dsh-suggest-ghost] modelCatalog failed: ${officialCatalogDiag}`);
-          } finally {
-            officialCatalogInflight = null;
-          }
-        })();
-      };
-      officialCatalogLoader();
-      ctx.effect(() => () => {
-        officialCatalogReader = null;
-        officialCatalogLoader = null;
-        officialCatalogListener = null;
-        officialGroups = null;
-        officialCatalogDiag = null;
-      });
-    });
-    officialCatalogReader = () => (officialGroups !== null ? officialGroups : (officialCatalogLoader?.(), null));
-    ctx.effect(() => () => {
-      officialCatalogReader = null;
-      officialCatalogLoader = null;
-      officialCatalogListener = null;
-      officialGroups = null;
-      officialCatalogDiag = null;
-    });
-  };  if (typeof disposeSection === 'function') {
+  if (typeof disposeSection === 'function') {
     ctx.effect(() => () => {
       disposeSection();
       cardScope.dispose();
