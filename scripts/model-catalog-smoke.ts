@@ -302,5 +302,101 @@ await check('4d 访问记录：档位分支只碰 efforts，不碰 providers/mod
   assert.deepEqual(JSON.parse(box.body).efforts.map((e) => e.id), ['low']);
 });
 
+
+// ── 5 客户端：详情页拿到的目录能力走**哪个端点**（收编 GitHub #15）────────────
+//
+// 判据全部打在**构建产物** `lib/client.js` 上（本仓红线：冒烟载 lib/ 不载 src/），
+// 要钉的是「宿主注入的面 ↔ 卡片实际拿到的数据」这条接线，源码文本对不上不算数。
+//
+// 为什么必须有这一节：`remote.session.modelCatalog()` 自 0.2.3-alpha.4 起**换成了**
+// `remote.models.catalog()`（旧名在那三棵内核树里一个字都没有），而接线原先只注前者 ⇒
+// 在已声明支持的三档新内核上官方目录**恒拿不到**，且装配 / 投影 / 门禁 / 类型四面全绿。
+// 逐代取证登记在 `src/kernel-compat.ts` 的 `modelCatalogFaceOf`；这类"静默退回自建 HTTP
+// 路由"只有把详情页那份 props 从产物里取出来看才发现得了。
+const CLIENT_BUNDLE = readFileSync(join(process.cwd(), 'lib', 'client.js'), 'utf8');
+
+/**
+ * 用假宿主把**详情页**那份卡片的 inject 结果取出来。
+ *
+ * 只给 `configForms` / `remote` / `slots` 三样，别的都答 undefined —— 与老内核上
+ * 设置侧栏**没开**、`remote.settings` 缺席时的真实形状一致（这正是本条要钉的场景之一：
+ * 详情页的目录能力不许依赖用户先打开设置页）。
+ *
+ * @param remote      宿主远端根（只给 `session`、只给 `models`、或两个都给）
+ * @param injectOrder 两个 `ctx.inject` 回调的**执行先后**。真实先后由 cordis 定、不可假设，
+ *                    所以两种都要判：后到的 `models` 必须顶掉先绑的 `session`。
+ */
+function detailCatalogProps(remote, injectOrder) {
+  let client = null;
+  let card = null;
+  const win = { __ModuleLoader__: { load(def) { client = def.factory(() => ({})); } } };
+  const doc = { head: { appendChild() {} }, createElement: () => ({ dataset: {}, style: {} }) };
+  new Function('window', 'document', 'localStorage', CLIENT_BUNDLE)(win, doc, { getItem: () => null });
+  if (client === null || typeof client.apply !== 'function') throw new Error('lib/client.js 没有导出 apply()');
+  const forms = { get: () => ({}), whileServed: (_ids, fn) => fn() };
+  // `sessions` 是 applyBody 的**早退闸**（拿不到就整段不注册）：给一个最小假面，
+  // 其余服务一律答 undefined —— 正是"设置侧栏没开、remote.settings 缺席"的真实形状。
+  const sessions = { list: () => [], get: () => undefined };
+  const ctx = {
+    get: (key) => (key === 'configForms' ? forms : key === 'remote' ? remote : key === 'sessions' ? sessions : undefined),
+    inject(keys, fn) {
+      const key = Array.isArray(keys) ? keys[0] : keys;
+      if (!injectOrder.includes(key) && key !== 'configForms') return;
+      if (key === 'configForms' || (key.startsWith('remote.') && remote[key.slice('remote.'.length)] !== undefined)) fn(ctx);
+    },
+    effect(fn, name) { if (name === 'dsh-suggest-ghost: plugins-page card') fn(); },
+    slots: {
+      inject: (_slot, fn) => fn(),
+      register(entry) { if (entry.name === 'plugins.bundle.config') card = entry.inject(); },
+    },
+    provide() {}, on() {},
+  };
+  client.apply(ctx);
+  if (card === null) throw new Error('详情页卡片没注册上（props 取不到）');
+  return card;
+}
+
+/** 端点答案：provider id 带 tag，用来判「最终这份到底是谁答的」。 */
+const catalogRows = (tag) => ({
+  ok: true,
+  value: { groups: [{ id: `${tag}-provider`, name: `${tag} 路`, models: [{ id: 'm', name: 'M', reasoning: { efforts: [{ id: 'low', name: 'Low' }], defaultEffort: 'low' } }] }] },
+});
+
+const CASES = [
+  ['只注到旧端点（≤0.2.2-rc.5）', ['session'], ['remote.session'], 'old'],
+  ['只注到新端点（0.2.3-alpha.4 起）', ['models'], ['remote.models'], 'new'],
+  ['两个面都有 · models 先注入', ['session', 'models'], ['remote.models', 'remote.session'], 'new'],
+  ['两个面都有 · session 先注入', ['session', 'models'], ['remote.session', 'remote.models'], 'new'],
+];
+
+for (const [title, faces, order, want] of CASES) {
+  await check(`5 详情页目录端点：${title}`, async () => {
+    const calls = [];
+    const remote = {};
+    if (faces.includes('session')) remote.session = { modelCatalog: () => { calls.push('old'); return catalogRows('old'); } };
+    if (faces.includes('models')) remote.models = { catalog: () => { calls.push('new'); return catalogRows('new'); } };
+    const card = detailCatalogProps(remote, order);
+    let updates = 0;
+    const off = card.modelCatalogSubscribe(() => { updates += 1; });
+    assert.equal(typeof card.modelCatalog, 'function', '详情页没拿到 modelCatalog（设置侧栏没开时也必须给）');
+    assert.equal(card.modelCatalog(), null, '首读应为 null（请求在途）');
+    await new Promise((r) => setImmediate(r));
+    await new Promise((r) => setImmediate(r));
+    assert.ok(calls.length >= 1, '两个端点都没被调用');
+    assert.equal(calls[calls.length - 1], want, `最终该由 ${want} 端点作答，实际调用序列 ${calls.join('→')}`);
+    const groups = card.modelCatalog();
+    assert.ok(Array.isArray(groups) && groups.length === 1, '目录没落到卡片上');
+    assert.equal(groups[0].id, `${want}-provider`, '卡片拿的是**另一个端点**的答案（顶替没生效）');
+    assert.equal(groups[0].models[0].reasoning.efforts[0].id, 'low', '每模型档位丢了');
+    assert.equal(updates, 1, `目录到货只该通知订阅者一次，实际 ${updates} 次`);
+    // 同一端点在途时不得重复发（催一次 reader 也不该多发一发）
+    const before = calls.length;
+    card.modelCatalog();
+    await new Promise((r) => setImmediate(r));
+    assert.equal(calls.length, before, '同一端点被重复请求');
+    off();
+  });
+}
+
 console.log(`\n${failed === 0 ? '✅' : '❌'} model-catalog-smoke: ${failed === 0 ? '目录路由判据全过（构造性安全口径）' : `${failed} 项失败`}`);
 process.exit(failed === 0 ? 0 : 1);

@@ -23,7 +23,33 @@ All notable changes to this project will be documented in this file.
   ③ 代次表末代在三处都判真、且其 `peerRange` 逐字等于某枚 peer 的尾段（台账与声明不许各写一份）。
   `--self-test` 的三条注入各对应一条断言、全部变红，另加反向对照（原样注入全绿）。
 
+### 新增
+
+- **`modelCatalogFaceOf`：官方模型目录端点的跨代探针**（第 4 个探针，`split: true`）。
+  12 代逐格齐（9 代旧名 / 3 代新名，逐棵树 `grep` 实读 + 内核源坐标），
+  `kernel-compat-shape-smoke` 报「4 探针 × 12 代（48 格）」。
+- **`model-catalog-smoke` 第 5 节：详情页目录端点从**产物**里判**。用假宿主载 `lib/client.js`，
+  把详情页那份 props 取出来，四个形状各判一次（只旧面 / 只新面 / 两面都有×两种注入先后），
+  断言最终作答的是新端点、档位没丢、订阅只通知一次、同一端点在途不重复发。
+  两次变异各自变红：把探针优先级反过来 ⇒ 「两面都有」两例红；摘掉 `remote.models` 注入
+  （即改动前的接线）⇒ 「只注到新端点」那例红。
+
 ### 修复
+
+- **官方同源模型目录在 `0.2.3-alpha.4` 起拿不到**（收编 [GitHub #15](https://github.com/dsh-plugin-collection/dsh-suggest-ghost/pull/15)，作者 idealoclover）。
+  宿主把这条远端方法**整条换了命名空间**：`session/modelCatalog`（service `sessionController`）→
+  `models/catalog`（service `modelController`），旧名在新内核里 grep 计数为 **0**——不是留了兼容壳。
+  原先接线只注 `remote.session` ⇒ 在**已声明支持**的 `0.2.3-alpha.4` / `0.3.0-rc.1` / `0.3.0-rc.2` 三档上
+  官方目录恒拿不到：详情页的 provider / model / 每模型档位退回自建 HTTP 路由，而装配 / 门禁 / 类型 /
+  投影四面全绿。修法：`src/client/index.ts` 的五个模块级目录变量收进 `bindModelCatalog(ctx)`，
+  两个面各注一次（都走 cordis 的**可选依赖**语义，绝不进模块级 `inject`——#116 的教训），
+  端点判定落在新探针 `modelCatalogFaceOf`（12 代逐格取证 + 内核源坐标）。
+  ⚠️ 断点在 `0.2.3` **系列内部**：同机 `0.2.3-alpha.3` 仍是旧名，`alpha.4` 才是新名。
+- **官方目录比 HTTP 目录晚到时，卡片停在 HTTP 那份**（同一来源）。设置卡片原先在**挂载时**把官方目录
+  灌进 `catalogProviders` / `catalogModels` / `catalogEfforts` 就完事，而依赖数组是 `[]`；官方目录是异步的，
+  晚到时灌进去的是空值，之后订阅只重渲染、effect 不再跑 ⇒ 每模型档位一直缺。改成把官方面当第一等数据源
+  **在 render 里现读**（`hasOfficial` / `officialModels` / `officialReasoning`），HTTP 只作回退；
+  「目录不可用」也拆成 `httpUnavailable` 与合成后的 `catalogUnavailable` 两件事。
 
 - **闸里不再信 `semver.toComparators` 的文档形状**（FINDINGS §28.5）。本仓与内核树各装着一份
   semver（7.8.5 / 7.8.6，实测两边同形），它返回 `[["<op><ver>","<op><ver>"]]`——**没有 `.set`**。
