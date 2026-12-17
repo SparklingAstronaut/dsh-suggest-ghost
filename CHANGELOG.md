@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### 新增
 
-- **内核 `0.3.0-rc.3` 登记进代次表**（Gitea #241 三续，2026-12-17）。宿主把 `latest` 与 `next`
+- **内核 `0.3.0-rc.3` 登记进代次表**（对应提交 [`db59f6b`](https://github.com/dsh-plugin-collection/dsh-suggest-ghost/commit/db59f6b)，2026-12-17）。宿主把 `latest` 与 `next`
   都指到了 rc.3；**同元组换 rc 不需要动任何声明**——`engines.dsh` 的 `>=0.3.0-rc.1 <0.4.0-0`
   与六枚 peer 的 `^0.3.0-rc.1` 在两种 semver 口径下都覆盖它（用 rc.3 自己的
   `evaluatePluginCompatibility` 实测判 MET，对 `0.4.0-rc.1` 才报 unmet）。只花"登记 + 重跑"：
@@ -31,7 +31,7 @@ All notable changes to this project will be documented in this file.
 
 ### English
 
-- **Kernel `0.3.0-rc.3` registered** (Gitea #241, third continuation): a same-tuple rc needs no declaration change, the four faces rerun green 13 / 0 / 0, and the GUI face passes with a real screenshot.
+- **Kernel `0.3.0-rc.3` registered** ([`db59f6b`](https://github.com/dsh-plugin-collection/dsh-suggest-ghost/commit/db59f6b)): a same-tuple rc needs no declaration change, the four faces rerun green 13 / 0 / 0, and the GUI face passes with a real screenshot.
 
 ## [0.14.0] - 2026-12-15
 
