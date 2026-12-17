@@ -4,6 +4,35 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 新增
+
+- **内核 `0.3.0-rc.3` 登记进代次表**（Gitea #241 三续，2026-12-17）。宿主把 `latest` 与 `next`
+  都指到了 rc.3；**同元组换 rc 不需要动任何声明**——`engines.dsh` 的 `>=0.3.0-rc.1 <0.4.0-0`
+  与六枚 peer 的 `^0.3.0-rc.1` 在两种 semver 口径下都覆盖它（用 rc.3 自己的
+  `evaluatePluginCompatibility` 实测判 MET，对 `0.4.0-rc.1` 才报 unmet）。只花"登记 + 重跑"：
+  代次表 +1 代、四探针各补一格（4 探针 × 13 代 = **52 格**，形状闸与 8 条注入自证全过），
+  四面重跑 **绿 13 / 红 0 / 未判定 0**，UI 面 `gui-round --gen 0.3.0-rc.3` **verdict PASS**
+  （`shown=true` / 18 字符，截图 `docs/cross-kernel-shots/0.3.0-rc.3-ui-ghost.png`）。
+  四个探针面与 rc.2 **逐格同形**（settings 声明 diff 为空 / projection `:100`+`:114` /
+  `SessionOrigin` 三值 / `models/catalog` 新端点），前十二代六项读数逐项未变。
+
+### 验收（2026-12-17 登记 `0.3.0-rc.3`；2026-12-15 那轮的读数被本表取代）
+
+| 命令 | 读数 |
+|---|---|
+| `npm run verify:kernels` | **绿 13 / 红 0 / 未判定 0**；门禁分面红 0 / 未判定 2（既有） |
+| `node scripts/cross-kernel/gate-matrix.ts` | `0.3.0-rc.3` **GREEN**（`engines.dsh` 单独决定） |
+| `node scripts/cross-kernel/type-surface.ts` | 十三代 host `+new = 0`、client `+new = 0`（`red = []`）；FACE B 未判定四代 = `0.2.3-alpha.4` / `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.3`（宿主 web-frontend 产物不可用，既有形态） |
+| `npm run verify:overlay-slot` | 13 代全提供该槽（`0.3.0-rc.3` 命中 7 个文件，与 rc.1 / rc.2 同） |
+| `node scripts/kernel-compat-shape-smoke.ts` | 4 探针 × 13 代 = **52 格**逐格对齐；`--self-test` 8 条注入全部变红 |
+| `node scripts/declaration-ceiling-smoke.ts` | 三条断言全绿（顶段仍是 `<0.4.0-0`） |
+| `node scripts/cross-kernel/gui-round.ts --gen 0.3.0-rc.3` | **verdict PASS**：`shown=true` / 18 字符；截图 `docs/cross-kernel-shots/0.3.0-rc.3-ui-ghost.png`（822×232 / 16786 B，含正文） |
+| 量具改动自证 | 前十二代的 `found`/`shapes`/`applyRan`/`loaderMounted`/`registrationCount`/`verdict` 六项与 2026-12-15 全量产物**逐项相同**；`registrationCount` rc.3 = 29（与 rc.1 / rc.2 同） |
+
+### English
+
+- **Kernel `0.3.0-rc.3` registered** (Gitea #241, third continuation): a same-tuple rc needs no declaration change, the four faces rerun green 13 / 0 / 0, and the GUI face passes with a real screenshot.
+
 ## [0.14.0] - 2026-12-15
 
 ### 发布摘要

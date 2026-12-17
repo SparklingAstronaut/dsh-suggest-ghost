@@ -2768,3 +2768,68 @@ caret 并集在**同 minor 内会放行未验证的 rc**：`^0.3.0-rc.1` 对 `0.
 ⇒ 判据：**取比较符集合不要信文档，信实测**；闸里改成走一遍把字符串捞出来再排序拼接
 （排序是为了让比较符顺序不参与比对——同一区间内顺序本就不该算差异）。
 这与 §24.4 / §25.2 是同族教训的又一种形态：**"文档说的形状"与"运行时给的形状"是两件事**。
+
+---
+
+## 29. 登记 `0.3.0-rc.3`：同元组换 rc 的第三次，仍然只花"登记 + 重跑"（2026-12-17，Gitea #241 三续）
+
+### 29.1 为什么这一代同样不需要动任何声明
+
+与 §27.1 同一条判据，且这次是**用被测那一代自己的 evaluator 判的**：
+`~/dsh-versions/0.3.0-rc.3` 的 `dsh-app-boot` 导出 `evaluatePluginCompatibility`（1 处）
+与 `unmetRequirements`（定义 `:1426`、调用 `:1461`），对本仓 manifest 在 `0.3.0-rc.3` 上
+返回 `undefined`（= 每条要求都满足）；同一调用对 `0.4.0-rc.1` 才报
+`{"engines.dsh": ">=0.1.2-rc.1 <0.2.0-0 || … || >=0.3.0-rc.1 <0.4.0-0"}`。
+⇒ `>=0.3.0-rc.1 <0.4.0-0`（engines）与 `^0.3.0-rc.1`（六枚 peer）覆盖 rc.3，声明面一字未动。
+
+### 29.2 版本树、四面与 UI 面
+
+树是 2026-12-17 现场 `npm install` 出来的（11 个包逐个钉 0.3.0-rc.3）：`@deepseek-ai` 共
+**389** 项，其中 **378 个 `dsh*` 包全部 0.3.0-rc.3、混版 0**；`.bin/dsh` 软链在位。
+安装期同样有 EBADENGINE（`dsh@0.3.0-rc.3` 要 `node ^24.22.3 || >=26.13.1`，本机 v24.22.0），
+只 warn、树装全。
+
+| 面 | 读数 |
+|---|---|
+| 准入（gate-matrix） | `0.3.0-rc.3` **GREEN**，语义 = `engines.dsh` 单独决定 |
+| 装配 + 投影（verify:kernels） | **绿 13 / 红 0 / 未判定 0**；门禁分面红 0 / 未判定 2（既有） |
+| 类型（type-surface） | 十三代 host `+new = 0`、client `+new = 0`，`red = []`；FACE B 未判定四代 = `0.2.3-alpha.4` / `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.3`（宿主 web-frontend 产物不可用，既有形态） |
+| 槽位（overlay-slot） | 13 代全提供 `conversation.input.overlay`；rc.3 命中 7 个文件，与 rc.1 / rc.2 同 |
+| UI（gui-round） | **verdict PASS**：`shown=true` / 18 字符；截图 `docs/cross-kernel-shots/0.3.0-rc.3-ui-ghost.png`（822×232 / 16786 B） |
+| 形状闸 | 4 探针 × 13 代 = **52 格**逐格对齐；`--self-test` 8 条注入全部变红 |
+| 顶段闸 | `declaration-ceiling-smoke` 三条断言全绿（顶段仍是 `<0.4.0-0`） |
+
+**四个探针在 rc.3 上与 rc.2 逐格同形**（2026-12-17 实测）：① `dsh-settings/lib/types/index.d.ts`
+与 rc.2 的那份 **diff 为空**（SettingsForms `:62`、六个实例方法 `:80/:93/:98/:104/:110/:116`，
+无 register）；② `dsh-session-projection/lib/index.js` 的 `register` 在 `:100`、
+`Object.assign(dispose, …)` 在 `:114`；③ `SessionOrigin` 仍是三值（`types.d.ts:116`）；
+④ `dsh-api-remotes/lib/client.js` 的 `models/catalog` 计数 1、旧名 `session/modelCatalog` 计数 0，
+该条目的 sourceLocation 仍是 `packages/api/settings-controller/src/models.ts:144`。
+⇒ 四格照 rc.2 抄、只换树路径。
+
+### 29.3 前十二代逐项未变（自证）
+
+与 2026-12-15 的全量产物逐代比 `found` / `shapes` / `applyRan` / `loaderMounted` /
+`registrationCount` / `verdict` 六项，**前十二代逐项相同**。`registrationCount` 逐代
+… 28 → 29 → 29 → **29**：rc.1 / rc.2 / rc.3 同为 29 是合理的（同一根线上的三个 rc，
+投影单元数不该变）。
+
+### 29.4 本轮踩到的两个**驱动器**坑（都不是插件缺陷）
+
+1. **沙箱的模型路由必须换成被测树解析得到、且 key 真的能用的一条。** 首装沿用真实 profile 的
+   `qwen4-local` / `dsh-opendesign-go`，而 `prune-bundles` 把这两个 provider 的宿主包裁掉了
+   ⇒ 建议格拿不到模型。改钉 `deepseek-alt` / `deepseek-flash` 后仍 **AUTH 失败**
+   （那份 key 在 api.deepseek.com 上无效，页面报「本轮运行失败 API 密钥无效」），
+   最终钉回 `qwen4-local`（8443 上的 qwen4-proxy 是活进程）才跑通。
+   ⇒ 判据：**verdict FAIL 先问"是插件没出，还是沙箱的模型路由断了"**，与 §26.6 / §27.2
+   的"驱动器没走到 composer"是同族但不同因的第三次。
+2. **`gui-round` 的 submit 读数在 rc.3 上不可信，而 verdict 可信。** 三轮全是
+   `submit: {submitted:false, how:"neither"}`（回车与发送按钮都没吃掉草稿，`draftLeft` 原样），
+   而同一轮的 `ghost.shown=true / chars=18`、宿主日志有 `suggestion generated` 与 `push landed`。
+   ⇒ 别用 submit 读数判"消息发没发出去"，用 `ghost` 与宿主日志那两行。
+
+### 29.5 未判定
+
+- **设置写面**在 rc.3 上仍未判定（跨内核 harness 的固有限制，§26.7 同口径）。
+- **`0.3.0` 正式版**发布后仍要另登一条重跑：本代是 `latest` 与 `next`，
+  登记 rc **不构成**对正式版的承诺。

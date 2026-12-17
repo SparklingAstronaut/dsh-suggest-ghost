@@ -156,7 +156,7 @@ org `dsh-plugins` 内：dsh-later 的顶段曾是 `<0.3.1-0`
 红就是提醒走这份清单：
 
 1. 装新代次的版本树到 `~/dsh-versions/<id>`（11 包逐个钉版，照上一代那棵的依赖清单）；
-2. `scripts/cross-kernel/generations.ts` 追加条目 + `src/kernel-compat.ts` 三探针各补一格；
+2. `scripts/cross-kernel/generations.ts` 追加条目 + `src/kernel-compat.ts` **四**探针各补一格；
 3. `engines.dsh` **追加**一段 tuple 条款、6 枚 dsh peer 各**追加**一段 caret——
    追加，不改上一段的上界（#241 的判据：改上界会把从未发布也从未验过的版本一起放行）；
 4. 跑四面：`npm run verify:kernels` 全量、`gate-matrix`、`type-surface`、`verify:overlay-slot`，
@@ -177,4 +177,3 @@ caret 并集在**同 minor 内会放行未验证的 rc**：`^0.3.0-rc.1` 对 `0.
 ## 复现方式
 
 为待测内核建隔离 profile（`$DSH_HOME` 指向临时目录，`node_modules` 用 `cp -al` 硬链接对应内核树，避免向上解析撞到另一代的树），先 `dsh --profile <p> --dump-config` 校验 manifest 组装 —— **这一步在 0.2.0 上就会暴露 peer 门禁的拒绝**，再 `dsh --profile <p> "say hi"` 与 `dsh --profile <p> -- --no-open --port <p>` 观察插件加载。headless 启动停在 `MISSING_CREDENTIAL`（临时 home 无凭据），该点在插件加载之后。
-

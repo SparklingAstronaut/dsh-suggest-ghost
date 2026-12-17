@@ -1,8 +1,10 @@
-# 逐格验证台账：12 个代次 × 5 个验证面
+# 逐格验证台账：13 个代次 × 5 个验证面
 
 面向读者的支持声明在 [README 的「支持的 DSH 内核」](../README.md#支持的-dsh-内核)。这篇记的是**验证本身**：每一代跑过哪几面、哪几面在这台机器上判不了、以及为什么总体判定不含设置面。
 
-最近一次全量复跑：2026-12-15（登记 `0.3.0-rc.2` 时，Gitea #241 续），明细 `../scripts/cross-kernel/out/across-kernels-2026-12-15T01-32-04-454Z.json`，逐代踩坑见 [`../scripts/cross-kernel/FINDINGS.md`](../scripts/cross-kernel/FINDINGS.md) §27。总体 **绿 12 / 红 0 / 未判定 0**（门禁分面另有 2 个未判定：0.1.2-rc.1 与 0.1.5-rc.3 的 `dsh-app-boot` 不导出 `evaluatePluginCompatibility`，那两代根本没有准入闸）。**前十代的读数已逐项核对未被本轮改动影响**（六项全等，见 FINDINGS §27.3）。
+最近一次全量复跑：2026-12-17（登记 `0.3.0-rc.3` 时，Gitea #241 三续），明细 `../scripts/cross-kernel/out/across-kernels-2026-12-17T11-00-38-988Z.json`，逐代踩坑见 [`../scripts/cross-kernel/FINDINGS.md`](../scripts/cross-kernel/FINDINGS.md) §29。总体 **绿 13 / 红 0 / 未判定 0**（门禁分面另有 2 个未判定：0.1.2-rc.1 与 0.1.5-rc.3 的 `dsh-app-boot` 不导出 `evaluatePluginCompatibility`，那两代根本没有准入闸）。**前十二代的读数已逐项核对未被本轮改动影响**（六项全等，见 FINDINGS §29.3）。
+
+上一次全量复跑：2026-12-15（登记 `0.3.0-rc.2` 时，Gitea #241 续），明细 `../scripts/cross-kernel/out/across-kernels-2026-12-15T01-32-04-454Z.json`，当时是 12 代 **绿 12 / 红 0 / 未判定 0**。**前十代的读数已逐项核对未被那轮改动影响**（六项全等，见 FINDINGS §27.3）。
 
 上一次全量复跑：2026-12-14（登记 `0.3.0-rc.1` 时，Gitea #241），明细 `../scripts/cross-kernel/out/across-kernels-2026-12-14T01-55-03-986Z.json`，当时是 11 代 **绿 11 / 红 0 / 未判定 0**。
 
@@ -24,6 +26,7 @@
 | `0.2.3-alpha.4` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ⏳ 未判定（登记时只跑四面，见 `generations.ts` 该条 notes） | 🟡 同上 |
 | `0.3.0-rc.1` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ✅ FINDINGS §26.6（`docs/cross-kernel-shots/0.3.0-rc.1-ui-ghost.png`，真沙箱实例 + 真 Chromium + 真模型回合，`shown=true` / 18 字符） | 🟡 同上 |
 | `0.3.0-rc.2` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ✅ FINDINGS §27.2（`docs/cross-kernel-shots/0.3.0-rc.2-ui-ghost.png`，真沙箱实例 + 真 Chromium + 真模型回合） | 🟡 同上 |
+| `0.3.0-rc.3` | ✅ `engines.dsh` 单独决定 | ✅ | ✅ | ✅ FINDINGS §29.2（`docs/cross-kernel-shots/0.3.0-rc.3-ui-ghost.png`，真沙箱实例 + 真 Chromium + 真模型回合，`shown=true` / 18 字符） | 🟡 同上 |
 
 ## 设置面那一列的 🟡 是量具边界，不是插件缺陷
 
