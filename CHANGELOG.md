@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-17
+
 ### 新增
 
 - **内核 `0.3.0-rc.3` 登记进代次表**（对应提交 [`db59f6b`](https://github.com/dsh-plugin-collection/dsh-suggest-ghost/commit/db59f6b)，2026-12-17）。宿主把 `latest` 与 `next`
